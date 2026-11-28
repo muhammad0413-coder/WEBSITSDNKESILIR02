@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SDN Kesilir 02 — Website Resmi Sekolah Dasar Negeri</title>
-  <meta name="description" content="Portal informasi resmi SDN Kesilir 02: profil sekolah, berita, pengumuman, direktori guru dan staf, prestasi, galeri kegiatan, serta PPDB Online." />
+  <meta name="description" content="Portal informasi resmi SDN Kesilir 02: profil sekolah, berita, pengumuman, direktori guru dan staf, prestasi, galeri kegiatan, pengumuman kelulusan, serta PPDB Online." />
 
   <!-- =========================================================================
        EXTERNAL FONTS & LIBRARIES (CDN)
@@ -13,7 +13,7 @@
        - Lucide Icons
        - GSAP + ScrollTrigger (gsap.com)
        - Lenis Smooth Scroll (lenis.dev)
-       - QRCode.js & JsBarcode (Bukti Pendaftaran PPDB 1 Lembar F4)
+       - QRCode.js & JsBarcode (Bukti PPDB & SKL Kelulusan 1 Lembar F4)
        - Motion (motion.dev — dimuat secara ES Module pada blok script)
        ========================================================================= -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -77,7 +77,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <!-- Lenis Smooth Scroll -->
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-  <!-- QR Code & Barcode Generators untuk Bukti Pendaftaran PPDB F4 -->
+  <!-- QR Code & Barcode Generators untuk Bukti Pendaftaran PPDB & SKL F4 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
@@ -269,7 +269,7 @@
     }
 
     /* =========================================================================
-       LEMBAR BUKTI PENDAFTARAN PPDB — UKURAN F4 PENUH (215mm x 330mm)
+       LEMBAR BUKTI PPDB & SURAT KETERANGAN LULUS (SKL) — UKURAN F4 (215mm x 330mm)
        ========================================================================= */
     .f4-paper-sheet {
       width: 215mm;
@@ -356,7 +356,7 @@
     <header id="public-navbar" class="sticky top-0 z-40 glass-nav border-b border-amber-200/60 transition-shadow duration-300">
       <div class="h-1.5 w-full edu-rainbow-bar"></div>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3">
         <!-- Brand Logo -->
         <a href="#/beranda" class="flex items-center gap-3 group shrink-0">
           <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform relative overflow-hidden">
@@ -376,23 +376,28 @@
         </a>
 
         <!-- Desktop Navigation Links -->
-        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1">
-          <a href="#/beranda" data-nav="beranda" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Beranda</a>
-          <a href="#/profil" data-nav="profil" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">Profil</a>
-          <a href="#/guru" data-nav="guru" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-violet-700 hover:bg-violet-50 transition-colors">Guru &amp; Staf</a>
-          <a href="#/berita" data-nav="berita" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors">Berita</a>
-          <a href="#/prestasi" data-nav="prestasi" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">Prestasi</a>
-          <a href="#/galeri" data-nav="galeri" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-700 hover:bg-amber-50 transition-colors">Galeri</a>
-          <a href="#/ppdb" data-nav="ppdb" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-teal-700 hover:bg-teal-50 transition-colors">PPDB &amp; Kontak</a>
+        <nav aria-label="Navigasi Utama" class="hidden xl:flex items-center gap-1">
+          <a href="#/beranda" data-nav="beranda" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Beranda</a>
+          <a href="#/profil" data-nav="profil" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">Profil</a>
+          <a href="#/guru" data-nav="guru" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-violet-700 hover:bg-violet-50 transition-colors">Guru &amp; Staf</a>
+          <a href="#/berita" data-nav="berita" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors">Berita</a>
+          <a href="#/prestasi" data-nav="prestasi" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">Prestasi</a>
+          <a href="#/galeri" data-nav="galeri" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-700 hover:bg-amber-50 transition-colors">Galeri</a>
+          <a href="#/kelulusan" data-nav="kelulusan" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors">Kelulusan</a>
+          <a href="#/ppdb" data-nav="ppdb" class="pub-nav-link px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-teal-700 hover:bg-teal-50 transition-colors">PPDB &amp; Kontak</a>
         </nav>
 
         <!-- Right Actions -->
-        <div class="flex items-center gap-2.5">
-          <a href="#/ppdb" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-700 hover:to-amber-600 text-white text-sm font-bold shadow-colorful transition-all hover:-translate-y-0.5">
+        <div class="flex items-center gap-2">
+          <a href="#/kelulusan" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-bold transition">
+            <i data-lucide="award" class="w-4 h-4 text-indigo-600"></i>
+            <span>Kelulusan</span>
+          </a>
+          <a href="#/ppdb" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-700 hover:to-amber-600 text-white text-xs sm:text-sm font-bold shadow-colorful transition-all hover:-translate-y-0.5">
             <i data-lucide="sparkles" class="w-4 h-4"></i>
             <span>Daftar PPDB</span>
           </a>
-          <button id="btn-mobile-menu" type="button" aria-label="Buka menu navigasi" class="lg:hidden w-11 h-11 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:bg-amber-50 hover:border-amber-300 active:scale-95 transition">
+          <button id="btn-mobile-menu" type="button" aria-label="Buka menu navigasi" class="xl:hidden w-11 h-11 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:bg-amber-50 hover:border-amber-300 active:scale-95 transition">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
         </div>
@@ -418,6 +423,7 @@
             <a href="#/berita" data-nav="berita" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700"><span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i data-lucide="newspaper" class="w-4 h-4"></i></span>Berita &amp; Pengumuman</a>
             <a href="#/prestasi" data-nav="prestasi" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"><span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="trophy" class="w-4 h-4"></i></span>Prestasi &amp; Ekskul</a>
             <a href="#/galeri" data-nav="galeri" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700"><span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="images" class="w-4 h-4"></i></span>Galeri Kegiatan</a>
+            <a href="#/kelulusan" data-nav="kelulusan" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700"><span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shrink-0"><i data-lucide="award" class="w-4 h-4"></i></span>Pengumuman Kelulusan</a>
             <a href="#/ppdb" data-nav="ppdb" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"><span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center shrink-0"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>PPDB Online &amp; Kontak</a>
             <a href="#/cek-ppdb" data-nav="cek-ppdb" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700"><span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="qr-code" class="w-4 h-4"></i></span>Cek Bukti / Status PPDB</a>
           </nav>
@@ -483,6 +489,7 @@
               <li><a href="#/berita" class="hover:text-rose-300 transition-colors">Berita &amp; Pengumuman</a></li>
               <li><a href="#/prestasi" class="hover:text-emerald-300 transition-colors">Prestasi &amp; Ekstrakurikuler</a></li>
               <li><a href="#/galeri" class="hover:text-sky-300 transition-colors">Galeri Kegiatan</a></li>
+              <li><a href="#/kelulusan" class="hover:text-purple-300 transition-colors">Pengumuman Hasil Kelulusan</a></li>
               <li><a href="#/ppdb" class="hover:text-amber-300 transition-colors">Pendaftaran PPDB Online</a></li>
               <li><a href="#/cek-ppdb" class="hover:text-teal-300 transition-colors">Cek Status &amp; Cetak Bukti PPDB</a></li>
             </ul>
@@ -522,7 +529,7 @@
   </div>
 
   <!-- =========================================================================
-       HALAMAN CETAK BUKTI PENDAFTARAN PPDB 1 LEMBAR F4 PENUH (215mm x 330mm)
+       HALAMAN CETAK BUKTI PPDB & SKL KELULUSAN 1 LEMBAR F4 PENUH (215mm x 330mm)
        ========================================================================= -->
   <div id="f4-print-shell" class="hidden min-h-screen bg-slate-800 py-6 px-4">
     <!-- Action Bar (Terssembunyi saat Print) -->
@@ -532,8 +539,8 @@
           <i data-lucide="printer" class="w-5 h-5"></i>
         </div>
         <div>
-          <h2 class="font-display font-bold text-slate-900 text-sm sm:text-base">Bukti Pendaftaran PPDB (1 Lembar F4 Penuh)</h2>
-          <p class="text-xs text-slate-500">Ukuran kertas diatur otomatis ke F4 (215 mm × 330 mm) beserta QR Code &amp; Barcode.</p>
+          <h2 id="f4-toolbar-title" class="font-display font-bold text-slate-900 text-sm sm:text-base">Dokumen Resmi 1 Lembar F4 Penuh</h2>
+          <p id="f4-toolbar-subtitle" class="text-xs text-slate-500">Ukuran kertas diatur otomatis ke F4 (215 mm × 330 mm) beserta QR Code verifikasi.</p>
         </div>
       </div>
       <div class="flex items-center gap-2.5">
@@ -541,8 +548,8 @@
           &larr; Kembali
         </button>
         <button id="btn-trigger-print-f4" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-rose-600 hover:from-indigo-700 hover:to-rose-700 text-white text-xs sm:text-sm font-bold shadow-md inline-flex items-center gap-2 transition">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          <span>Cetak / Simpan PDF (F4)</span>
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Unduh PDF / Cetak (F4)</span>
         </button>
       </div>
     </div>
@@ -550,7 +557,7 @@
     <!-- Kertas F4 Penuh -->
     <div class="f4-paper-wrapper">
       <div id="f4-paper-content" class="f4-paper-sheet shadow-2xl">
-        <!-- Diisi dinamis oleh fungsi renderF4ReceiptSheet() -->
+        <!-- Diisi dinamis oleh fungsi renderF4ReceiptSheet() atau renderSklF4Sheet() -->
       </div>
     </div>
   </div>
@@ -601,7 +608,7 @@
   </div>
 
   <!-- =========================================================================
-       DASHBOARD ADMIN (CMS TERPUSAT + PPDB + UNDUH EXCEL/CSV + UPLOAD FOTO)
+       DASHBOARD ADMIN (CMS TERPUSAT + PPDB + KELULUSAN + UNDUH + UPLOAD FOTO)
        ========================================================================= -->
   <div id="admin-shell" class="hidden min-h-screen bg-slate-50">
     <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
@@ -633,6 +640,10 @@
           <button data-admin-tab="ppdb" class="admin-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition text-left">
             <span class="flex items-center gap-3"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>Siswa PPDB</span></span>
             <span id="sidebar-ppdb-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500 text-white shrink-0">0</span>
+          </button>
+          <button data-admin-tab="kelulusan" class="admin-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition text-left">
+            <span class="flex items-center gap-3"><i data-lucide="award" class="w-4 h-4 text-purple-400 shrink-0"></i><span>Kelulusan Siswa</span></span>
+            <span id="sidebar-grad-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-purple-500 text-white shrink-0">0</span>
           </button>
           <button data-admin-tab="profil" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition text-left">
             <i data-lucide="school" class="w-4 h-4 text-sky-400 shrink-0"></i><span>Profil &amp; Atur PPDB</span>
@@ -770,7 +781,7 @@
 
     /** Konfigurasi Google Drive & Google Apps Script Web App Resmi Sekolah */
     const DEFAULT_GDRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1v9eVwKJavGJKBeI3oQqKydDyomjWy2KN";
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKOjI3khIaKtz5kZsTVR69CJhZF8E2mjIE3fchePoH1Mejoa9-H1xyEMYx8Wb9BwuKwA/exec";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCtnsOewp2IkfX-VZDrBn1ksskbzgs1ppqqwAHVvIDQNpV8fGhJvbEk7KR1xlX8EGl/exec";
     const APP_UPLOAD_TOKEN = "SDNKESILIR02_GDRIVE_CONNECTOR_2026";
 
     /** Email Google Admin Utama Resmi SDN Kesilir 02 */
@@ -806,6 +817,7 @@
       gallery: [],
       messages: [],
       ppdbList: [],
+      graduationList: [],
       activeF4Record: null,
       f4ReturnRoute: "#/ppdb",
       filters: {
@@ -816,6 +828,8 @@
         galleryCategory: "Semua",
         ppdbQuery: "",
         ppdbStatus: "Semua",
+        gradQuery: "",
+        gradStatus: "Semua",
       },
       currentUser: null,
       adminProfile: null,
@@ -1116,6 +1130,36 @@
       return json.directImageUrl;
     }
 
+    async function uploadGraduationPdfToDrive(file, nisn, studentName) {
+      const prepared = await prepareFilePayload(file, 1600, 0.88);
+      const endpoint = getAppsScriptUrl();
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          token: APP_UPLOAD_TOKEN,
+          action: "upload_graduation_pdf",
+          nisn,
+          studentName,
+          fileName: file.name,
+          mimeType: prepared.mimeType,
+          base64Data: prepared.base64Data,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} saat mengunggah PDF SKL.`);
+      }
+
+      const json = await res.json();
+      if (!json || !json.ok || !json.fileUrl) {
+        throw new Error(json?.error || "Gagal mengunggah PDF SKL ke Google Drive. Pastikan Code.gs versi terbaru sudah diterapkan.");
+      }
+
+      return json.fileUrl;
+    }
+
     /* =========================================================================
        MODULE 3: ANIMATIONS — LENIS + GSAP SCROLLTRIGGER + MOTION (MOTION.DEV)
        ========================================================================= */
@@ -1271,7 +1315,7 @@
     }
 
     /* =========================================================================
-       MODULE 4: FIRESTORE DATA LAYER (PUBLIC, PPDB & ADMIN)
+       MODULE 4: FIRESTORE DATA LAYER (PUBLIC, PPDB, KELULUSAN & ADMIN)
        ========================================================================= */
     async function loadPublicData() {
       state.loadingPublic = true;
@@ -1333,9 +1377,10 @@
     async function loadAdminDataCollections() {
       if (!state.isAdmin) return;
       try {
-        const [msgSnap, ppdbSnap] = await Promise.all([
+        const [msgSnap, ppdbSnap, gradSnap] = await Promise.all([
           getDocs(collection(db, "messages")),
           getDocs(collection(db, "ppdb_registrations")),
+          getDocs(collection(db, "graduation_results")),
         ]);
 
         state.messages = msgSnap.docs
@@ -1346,9 +1391,13 @@
           .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => getTimeMillis(b) - getTimeMillis(a));
 
+        state.graduationList = gradSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.namaLengkap || "").localeCompare(b.namaLengkap || "", "id"));
+
         updateAdminBadges();
       } catch (err) {
-        console.error("Gagal memuat data admin (messages/ppdb):", err);
+        console.error("Gagal memuat data admin:", err);
         showToast("Sebagian data admin gagal dimuat (" + (err?.code || "error") + "). Pastikan Firestore Rules terbaru sudah dipublikasikan.", "error");
       }
     }
@@ -1370,6 +1419,16 @@
         ppdbBadge.classList.remove("hidden");
       } else {
         ppdbBadge.classList.add("hidden");
+      }
+
+      const gradBadge = document.getElementById("sidebar-grad-badge");
+      if (gradBadge) {
+        if (state.graduationList.length > 0) {
+          gradBadge.textContent = state.graduationList.length;
+          gradBadge.classList.remove("hidden");
+        } else {
+          gradBadge.classList.add("hidden");
+        }
       }
     }
 
@@ -1432,6 +1491,7 @@
         amber: "bg-amber-50 text-amber-600 border-amber-200/80",
         emerald: "bg-emerald-50 text-emerald-600 border-emerald-200/80",
         violet: "bg-violet-50 text-violet-600 border-violet-200/80",
+        purple: "bg-purple-50 text-purple-600 border-purple-200/80",
       };
       const cls = accentStyles[accent] || accentStyles.indigo;
       return `
@@ -1473,6 +1533,10 @@
           main.innerHTML = renderGaleriPage();
           bindGaleriEvents();
           break;
+        case "kelulusan":
+          main.innerHTML = renderKelulusanPage();
+          bindKelulusanEvents();
+          break;
         case "cek-ppdb":
           main.innerHTML = renderCekPpdbPage();
           bindCekPpdbEvents();
@@ -1501,7 +1565,7 @@
       const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
       const tagline =
         p?.tagline?.trim() ||
-        "Website resmi pusat informasi pendidikan, kegiatan akademik, dan layanan PPDB Online SDN Kesilir 02.";
+        "Website resmi pusat informasi pendidikan, kegiatan akademik, pengumuman kelulusan, dan layanan PPDB Online SDN Kesilir 02.";
       const publishedPosts = getPublishedPosts();
       const activeTeachers = state.teachers.filter((t) => t.aktif !== false);
       const topPosts = publishedPosts.slice(0, 3);
@@ -1523,9 +1587,19 @@
           <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div class="lg:col-span-7 space-y-6">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-xs text-xs font-bold ${heroBadge.cls}">
-                  <span class="w-2 h-2 rounded-full ${heroBadge.dot} animate-pulse"></span>
-                  <span>${escapeHtml(heroBadge.label)}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-xs text-xs font-bold ${heroBadge.cls}">
+                    <span class="w-2 h-2 rounded-full ${heroBadge.dot} animate-pulse"></span>
+                    <span>${escapeHtml(heroBadge.label)}</span>
+                  </div>
+                  ${
+                    p?.kelulusanStatus === "dibuka"
+                      ? `<a href="#/kelulusan" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300 text-xs font-extrabold hover:bg-purple-200 transition">
+                          <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                          <span>Pengumuman Kelulusan Dibuka!</span>
+                        </a>`
+                      : ""
+                  }
                 </div>
 
                 <h1 class="gsap-word-reveal display-hero font-extrabold text-slate-900">
@@ -1536,14 +1610,18 @@
                   ${escapeHtml(tagline)}
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                <div class="flex flex-wrap items-center gap-3 pt-1">
                   <a href="#/ppdb" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-700 hover:to-amber-600 text-white font-bold text-sm shadow-colorful transition-all hover:-translate-y-0.5">
                     <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                     <span>Daftar PPDB Online</span>
                   </a>
+                  <a href="#/kelulusan" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-sm shadow-md transition-all hover:-translate-y-0.5">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>Cek Pengumuman Kelulusan</span>
+                  </a>
                   <a href="#/cek-ppdb" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-900 border-2 border-indigo-200 font-bold text-sm shadow-xs transition-all hover:-translate-y-0.5">
                     <i data-lucide="qr-code" class="w-4 h-4 text-indigo-600"></i>
-                    <span>Cek Status / Bukti PPDB</span>
+                    <span>Cek Bukti PPDB</span>
                   </a>
                 </div>
 
@@ -1767,22 +1845,28 @@
             : ""
         }
 
-        <!-- Banner CTA PPDB -->
+        <!-- Banner CTA PPDB & Kelulusan -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
           <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-indigo-700 via-violet-700 to-rose-600 p-8 sm:p-12 text-white shadow-elevated flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div class="pointer-events-none absolute -top-16 right-1/4 w-64 h-64 rounded-full bg-amber-400/25 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-20 left-10 w-56 h-56 rounded-full bg-emerald-400/20 blur-3xl"></div>
             <div class="relative max-w-2xl space-y-2.5">
               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-100 text-xs font-bold uppercase tracking-wider">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Penerimaan Peserta Didik Baru
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Layanan Digital Siswa &amp; Orang Tua
               </span>
-              <h2 class="gsap-word-reveal font-display text-2xl sm:text-3xl font-extrabold leading-tight">Daftarkan Putra-Putri Anda Secara Online Sekarang</h2>
-              <p class="text-sm sm:text-base text-white/90">Unggah berkas pendaftaran dengan mudah dan dapatkan langsung Kartu Bukti Pendaftaran 1 Lembar F4 lengkap dengan QR Code &amp; Barcode.</p>
+              <h2 class="gsap-word-reveal font-display text-2xl sm:text-3xl font-extrabold leading-tight">PPDB Online &amp; Pengumuman Hasil Kelulusan Siswa</h2>
+              <p class="text-sm sm:text-base text-white/90">Daftarkan calon peserta didik baru atau periksa pengumuman kelulusan siswa kelas VI beserta unduhan Surat Keterangan Lulus (SKL) ber-QR Code.</p>
             </div>
-            <a href="#/ppdb" class="relative shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shadow-lg hover:-translate-y-0.5">
-              <span>Formulir PPDB Online</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </a>
+            <div class="relative shrink-0 flex flex-wrap gap-3">
+              <a href="#/ppdb" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shadow-lg hover:-translate-y-0.5">
+                <span>Formulir PPDB Online</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+              <a href="#/kelulusan" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm transition backdrop-blur-xs">
+                <i data-lucide="award" class="w-4 h-4 text-amber-300"></i>
+                <span>Pengumuman Kelulusan</span>
+              </a>
+            </div>
           </div>
         </section>
       `;
@@ -2346,7 +2430,263 @@
       openModal("Pratinjau Galeri", html, "max-w-3xl");
     }
 
-    /* ----- VIEW 7: PENDAFTARAN PPDB ONLINE + UPLOAD BERKAS GOOGLE DRIVE + KONTAK ----- */
+    /* ----- VIEW 7: PENGUMUMAN HASIL KELULUSAN SISWA (#/kelulusan) ----- */
+    function renderKelulusanPage() {
+      const p = state.profile || {};
+      const schoolName = p.namaSekolah?.trim() || "SDN Kesilir 02";
+      const isClosed = p.kelulusanStatus === "ditutup";
+      const tahunAjaran = p.kelulusanTahunAjaran?.trim() || `${new Date().getFullYear() - 1}/${new Date().getFullYear()}`;
+
+      const hashParts = (window.location.hash || "").split("?");
+      const params = new URLSearchParams(hashParts[1] || "");
+      const prefillNisn = params.get("nisn") || "";
+      const isQrVerifyMode = params.get("verify") === "1" && Boolean(prefillNisn);
+
+      return `
+        <section class="relative overflow-hidden bg-gradient-to-r from-indigo-800 via-purple-700 to-rose-600 text-white">
+          <div class="pointer-events-none absolute -top-20 right-1/4 w-72 h-72 rounded-full bg-amber-400/25 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-16 left-10 w-60 h-60 rounded-full bg-emerald-400/20 blur-3xl"></div>
+          <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 text-amber-200 text-xs font-bold uppercase tracking-wider">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              Pengumuman Resmi Kelulusan • Tahun Ajaran ${escapeHtml(tahunAjaran)}
+            </span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-3">Pengumuman Hasil Kelulusan Siswa</h1>
+            <p class="text-indigo-100 mt-2 max-w-2xl mx-auto text-sm sm:text-base">
+              Masukkan <strong>NISN (10 digit)</strong> dan <strong>Tanggal Lahir</strong> peserta didik ${escapeHtml(schoolName)} untuk melihat hasil kelulusan dan mengunduh Surat Keterangan Lulus (SKL).
+            </p>
+          </div>
+        </section>
+
+        <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+          ${
+            isQrVerifyMode
+              ? `<div id="qr-skl-verify-banner" class="bg-indigo-50 border border-indigo-200 rounded-3xl p-5 text-sm text-indigo-950">
+                  Memverifikasi keaslian dokumen SKL untuk NISN <strong>${escapeHtml(prefillNisn)}</strong>...
+                </div>`
+              : ""
+          }
+
+          ${
+            isClosed
+              ? `<div class="bg-white rounded-3xl border border-amber-200 shadow-card p-8 text-center space-y-3">
+                  <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                    <i data-lucide="clock" class="w-8 h-8"></i>
+                  </div>
+                  <h2 class="font-display text-xl font-extrabold text-slate-900">Pengumuman Kelulusan Belum Dibuka</h2>
+                  <p class="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+                    ${
+                      p.kelulusanInfo
+                        ? formatMultiline(p.kelulusanInfo)
+                        : "Pengumuman kelulusan peserta didik kelas VI saat ini belum dibuka oleh pihak sekolah. Silakan periksa kembali sesuai jadwal resmi dari sekolah."
+                    }
+                  </p>
+                </div>`
+              : `
+                <div class="relative overflow-hidden bg-white rounded-3xl border border-indigo-100 shadow-elevated p-6 sm:p-8">
+                  <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-500"></div>
+                  <form id="cek-kelulusan-form" class="space-y-4 pt-1" novalidate>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label for="input-grad-nisn" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">NISN (10 Digit) *</label>
+                        <input id="input-grad-nisn" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required value="${escapeHtml(prefillNisn)}" placeholder="Contoh: 0134567890" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold tracking-wider focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                      </div>
+                      <div>
+                        <label for="input-grad-dob" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Tanggal Lahir Siswa *</label>
+                        <input id="input-grad-dob" type="date" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-semibold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                      </div>
+                    </div>
+
+                    ${
+                      p.kelulusanInfo
+                        ? `<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl p-3 leading-relaxed">${escapeHtml(p.kelulusanInfo)}</p>`
+                        : ""
+                    }
+
+                    <button id="btn-cek-kelulusan" type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-600 hover:from-indigo-700 hover:to-rose-700 text-white font-extrabold text-sm sm:text-base shadow-lg inline-flex items-center justify-center gap-2 transition disabled:opacity-60">
+                      <i data-lucide="search-check" class="w-5 h-5"></i>
+                      <span>Lihat Hasil Kelulusan</span>
+                    </button>
+                  </form>
+                </div>
+
+                <div id="kelulusan-result-box"></div>
+              `
+          }
+        </section>
+      `;
+    }
+
+    function bindKelulusanEvents() {
+      const hashParts = (window.location.hash || "").split("?");
+      const params = new URLSearchParams(hashParts[1] || "");
+      const prefillNisn = (params.get("nisn") || "").trim();
+      const isQrVerifyMode = params.get("verify") === "1" && Boolean(prefillNisn);
+
+      if (isQrVerifyMode) {
+        const verifyBanner = document.getElementById("qr-skl-verify-banner");
+        if (verifyBanner) {
+          getDoc(doc(db, "graduation_results", prefillNisn))
+            .then((snap) => {
+              if (!snap.exists()) {
+                verifyBanner.className = "bg-rose-50 border border-rose-200 rounded-3xl p-5 text-sm text-rose-800";
+                verifyBanner.innerHTML = `<strong>Dokumen Tidak Ditemukan:</strong> Data kelulusan dengan NISN <strong>${escapeHtml(prefillNisn)}</strong> tidak terdaftar di database resmi SDN Kesilir 02.`;
+                return;
+              }
+              const d = snap.data();
+              verifyBanner.className = "bg-emerald-50 border border-emerald-300 rounded-3xl p-5 text-sm text-emerald-950 space-y-1";
+              verifyBanner.innerHTML = `
+                <div class="flex items-center gap-2 font-extrabold text-emerald-800">
+                  <i data-lucide="badge-check" class="w-5 h-5 text-emerald-600"></i>
+                  <span>DOKUMEN SKL TERVERIFIKASI ASLI — SDN KESILIR 02</span>
+                </div>
+                <p>Nama Siswa: <strong>${escapeHtml(d.namaLengkap)}</strong> (NISN: <strong>${escapeHtml(d.nisn)}</strong>) • Status: <strong>${escapeHtml(d.statusKelulusan)}</strong>.</p>
+                <p class="text-xs text-emerald-800/80">Untuk mengunduh atau mencetak ulang Surat Keterangan Lulus (SKL), masukkan Tanggal Lahir siswa pada formulir di bawah ini.</p>
+              `;
+              refreshIcons();
+            })
+            .catch(() => {
+              verifyBanner.className = "bg-amber-50 border border-amber-200 rounded-3xl p-5 text-sm text-amber-900";
+              verifyBanner.textContent = "Masukkan Tanggal Lahir siswa pada form di bawah untuk memeriksa hasil kelulusan.";
+            });
+        }
+      }
+
+      const form = document.getElementById("cek-kelulusan-form");
+      if (!form) return;
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nisn = document.getElementById("input-grad-nisn").value.trim();
+        const dob = document.getElementById("input-grad-dob").value.trim();
+        const resultBox = document.getElementById("kelulusan-result-box");
+        const btn = document.getElementById("btn-cek-kelulusan");
+
+        if (!/^[0-9]{10}$/.test(nisn)) {
+          resultBox.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-sm text-rose-700 font-semibold">NISN wajib berisi 10 digit angka sesuai kartu peserta ujian.</div>`;
+          return;
+        }
+        if (!dob) {
+          resultBox.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-sm text-rose-700 font-semibold">Silakan pilih Tanggal Lahir siswa terlebih dahulu.</div>`;
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<span class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Memeriksa Data Kelulusan...</span>`;
+
+        try {
+          const snap = await getDoc(doc(db, "graduation_results", nisn));
+          if (!snap.exists()) {
+            resultBox.innerHTML = `
+              <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center space-y-2">
+                <h3 class="font-display font-bold text-rose-800 text-lg">Data NISN Tidak Ditemukan</h3>
+                <p class="text-sm text-rose-700">NISN <strong>${escapeHtml(nisn)}</strong> tidak tercatat dalam data kelulusan tahun ini. Pastikan 10 digit NISN sudah benar.</p>
+              </div>
+            `;
+            return;
+          }
+
+          const student = snap.data();
+          if (String(student.tanggalLahir || "").trim() !== dob) {
+            resultBox.innerHTML = `
+              <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center space-y-2">
+                <h3 class="font-display font-bold text-rose-800 text-lg">Verifikasi Tanggal Lahir Tidak Cocok</h3>
+                <p class="text-sm text-rose-700">Tanggal lahir yang Anda masukkan tidak sesuai dengan data siswa pemilik NISN <strong>${escapeHtml(nisn)}</strong>.</p>
+              </div>
+            `;
+            return;
+          }
+
+          const isLulus = String(student.statusKelulusan || "").toUpperCase() === "LULUS";
+          const bannerGrad = isLulus
+            ? "from-emerald-600 via-teal-600 to-indigo-700"
+            : "from-amber-600 via-orange-600 to-rose-700";
+
+          resultBox.innerHTML = `
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-elevated overflow-hidden">
+              <div class="bg-gradient-to-r ${bannerGrad} p-6 sm:p-8 text-white text-center space-y-2">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">
+                  Hasil Keputusan Rapat Dewan Guru
+                </span>
+                <p class="text-sm text-white/90">Peserta Didik Atas Nama:</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold">${escapeHtml(student.namaLengkap)}</h2>
+                <div class="pt-2">
+                  <span class="inline-block px-6 py-2 rounded-2xl ${isLulus ? "bg-amber-400 text-slate-950" : "bg-white text-rose-700"} font-display text-xl sm:text-2xl font-extrabold tracking-wide shadow-lg">
+                    DINYATAKAN: ${escapeHtml(student.statusKelulusan || "LULUS")}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-6 sm:p-8 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs text-slate-500">NISN</span>
+                    <span class="block font-bold text-slate-900 mt-0.5">${escapeHtml(student.nisn)}</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs text-slate-500">Nomor Peserta Ujian</span>
+                    <span class="block font-bold text-slate-900 mt-0.5">${escapeHtml(student.noUjian || "-")}</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs text-slate-500">Tempat, Tanggal Lahir</span>
+                    <span class="block font-bold text-slate-900 mt-0.5">${escapeHtml(student.tempatLahir || "-")}, ${formatDateId(student.tanggalLahir)}</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs text-slate-500">Nama Orang Tua / Wali</span>
+                    <span class="block font-bold text-slate-900 mt-0.5">${escapeHtml(student.namaOrtu || "-")}</span>
+                  </div>
+                  ${
+                    student.nilaiRataRata
+                      ? `<div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 sm:col-span-2">
+                          <span class="block text-xs font-bold text-indigo-700">Nilai Rata-Rata Kelulusan</span>
+                          <span class="block font-extrabold text-indigo-950 text-base mt-0.5">${escapeHtml(student.nilaiRataRata)}</span>
+                        </div>`
+                      : ""
+                  }
+                </div>
+
+                ${
+                  student.catatan
+                    ? `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                        <strong>Catatan Sekolah:</strong> ${escapeHtml(student.catatan)}
+                      </div>`
+                    : ""
+                }
+
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                  <button id="btn-download-skl-f4" type="button" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md inline-flex items-center justify-center gap-2 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Unduh / Cetak Surat Keterangan Lulus (SKL)</span>
+                  </button>
+                  ${
+                    student.sklPdfUrl
+                      ? `<a href="${escapeHtml(student.sklPdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-sm inline-flex items-center justify-center gap-2 transition">
+                          <i data-lucide="file-text" class="w-4 h-4"></i>
+                          <span>Unduh Scan SKL Resmi (PDF)</span>
+                        </a>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+          refreshIcons();
+
+          document.getElementById("btn-download-skl-f4")?.addEventListener("click", () => {
+            openSklPrintView(student, "#/kelulusan");
+          });
+        } catch (err) {
+          console.error("Gagal memeriksa kelulusan:", err);
+          resultBox.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-sm text-rose-700">Terjadi kendala saat memeriksa data kelulusan (${escapeHtml(err?.code || "error")}). Pastikan Firestore Rules terbaru sudah dipublikasikan.</div>`;
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="search-check" class="w-5 h-5"></i><span>Lihat Hasil Kelulusan</span>`;
+          refreshIcons();
+        }
+      });
+    }
+
+    /* ----- VIEW 8: PENDAFTARAN PPDB ONLINE + UPLOAD BERKAS GOOGLE DRIVE + KONTAK ----- */
     function renderPpdbKontakPage() {
       const p = state.profile;
       const syaratList = Array.isArray(p?.ppdbSyarat) ? p.ppdbSyarat.filter((s) => s && s.trim()) : [];
@@ -2873,7 +3213,7 @@
       });
     }
 
-    /* ----- VIEW 8: CEK STATUS & VERIFIKASI QR CODE PPDB (#/cek-ppdb) ----- */
+    /* ----- VIEW 9: CEK STATUS & VERIFIKASI QR CODE PPDB (#/cek-ppdb) ----- */
     function renderCekPpdbPage() {
       const hashParts = (window.location.hash || "").split("?");
       const params = new URLSearchParams(hashParts[1] || "");
@@ -2987,11 +3327,14 @@
     }
 
     /* =========================================================================
-       MODULE 5B: LEMBAR BUKTI PENDAFTARAN PPDB 1 LEMBAR F4 PENUH + QR & BARCODE
+       MODULE 5B: LEMBAR F4 PENUH — BUKTI PPDB & SURAT KETERANGAN LULUS (SKL)
        ========================================================================= */
     function openF4ReceiptView(record, returnRoute = "#/ppdb") {
       state.activeF4Record = record;
       state.f4ReturnRoute = returnRoute;
+
+      document.getElementById("f4-toolbar-title").textContent = "Bukti Pendaftaran PPDB (1 Lembar F4 Penuh)";
+      document.getElementById("f4-toolbar-subtitle").textContent = "Ukuran kertas diatur otomatis ke F4 (215 mm × 330 mm) beserta QR Code & Barcode.";
 
       document.getElementById("public-shell").classList.add("hidden");
       document.getElementById("admin-login-shell").classList.add("hidden");
@@ -3002,6 +3345,152 @@
       renderF4ReceiptSheet(record);
       refreshIcons();
       window.scrollTo(0, 0);
+    }
+
+    function openSklPrintView(student, returnRoute = "#/kelulusan") {
+      state.activeF4Record = student;
+      state.f4ReturnRoute = returnRoute;
+
+      document.getElementById("f4-toolbar-title").textContent = "Surat Keterangan Lulus (SKL) — 1 Lembar F4 Penuh";
+      document.getElementById("f4-toolbar-subtitle").textContent = "Klik 'Unduh PDF / Cetak (F4)' lalu pilih Simpan sebagai PDF (Save as PDF) atau cetak langsung.";
+
+      document.getElementById("public-shell").classList.add("hidden");
+      document.getElementById("admin-login-shell").classList.add("hidden");
+      document.getElementById("admin-shell").classList.add("hidden");
+      document.getElementById("f4-print-shell").classList.remove("hidden");
+      enableNativePageScroll();
+
+      renderSklF4Sheet(student);
+      refreshIcons();
+      window.scrollTo(0, 0);
+    }
+
+    function renderSklF4Sheet(s) {
+      const p = state.profile || {};
+      const schoolName = (p.namaSekolah || "SDN KESILIR 02").toUpperCase();
+      const schoolAddress = p.alamat || "Desa Kesilir, Kecamatan Wuluhan, Kabupaten Jember, Jawa Timur";
+      const schoolContact = [p.telepon ? `Telp/WA: ${p.telepon}` : "", p.email ? `Email: ${p.email}` : ""].filter(Boolean).join(" • ") || "Website Resmi SDN Kesilir 02";
+      const tahunAjaran = p.kelulusanTahunAjaran?.trim() || `${new Date().getFullYear() - 1}/${new Date().getFullYear()}`;
+      const nomorSurat = p.kelulusanNomorSurat?.trim() || `421.2 / 045 / 35.09.12.2004 / ${new Date().getFullYear()}`;
+      const tanggalSurat = p.kelulusanTanggalSurat ? formatDateId(p.kelulusanTanggalSurat) : formatDateId(new Date().toISOString().split("T")[0]);
+      const kepsekName = p.namaKepsek?.trim() || "................................................";
+      const isLulus = String(s.statusKelulusan || "").toUpperCase() === "LULUS";
+
+      const verifyUrl = `${window.location.origin}${window.location.pathname}#/kelulusan?nisn=${encodeURIComponent(s.nisn)}&verify=1`;
+
+      const sheet = document.getElementById("f4-paper-content");
+      sheet.innerHTML = `
+        <!-- KOP RESMI SEKOLAH -->
+        <div style="border-bottom: 3px double #0F172A; padding-bottom: 10px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 56px; height: 56px; border-radius: 12px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;">
+              SDN
+            </div>
+            <div>
+              <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #334155;">PEMERINTAH KABUPATEN JEMBER • DINAS PENDIDIKAN</div>
+              <div style="font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.15;">${escapeHtml(schoolName)}</div>
+              <div style="font-size: 11px; color: #334155; margin-top: 2px;">${escapeHtml(schoolAddress)}</div>
+              <div style="font-size: 10.5px; color: #475569;">${escapeHtml(schoolContact)}${p.npsn ? ` • NPSN: ${escapeHtml(p.npsn)}` : ""}</div>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <svg id="skl-barcode-svg"></svg>
+          </div>
+        </div>
+
+        <!-- JUDUL SURAT & NOMOR -->
+        <div style="text-align: center; margin-bottom: 18px;">
+          <div style="font-size: 16px; font-weight: 800; text-decoration: underline; letter-spacing: 0.04em;">SURAT KETERANGAN KELULUSAN</div>
+          <div style="font-size: 11.5px; color: #1E293B; margin-top: 3px; font-weight: 600;">Nomor: ${escapeHtml(nomorSurat)}</div>
+        </div>
+
+        <!-- PEMBUKA SURAT -->
+        <div style="font-size: 12px; line-height: 1.65; color: #1E293B; margin-bottom: 14px; text-align: justify;">
+          Yang bertanda tangan di bawah ini Kepala <strong>${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</strong>, Kecamatan Wuluhan, Kabupaten Jember, menerangkan dengan sesungguhnya bahwa peserta didik di bawah ini:
+        </div>
+
+        <!-- TABEL IDENTITAS SISWA -->
+        <div style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <tr><td style="width: 34%; padding: 5px 4px; color: #475569;">Nama Lengkap</td><td style="width: 3%;">:</td><td style="font-weight: 800; font-size: 13px;">${escapeHtml(s.namaLengkap)}</td></tr>
+            <tr><td style="padding: 5px 4px; color: #475569;">NISN</td><td>:</td><td style="font-weight: 700;">${escapeHtml(s.nisn)}</td></tr>
+            ${s.noUjian ? `<tr><td style="padding: 5px 4px; color: #475569;">Nomor Peserta Ujian</td><td>:</td><td style="font-weight: 600;">${escapeHtml(s.noUjian)}</td></tr>` : ""}
+            <tr><td style="padding: 5px 4px; color: #475569;">Tempat, Tanggal Lahir</td><td>:</td><td>${escapeHtml(s.tempatLahir || "-")}, ${formatDateId(s.tanggalLahir)}</td></tr>
+            <tr><td style="padding: 5px 4px; color: #475569;">Nama Orang Tua / Wali</td><td>:</td><td style="font-weight: 600;">${escapeHtml(s.namaOrtu || "-")}</td></tr>
+            <tr><td style="padding: 5px 4px; color: #475569;">Asal Satuan Pendidikan</td><td>:</td><td>${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</td></tr>
+            ${s.nilaiRataRata ? `<tr><td style="padding: 5px 4px; color: #475569;">Nilai Rata-Rata Kelulusan</td><td>:</td><td style="font-weight: 800; color: #1E3A8A;">${escapeHtml(s.nilaiRataRata)}</td></tr>` : ""}
+          </table>
+        </div>
+
+        <!-- KOTAK KEPUTUSAN KELULUSAN -->
+        <div style="font-size: 12px; line-height: 1.65; color: #1E293B; margin-bottom: 12px; text-align: justify;">
+          Berdasarkan hasil Rapat Dewan Guru <strong>${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</strong> tentang penetapan kelulusan peserta didik kelas VI Tahun Ajaran <strong>${escapeHtml(tahunAjaran)}</strong>, maka peserta didik tersebut dinyatakan:
+        </div>
+
+        <div style="border: 2px solid ${isLulus ? "#059669" : "#DC2626"}; background: ${isLulus ? "#ECFDF5" : "#FEF2F2"}; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 16px;">
+          <div style="font-size: 22px; font-weight: 800; color: ${isLulus ? "#065F46" : "#991B1B"}; letter-spacing: 0.08em;">
+            ${escapeHtml(s.statusKelulusan || "LULUS")}
+          </div>
+          <div style="font-size: 11px; color: #334155; margin-top: 3px;">
+            Dari Satuan Pendidikan Sekolah Dasar Tahun Ajaran ${escapeHtml(tahunAjaran)}
+          </div>
+        </div>
+
+        ${
+          s.catatan
+            ? `<div style="border: 1px dashed #94A3B8; background: #FFFBEB; border-radius: 8px; padding: 8px 12px; font-size: 11px; color: #334155; margin-bottom: 14px;">
+                <strong>Catatan:</strong> ${escapeHtml(s.catatan)}
+              </div>`
+            : ""
+        }
+
+        <div style="font-size: 12px; line-height: 1.65; color: #1E293B; margin-bottom: 22px; text-align: justify;">
+          Surat Keterangan Kelulusan ini diterbitkan secara resmi sebagai bukti kelulusan sementara dan dapat digunakan untuk keperluan pendaftaran ke jenjang pendidikan berikutnya (SMP/MTs) sebelum diterbitkannya Ijazah asli.
+        </div>
+
+        <!-- QR CODE VERIFIKASI & TANDA TANGAN KEPALA SEKOLAH -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px;">
+          <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #CBD5E1; border-radius: 10px; padding: 8px 10px; background: #F8FAFC; max-width: 52%;">
+            <div id="skl-qrcode-box" style="padding: 4px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; shrink: 0;"></div>
+            <div style="font-size: 9.5px; color: #475569; line-height: 1.35;">
+              <strong style="color: #0F172A; display: block; margin-bottom: 2px;">Verifikasi Digital Resmi</strong>
+              Scan QR Code ini menggunakan kamera HP untuk mengecek keaslian data kelulusan di portal ${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}.
+            </div>
+          </div>
+
+          <div style="width: 44%; text-align: center; font-size: 11.5px;">
+            <div>Kesilir, ${tanggalSurat}</div>
+            <div>Kepala ${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</div>
+            <div style="height: 64px;"></div>
+            <div style="font-weight: 800; text-decoration: underline;">${escapeHtml(kepsekName)}</div>
+          </div>
+        </div>
+      `;
+
+      const qrBox = document.getElementById("skl-qrcode-box");
+      if (qrBox && typeof window.QRCode !== "undefined") {
+        qrBox.innerHTML = "";
+        new window.QRCode(qrBox, {
+          text: verifyUrl,
+          width: 78,
+          height: 78,
+          colorDark: "#0F172A",
+          colorLight: "#FFFFFF",
+          correctLevel: window.QRCode.CorrectLevel.M,
+        });
+      }
+
+      const barcodeSvg = document.getElementById("skl-barcode-svg");
+      if (barcodeSvg && typeof window.JsBarcode !== "undefined") {
+        window.JsBarcode(barcodeSvg, s.nisn, {
+          format: "CODE128",
+          width: 1.5,
+          height: 36,
+          displayValue: true,
+          fontSize: 11,
+          margin: 0,
+        });
+      }
     }
 
     function renderF4ReceiptSheet(r) {
@@ -3273,6 +3762,7 @@
         state.adminProfile = null;
         state.messages = [];
         state.ppdbList = [];
+        state.graduationList = [];
       }
       state.authResolved = true;
       handleRouteChange();
@@ -3346,6 +3836,7 @@
       const titleMap = {
         dashboard: "Ringkasan Dashboard",
         ppdb: "Data Pendaftar PPDB & Unduh Siswa",
+        kelulusan: "Kelola & Upload Pengumuman Kelulusan Siswa",
         profil: "Pengaturan Profil Sekolah, PPDB & Google Drive",
         posts: "Kelola Berita & Pengumuman",
         teachers: "Kelola Direktori Guru & Staf",
@@ -3367,6 +3858,10 @@
         case "ppdb":
           container.innerHTML = renderAdminPpdbTab();
           bindAdminPpdbEvents();
+          break;
+        case "kelulusan":
+          container.innerHTML = renderAdminKelulusanTab();
+          bindAdminKelulusanEvents();
           break;
         case "profil":
           container.innerHTML = renderAdminProfilTab();
@@ -3412,11 +3907,11 @@
           <div class="relative overflow-hidden bg-gradient-to-r from-indigo-700 via-violet-700 to-rose-600 rounded-3xl p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
             <div>
               <h3 class="font-display text-xl font-extrabold">Selamat datang, ${escapeHtml(state.adminProfile?.nama || "Admin")}</h3>
-              <p class="text-sm text-indigo-100 mt-0.5">Kelola PPDB, berkas Google Drive pendaftar, dan seluruh konten resmi SDN Kesilir 02.</p>
+              <p class="text-sm text-indigo-100 mt-0.5">Kelola PPDB, data kelulusan siswa, berkas Google Drive, dan seluruh konten resmi SDN Kesilir 02.</p>
             </div>
             <a href="${escapeHtml(getMasterDriveUrl())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 border border-white/25 text-white text-xs font-bold self-start sm:self-center transition">
               <i data-lucide="folder-open" class="w-4 h-4 text-amber-300"></i>
-              <span>Buka Google Drive PPDB</span>
+              <span>Buka Google Drive Sekolah</span>
             </a>
           </div>
 
@@ -3426,6 +3921,12 @@
               <span class="text-xs font-bold text-emerald-700">Pendaftar PPDB</span>
               <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.ppdbList.length}</p>
               <span class="text-[11px] text-amber-600 font-bold">${pendingPpdb} menunggu verifikasi</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-purple-200 p-5 shadow-xs relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-1 bg-purple-500"></div>
+              <span class="text-xs font-bold text-purple-700">Data Kelulusan</span>
+              <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.graduationList.length}</p>
+              <span class="text-[11px] text-slate-400">Siswa terunggah</span>
             </div>
             <div class="bg-white rounded-2xl border border-rose-100 p-5 shadow-xs relative overflow-hidden">
               <div class="absolute top-0 inset-x-0 h-1 bg-rose-500"></div>
@@ -3439,12 +3940,6 @@
               <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.teachers.length}</p>
               <span class="text-[11px] text-slate-400">Total tercatat</span>
             </div>
-            <div class="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-xs relative overflow-hidden">
-              <div class="absolute top-0 inset-x-0 h-1 bg-amber-500"></div>
-              <span class="text-xs font-bold text-amber-800">Foto Galeri</span>
-              <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.gallery.length}</p>
-              <span class="text-[11px] text-slate-400">Dokumentasi</span>
-            </div>
             <div class="bg-white rounded-2xl border border-teal-100 p-5 shadow-xs relative overflow-hidden">
               <div class="absolute top-0 inset-x-0 h-1 bg-teal-500"></div>
               <span class="text-xs font-bold text-teal-700">Pesan Masuk</span>
@@ -3456,10 +3951,10 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
             <h4 class="font-display font-bold text-slate-900 text-sm mb-4">Aksi Cepat Admin</h4>
             <div class="flex flex-wrap gap-3">
+              <button type="button" data-quick-tab="kelulusan" class="px-4 py-2.5 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-semibold hover:bg-purple-700 transition">Upload &amp; Kelola Kelulusan Siswa</button>
               <button type="button" data-quick-tab="ppdb" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition">Kelola &amp; Unduh Siswa PPDB</button>
               <button type="button" data-quick-tab="profil" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition">Atur Profil Sekolah</button>
               <button type="button" id="btn-quick-new-post" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition">+ Tulis Berita Baru</button>
-              <button type="button" data-quick-tab="teachers" class="px-4 py-2.5 rounded-xl bg-violet-100 text-violet-800 text-xs sm:text-sm font-semibold hover:bg-violet-200 transition">Kelola Guru &amp; Staf</button>
             </div>
           </div>
         </div>
@@ -3476,7 +3971,597 @@
       document.getElementById("btn-quick-new-post")?.addEventListener("click", () => openPostFormModal(null));
     }
 
-    /* ----- ADMIN TAB 2: DATA PENDAFTAR PPDB + UNDUH SISWA + FOLDER GOOGLE DRIVE ----- */
+    /* ----- ADMIN TAB 2: KELULUSAN SISWA (UPLOAD CSV MASSAL + SATUAN + PDF SKL) ----- */
+    function renderAdminKelulusanTab() {
+      const p = state.profile || {};
+      const q = state.filters.gradQuery.toLowerCase().trim();
+      const st = state.filters.gradStatus;
+
+      const filtered = state.graduationList.filter((g) => {
+        const matchSt = st === "Semua" || (g.statusKelulusan || "LULUS") === st;
+        const matchQ =
+          !q ||
+          (g.namaLengkap || "").toLowerCase().includes(q) ||
+          (g.nisn || "").toLowerCase().includes(q) ||
+          (g.noUjian || "").toLowerCase().includes(q);
+        return matchSt && matchQ;
+      });
+
+      const tahunDefault = p.kelulusanTahunAjaran || `${new Date().getFullYear() - 1}/${new Date().getFullYear()}`;
+      const nomorDefault = p.kelulusanNomorSurat || `421.2 / 045 / 35.09.12.2004 / ${new Date().getFullYear()}`;
+      const tanggalDefault = p.kelulusanTanggalSurat || new Date().toISOString().split("T")[0];
+
+      return `
+        <div class="space-y-6">
+          <!-- 1. Pengaturan Jadwal & Nomor SKL Pengumuman Kelulusan -->
+          <form id="admin-grad-settings-form" class="bg-white rounded-2xl border border-purple-200/80 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Pengaturan Pengumuman &amp; Kop SKL Kelulusan</h3>
+                <p class="text-xs text-slate-500">Atur kapan pengumuman kelulusan dibuka untuk siswa beserta nomor &amp; tanggal Surat Keterangan Lulus (SKL).</p>
+              </div>
+              <a href="#/kelulusan" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Lihat Halaman Kelulusan</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Status Pengumuman</label>
+                <select name="kelulusanStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                  <option value="dibuka" ${!p.kelulusanStatus || p.kelulusanStatus === "dibuka" ? "selected" : ""}>Dibuka (Siswa Bisa Cek)</option>
+                  <option value="ditutup" ${p.kelulusanStatus === "ditutup" ? "selected" : ""}>Ditutup (Belum Jadwal)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran</label>
+                <input name="kelulusanTahunAjaran" type="text" value="${escapeHtml(tahunDefault)}" placeholder="2025/2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Surat SKL</label>
+                <input name="kelulusanNomorSurat" type="text" value="${escapeHtml(nomorDefault)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Penetapan SKL</label>
+                <input name="kelulusanTanggalSurat" type="date" value="${escapeHtml(tanggalDefault)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Pesan / Informasi Tambahan di Halaman Kelulusan</label>
+                <input name="kelulusanInfo" type="text" value="${escapeHtml(p.kelulusanInfo || "")}" placeholder="Contoh: Pengumuman kelulusan dibuka mulai pukul 10.00 WIB. Unduh SKL sementara untuk pendaftaran SMP." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="btn-save-grad-settings" type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Pengaturan Kelulusan</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- 2. Upload Massal CSV / Excel & Unduh Template -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Upload Massal Data Kelulusan (File CSV / Excel)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Unggah seluruh daftar siswa kelas VI sekaligus menggunakan file <strong>.csv</strong> (mendukung pemisah koma <code>,</code> maupun titik koma <code>;</code> dari Excel Indonesia).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-download-grad-template" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="file-down" class="w-4 h-4 text-amber-600"></i>
+                  <span>Unduh Template CSV</span>
+                </button>
+                <button id="btn-export-grad-excel" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Unduh Rekap Excel</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <input id="input-grad-csv-file" type="file" accept=".csv,text/csv" class="flex-1 text-xs text-slate-600 border border-slate-300 rounded-xl p-2 bg-slate-50 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
+              <button id="btn-import-grad-csv" type="button" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0 transition">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Upload &amp; Simpan CSV</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Format kolom CSV: <code>NISN, No_Ujian, Nama_Lengkap, Tempat_Lahir, Tanggal_Lahir (YYYY-MM-DD), Nama_Orang_Tua, Status_Kelulusan (LULUS/TIDAK LULUS/DITUNDA), Nilai_Rata_Rata, Catatan</code>.
+            </p>
+          </div>
+
+          <!-- 3. Toolbar Daftar Siswa Kelulusan & Input Manual -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-add-grad-student" type="button" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>+ Tambah Siswa Manual</span>
+              </button>
+              <span class="text-xs font-semibold text-slate-500">Total: ${state.graduationList.length} siswa</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="select-admin-grad-status" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-semibold">
+                <option value="Semua" ${st === "Semua" ? "selected" : ""}>Semua Status</option>
+                <option value="LULUS" ${st === "LULUS" ? "selected" : ""}>LULUS</option>
+                <option value="TIDAK LULUS" ${st === "TIDAK LULUS" ? "selected" : ""}>TIDAK LULUS</option>
+                <option value="DITUNDA" ${st === "DITUNDA" ? "selected" : ""}>DITUNDA</option>
+              </select>
+              <input id="input-admin-grad-search" type="search" value="${escapeHtml(state.filters.gradQuery)}" placeholder="Cari nama atau NISN..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm w-full sm:w-56" />
+            </div>
+          </div>
+
+          ${
+            filtered.length === 0
+              ? renderEmptyState(
+                  "award",
+                  state.graduationList.length === 0 ? "Belum Ada Data Kelulusan Siswa" : "Data Siswa Tidak Ditemukan",
+                  state.graduationList.length === 0
+                    ? "Upload file CSV dari Excel atau klik '+ Tambah Siswa Manual' untuk mulai mengisi data kelulusan kelas VI."
+                    : "Coba ubah filter status atau kata kunci pencarian.",
+                  "purple"
+                )
+              : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                      <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                        <tr>
+                          <th class="px-4 py-3">NISN</th>
+                          <th class="px-4 py-3">Nama Lengkap</th>
+                          <th class="px-4 py-3">Tempat, Tgl Lahir</th>
+                          <th class="px-4 py-3">Status</th>
+                          <th class="px-4 py-3">Scan PDF</th>
+                          <th class="px-4 py-3 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${filtered
+                          .map((g) => {
+                            const isLulus = String(g.statusKelulusan || "").toUpperCase() === "LULUS";
+                            return `
+                              <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 font-bold text-indigo-900 whitespace-nowrap">${escapeHtml(g.nisn)}</td>
+                                <td class="px-4 py-3">
+                                  <div class="font-bold text-slate-900">${escapeHtml(g.namaLengkap)}</div>
+                                  <div class="text-xs text-slate-500">Ortu: ${escapeHtml(g.namaOrtu || "-")}${g.nilaiRataRata ? ` • Rata-rata: ${escapeHtml(g.nilaiRataRata)}` : ""}</div>
+                                </td>
+                                <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(g.tempatLahir || "-")}, ${formatDateId(g.tanggalLahir)}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isLulus ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}">${escapeHtml(g.statusKelulusan || "LULUS")}</span>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                  ${
+                                    g.sklPdfUrl
+                                      ? `<a href="${escapeHtml(g.sklPdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>PDF Drive</span></a>`
+                                      : `<span class="text-xs text-slate-400">Otomatis F4</span>`
+                                  }
+                                </td>
+                                <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                                  <button type="button" data-print-skl="${escapeHtml(g.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">SKL F4</button>
+                                  <button type="button" data-edit-grad="${escapeHtml(g.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
+                                  <button type="button" data-del-grad="${escapeHtml(g.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
+                                </td>
+                              </tr>
+                            `;
+                          })
+                          .join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function parseCsvLine(line, delimiter = ",") {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeDateString(raw) {
+      const s = String(raw || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) {
+        const dd = dmy[1].padStart(2, "0");
+        const mm = dmy[2].padStart(2, "0");
+        const yyyy = dmy[3];
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return s;
+    }
+
+    function bindAdminKelulusanEvents() {
+      // 1. Simpan Pengaturan Kelulusan
+      document.getElementById("admin-grad-settings-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const btn = document.getElementById("btn-save-grad-settings");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+        try {
+          await setDoc(
+            doc(db, "school_profile", "main"),
+            {
+              kelulusanStatus: fd.get("kelulusanStatus").toString(),
+              kelulusanTahunAjaran: fd.get("kelulusanTahunAjaran").toString().trim(),
+              kelulusanNomorSurat: fd.get("kelulusanNomorSurat").toString().trim(),
+              kelulusanTanggalSurat: fd.get("kelulusanTanggalSurat").toString(),
+              kelulusanInfo: fd.get("kelulusanInfo").toString().trim(),
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+          await loadPublicData();
+          showToast("Pengaturan pengumuman kelulusan berhasil disimpan.", "success");
+        } catch (err) {
+          showToast("Gagal menyimpan pengaturan: " + (err?.code || err.message), "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Pengaturan Kelulusan</span>`;
+          refreshIcons();
+        }
+      });
+
+      // 2. Unduh Template CSV
+      document.getElementById("btn-download-grad-template")?.addEventListener("click", () => {
+        const csvSample = [
+          "NISN,No_Ujian,Nama_Lengkap,Tempat_Lahir,Tanggal_Lahir,Nama_Orang_Tua,Status_Kelulusan,Nilai_Rata_Rata,Catatan",
+          '0134567890,02-014-001-8,"Ahmad Fauzan",Jember,2014-05-12,"Budi Santoso",LULUS,86.50,"Selamat atas kelulusannya"',
+          '0134567891,02-014-002-7,"Siti Nurhaliza",Jember,2014-08-23,"Slamet Riyadi",LULUS,88.25,""',
+        ].join("\r\n");
+        const blob = new Blob(["\uFEFF" + csvSample], { type: "text/csv;charset=utf-8;" });
+        triggerBlobDownload(blob, "Template_Kelulusan_SDN_Kesilir_02.csv");
+        showToast("Template CSV kelulusan berhasil diunduh.", "success");
+      });
+
+      // 3. Unduh Rekap Excel Kelulusan
+      document.getElementById("btn-export-grad-excel")?.addEventListener("click", () => {
+        if (state.graduationList.length === 0) {
+          showToast("Belum ada data kelulusan untuk diunduh.", "warning");
+          return;
+        }
+        const headers = ["No", "NISN", "No Ujian", "Nama Lengkap", "Tempat Lahir", "Tanggal Lahir", "Nama Orang Tua", "Status Kelulusan", "Nilai Rata-rata", "Catatan"];
+        const tableHtml = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="UTF-8" /></head>
+          <body>
+            <h3>REKAP KELULUSAN SISWA — ${(state.profile?.namaSekolah || "SDN KESILIR 02").toUpperCase()}</h3>
+            <table border="1">
+              <thead><tr style="background:#4C1D95;color:#FFFFFF;font-weight:bold;">${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+              <tbody>
+                ${state.graduationList
+                  .map(
+                    (g, idx) => `<tr>
+                      <td>${idx + 1}</td>
+                      <td style="mso-number-format:'\\@';">${escapeHtml(g.nisn)}</td>
+                      <td>${escapeHtml(g.noUjian || "")}</td>
+                      <td>${escapeHtml(g.namaLengkap)}</td>
+                      <td>${escapeHtml(g.tempatLahir || "")}</td>
+                      <td>${escapeHtml(g.tanggalLahir || "")}</td>
+                      <td>${escapeHtml(g.namaOrtu || "")}</td>
+                      <td>${escapeHtml(g.statusKelulusan || "LULUS")}</td>
+                      <td>${escapeHtml(g.nilaiRataRata || "")}</td>
+                      <td>${escapeHtml(g.catatan || "")}</td>
+                    </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </body>
+          </html>
+        `;
+        const blob = new Blob(["\uFEFF" + tableHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+        triggerBlobDownload(blob, `Rekap_Kelulusan_SDN_Kesilir_02_${new Date().toISOString().split("T")[0]}.xls`);
+        showToast("Rekap Excel kelulusan berhasil diunduh.", "success");
+      });
+
+      // 4. Import / Upload Massal CSV
+      document.getElementById("btn-import-grad-csv")?.addEventListener("click", async () => {
+        const fileInp = document.getElementById("input-grad-csv-file");
+        const file = fileInp?.files?.[0];
+        if (!file) {
+          showToast("Silakan pilih file .csv terlebih dahulu.", "warning");
+          return;
+        }
+
+        const btn = document.getElementById("btn-import-grad-csv");
+        btn.disabled = true;
+        btn.textContent = "Memproses & Mengunggah...";
+
+        try {
+          const text = await file.text();
+          const lines = text
+            .replace(/^\uFEFF/, "")
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+
+          if (lines.length < 2) {
+            throw new Error("File CSV kosong atau hanya berisi baris judul.");
+          }
+
+          const headerLine = lines[0];
+          const delimiter = (headerLine.match(/;/g) || []).length > (headerLine.match(/,/g) || []).length ? ";" : ",";
+          const headers = parseCsvLine(headerLine, delimiter).map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+
+          const idxNisn = headers.findIndex((h) => h.includes("nisn"));
+          const idxUjian = headers.findIndex((h) => h.includes("ujian") || h.includes("peserta"));
+          const idxNama = headers.findIndex((h) => h.includes("nama") && !h.includes("ortu") && !h.includes("orangtua"));
+          const idxTempat = headers.findIndex((h) => h.includes("tempat"));
+          const idxTgl = headers.findIndex((h) => h.includes("tanggal") || h.includes("tgl") || h.includes("lahir"));
+          const idxOrtu = headers.findIndex((h) => h.includes("ortu") || h.includes("orangtua") || h.includes("wali"));
+          const idxStatus = headers.findIndex((h) => h.includes("status") || h.includes("lulus"));
+          const idxNilai = headers.findIndex((h) => h.includes("nilai") || h.includes("rata"));
+          const idxCatatan = headers.findIndex((h) => h.includes("catatan") || h.includes("ket"));
+
+          if (idxNisn === -1 || idxNama === -1 || idxTgl === -1) {
+            throw new Error("Kolom wajib tidak ditemukan. Pastikan file CSV memiliki kolom NISN, Nama_Lengkap, dan Tanggal_Lahir.");
+          }
+
+          let importedCount = 0;
+          let skippedCount = 0;
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i], delimiter);
+            const rawNisn = (cols[idxNisn] || "").replace(/[^0-9]/g, "");
+            const namaLengkap = (cols[idxNama] || "").trim();
+            const tanggalLahir = normalizeDateString(cols[idxTgl] || "");
+
+            if (!/^[0-9]{10}$/.test(rawNisn) || !namaLengkap || !/^\d{4}-\d{2}-\d{2}$/.test(tanggalLahir)) {
+              skippedCount++;
+              continue;
+            }
+
+            const statusRaw = idxStatus !== -1 ? (cols[idxStatus] || "LULUS").trim().toUpperCase() : "LULUS";
+            const statusKelulusan = ["LULUS", "TIDAK LULUS", "DITUNDA"].includes(statusRaw) ? statusRaw : "LULUS";
+
+            await setDoc(
+              doc(db, "graduation_results", rawNisn),
+              {
+                nisn: rawNisn,
+                noUjian: idxUjian !== -1 ? (cols[idxUjian] || "").trim() : "",
+                namaLengkap,
+                tempatLahir: idxTempat !== -1 ? (cols[idxTempat] || "").trim() : "",
+                tanggalLahir,
+                namaOrtu: idxOrtu !== -1 ? (cols[idxOrtu] || "").trim() : "",
+                statusKelulusan,
+                nilaiRataRata: idxNilai !== -1 ? (cols[idxNilai] || "").trim() : "",
+                catatan: idxCatatan !== -1 ? (cols[idxCatatan] || "").trim() : "",
+                updatedAt: serverTimestamp(),
+              },
+              { merge: true }
+            );
+            importedCount++;
+          }
+
+          if (importedCount === 0) {
+            throw new Error("Tidak ada baris valid yang berhasil diimpor. Pastikan NISN berisi 10 digit angka dan Tanggal_Lahir berformat YYYY-MM-DD (mis. 2014-05-12).");
+          }
+
+          showToast(
+            `Berhasil mengunggah ${importedCount} data kelulusan siswa${skippedCount > 0 ? ` (${skippedCount} baris dilewati karena format tidak valid)` : ""}.`,
+            "success"
+          );
+          await loadAdminDataCollections();
+          renderAdminContent();
+        } catch (err) {
+          console.error("Import CSV gagal:", err);
+          showToast(err?.message || "Gagal mengimpor file CSV.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i><span>Upload &amp; Simpan CSV</span>`;
+          refreshIcons();
+        }
+      });
+
+      // 5. Filter & Pencarian
+      document.getElementById("select-admin-grad-status")?.addEventListener("change", (e) => {
+        state.filters.gradStatus = e.target.value;
+        renderAdminContent();
+      });
+
+      const searchInp = document.getElementById("input-admin-grad-search");
+      if (searchInp) {
+        searchInp.addEventListener("input", (e) => {
+          state.filters.gradQuery = e.target.value;
+          renderAdminContent();
+          const newInp = document.getElementById("input-admin-grad-search");
+          if (newInp) {
+            newInp.focus();
+            newInp.setSelectionRange(newInp.value.length, newInp.value.length);
+          }
+        });
+      }
+
+      // 6. Tambah, Edit, Cetak SKL, Hapus
+      document.getElementById("btn-add-grad-student")?.addEventListener("click", () => openGraduationStudentModal(null));
+
+      document.querySelectorAll("[data-edit-grad]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.graduationList.find((g) => g.id === btn.dataset.editGrad);
+          openGraduationStudentModal(item || null);
+        });
+      });
+
+      document.querySelectorAll("[data-print-skl]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.graduationList.find((g) => g.id === btn.dataset.printSkl);
+          if (item) openSklPrintView(item, "#/admin");
+        });
+      });
+
+      document.querySelectorAll("[data-del-grad]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirm({
+            title: "Hapus Data Kelulusan Siswa?",
+            message: "Data kelulusan siswa ini akan dihapus dari Cloud Firestore.",
+          });
+          if (!ok) return;
+          try {
+            await deleteDoc(doc(db, "graduation_results", btn.dataset.delGrad));
+            showToast("Data kelulusan siswa dihapus.", "success");
+            await loadAdminDataCollections();
+            renderAdminContent();
+          } catch (err) {
+            showToast("Gagal menghapus: " + (err?.code || err.message), "error");
+          }
+        });
+      });
+    }
+
+    function openGraduationStudentModal(item) {
+      const isEdit = Boolean(item);
+      const html = `
+        <form id="modal-grad-student-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NISN (10 Digit) *</label>
+              <input name="nisn" type="text" required pattern="[0-9]{10}" maxlength="10" ${isEdit ? "readonly" : ""} value="${escapeHtml(item?.nisn || "")}" placeholder="0134567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ${isEdit ? "bg-slate-100 text-slate-500" : ""}" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Peserta Ujian (Opsional)</label>
+              <input name="noUjian" type="text" value="${escapeHtml(item?.noUjian || "")}" placeholder="02-014-001-8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+            <input name="namaLengkap" type="text" required value="${escapeHtml(item?.namaLengkap || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Lahir *</label>
+              <input name="tempatLahir" type="text" required value="${escapeHtml(item?.tempatLahir || "")}" placeholder="Jember" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir *</label>
+              <input name="tanggalLahir" type="date" required value="${escapeHtml(item?.tanggalLahir || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua / Wali *</label>
+              <input name="namaOrtu" type="text" required value="${escapeHtml(item?.namaOrtu || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Status Kelulusan *</label>
+              <select name="statusKelulusan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                <option value="LULUS" ${!item || item.statusKelulusan === "LULUS" ? "selected" : ""}>LULUS</option>
+                <option value="TIDAK LULUS" ${item?.statusKelulusan === "TIDAK LULUS" ? "selected" : ""}>TIDAK LULUS</option>
+                <option value="DITUNDA" ${item?.statusKelulusan === "DITUNDA" ? "selected" : ""}>DITUNDA</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nilai Rata-rata (Opsional)</label>
+              <input name="nilaiRataRata" type="text" value="${escapeHtml(item?.nilaiRataRata || "")}" placeholder="86.50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200/80 space-y-2">
+            <label class="block text-xs font-bold text-purple-950">Upload Scan PDF SKL Bertanda Tangan / Stempel (Opsional — ke Google Drive)</label>
+            <input id="file-grad-skl-pdf" type="file" accept="application/pdf,image/*" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
+            <p class="text-[11px] text-slate-500">Jika dikosongkan, siswa tetap dapat mengunduh &amp; mencetak SKL F4 otomatis ber-QR Code dari sistem.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
+            <input name="catatan" type="text" value="${escapeHtml(item?.catatan || "")}" placeholder="Contoh: Pengambilan ijazah diinformasikan menyusul." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Simpan Data Kelulusan</span>
+            </button>
+          </div>
+        </form>
+      `;
+
+      openModal(isEdit ? "Edit Data Kelulusan Siswa" : "Tambah Data Kelulusan Siswa", html);
+      document.getElementById("btn-cancel-modal-form").addEventListener("click", closeModal);
+
+      document.getElementById("modal-grad-student-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const nisn = fd.get("nisn").toString().replace(/[^0-9]/g, "");
+        const namaLengkap = fd.get("namaLengkap").toString().trim();
+        const tempatLahir = fd.get("tempatLahir").toString().trim();
+        const tanggalLahir = fd.get("tanggalLahir").toString();
+        const namaOrtu = fd.get("namaOrtu").toString().trim();
+
+        if (!/^[0-9]{10}$/.test(nisn)) {
+          showToast("NISN wajib berisi 10 digit angka.", "error");
+          return;
+        }
+
+        const btn = document.getElementById("btn-save-modal-form");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        try {
+          let sklPdfUrl = item?.sklPdfUrl || "";
+          const pdfFile = document.getElementById("file-grad-skl-pdf")?.files?.[0];
+          if (pdfFile) {
+            btn.textContent = "Mengunggah PDF SKL ke Drive...";
+            sklPdfUrl = await uploadGraduationPdfToDrive(pdfFile, nisn, namaLengkap);
+          }
+
+          await setDoc(
+            doc(db, "graduation_results", nisn),
+            {
+              nisn,
+              noUjian: fd.get("noUjian").toString().trim(),
+              namaLengkap,
+              tempatLahir,
+              tanggalLahir,
+              namaOrtu,
+              statusKelulusan: fd.get("statusKelulusan").toString(),
+              nilaiRataRata: fd.get("nilaiRataRata").toString().trim(),
+              sklPdfUrl,
+              catatan: fd.get("catatan").toString().trim(),
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+
+          showToast("Data kelulusan siswa berhasil disimpan.", "success");
+          closeModal();
+          await loadAdminDataCollections();
+          renderAdminContent();
+        } catch (err) {
+          showToast("Gagal menyimpan: " + (err?.message || err?.code), "error");
+          btn.disabled = false;
+          btn.textContent = "Simpan Data Kelulusan";
+        }
+      });
+    }
+
+    /* ----- ADMIN TAB 3: DATA PENDAFTAR PPDB + UNDUH SISWA + FOLDER GOOGLE DRIVE ----- */
     function renderAdminPpdbTab() {
       const q = state.filters.ppdbQuery.toLowerCase().trim();
       const st = state.filters.ppdbStatus;
@@ -3884,7 +4969,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    /* ----- ADMIN TAB 3: PROFIL SEKOLAH, UPLOAD FOTO & PENGATURAN PPDB / DRIVE ----- */
+    /* ----- ADMIN TAB 4: PROFIL SEKOLAH, UPLOAD FOTO & PENGATURAN PPDB / DRIVE ----- */
     function renderAdminProfilTab() {
       const p = state.profile || {};
       const misiText = Array.isArray(p.misi) ? p.misi.join("\n") : "";
@@ -3999,7 +5084,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Link Folder Induk Google Drive PPDB</label>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Link Folder Induk Google Drive Sekolah</label>
                   <input name="googleDriveFolderUrl" type="url" value="${escapeHtml(p.googleDriveFolderUrl || DEFAULT_GDRIVE_FOLDER_URL)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50" />
                 </div>
                 <div>
@@ -4108,7 +5193,7 @@
       });
     }
 
-    /* ----- ADMIN TAB 4: BERITA & PENGUMUMAN ----- */
+    /* ----- ADMIN TAB 5: BERITA & PENGUMUMAN ----- */
     function renderAdminPostsTab() {
       return `
         <div class="space-y-5">
@@ -4301,7 +5386,7 @@
       });
     }
 
-    /* ----- ADMIN TAB 5: GURU & STAF ----- */
+    /* ----- ADMIN TAB 6: GURU & STAF ----- */
     function renderAdminTeachersTab() {
       return `
         <div class="space-y-5">
@@ -4481,7 +5566,7 @@
       });
     }
 
-    /* ----- ADMIN TAB 6: PRESTASI & EKSTRAKURIKULER ----- */
+    /* ----- ADMIN TAB 7: PRESTASI & EKSTRAKURIKULER ----- */
     function renderAdminAchievementsTab() {
       return `
         <div class="space-y-5">
@@ -4659,7 +5744,7 @@
       });
     }
 
-    /* ----- ADMIN TAB 7: GALERI KEGIATAN ----- */
+    /* ----- ADMIN TAB 8: GALERI KEGIATAN ----- */
     function renderAdminGalleryTab() {
       return `
         <div class="space-y-5">
@@ -4820,7 +5905,7 @@
       });
     }
 
-    /* ----- ADMIN TAB 8: KOTAK MASUK PESAN ----- */
+    /* ----- ADMIN TAB 9: KOTAK MASUK PESAN ----- */
     function renderAdminMessagesTab() {
       return `
         <div class="space-y-5">
@@ -4909,7 +5994,7 @@
        ========================================================================= */
     function parseHashRoute() {
       const raw = (window.location.hash || "#/beranda").replace(/^#\/?/, "").split("?")[0].trim().toLowerCase();
-      const valid = ["beranda", "profil", "guru", "berita", "prestasi", "galeri", "ppdb", "cek-ppdb", "admin-login", "admin"];
+      const valid = ["beranda", "profil", "guru", "berita", "prestasi", "galeri", "kelulusan", "ppdb", "cek-ppdb", "admin-login", "admin"];
       return valid.includes(raw) ? raw : "beranda";
     }
 
@@ -4920,6 +6005,7 @@
       berita: ["text-rose-700", "bg-rose-50"],
       prestasi: ["text-emerald-700", "bg-emerald-50"],
       galeri: ["text-amber-800", "bg-amber-50"],
+      kelulusan: ["text-purple-700", "bg-purple-50"],
       ppdb: ["text-teal-700", "bg-teal-50"],
       "cek-ppdb": ["text-sky-700", "bg-sky-50"],
     };
@@ -4931,6 +6017,7 @@
       "text-rose-700", "bg-rose-50",
       "text-emerald-700", "bg-emerald-50",
       "text-amber-800", "bg-amber-50",
+      "text-purple-700", "bg-purple-50",
       "text-teal-700", "bg-teal-50",
       "text-sky-700", "bg-sky-50",
     ];
