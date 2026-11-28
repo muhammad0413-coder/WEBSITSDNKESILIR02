@@ -8,7 +8,7 @@
 
   <!-- =========================================================================
        EXTERNAL FONTS & LIBRARIES (CDN)
-       - Google Fonts: Plus Jakarta Sans
+       - Google Fonts: Outfit (Heading) & Plus Jakarta Sans (Body)
        - Tailwind CSS CDN
        - Lucide Icons
        - GSAP + ScrollTrigger (gsap.com)
@@ -17,7 +17,7 @@
        ========================================================================= -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -26,22 +26,43 @@
         extend: {
           fontFamily: {
             sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Outfit', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
           },
           colors: {
             primary: {
-              DEFAULT: '#1E3A8A',
-              hover: '#172554',
+              DEFAULT: '#2563EB',
+              dark: '#1E3A8A',
+              hover: '#1D4ED8',
               soft: '#EFF6FF',
             },
             accent: {
-              DEFAULT: '#DC2626',
-              soft: '#FEF2F2',
+              DEFAULT: '#E11D48',
+              hover: '#BE123C',
+              soft: '#FFF1F2',
             },
-            emeraldbrand: '#059669',
+            sunny: {
+              DEFAULT: '#F59E0B',
+              dark: '#D97706',
+              soft: '#FFFBEB',
+            },
+            emeraldbrand: {
+              DEFAULT: '#059669',
+              soft: '#ECFDF5',
+            },
+            violetbrand: {
+              DEFAULT: '#7C3AED',
+              soft: '#F5F3FF',
+            },
+            tealbrand: {
+              DEFAULT: '#0D9488',
+              soft: '#F0FDFA',
+            },
+            cream: '#FFFDF8',
           },
           boxShadow: {
-            card: '0 8px 24px rgba(15, 23, 42, 0.06)',
-            elevated: '0 18px 40px rgba(15, 23, 42, 0.12)',
+            card: '0 10px 28px -6px rgba(15, 23, 42, 0.07), 0 4px 10px -4px rgba(15, 23, 42, 0.04)',
+            elevated: '0 22px 48px -12px rgba(30, 58, 138, 0.16)',
+            colorful: '0 14px 32px -8px rgba(225, 29, 72, 0.22)',
           },
         },
       },
@@ -57,34 +78,24 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
 
   <!-- =========================================================================
-       DESIGN SYSTEM TOKENS & CUSTOM STYLES
+       DESIGN SYSTEM TOKENS & MULTI-COLOR PROFESSIONAL STYLES
        ========================================================================= -->
   <style>
     :root {
-      --color-primary: #1E3A8A;
-      --color-primary-hover: #172554;
-      --color-primary-soft: #EFF6FF;
-      --color-accent: #DC2626;
-      --color-accent-soft: #FEF2F2;
-      --color-success: #059669;
-      --color-warning: #D97706;
-      --color-danger: #DC2626;
-      --bg-page: #F8FAFC;
+      --color-primary: #2563EB;
+      --color-primary-dark: #1E3A8A;
+      --color-accent: #E11D48;
+      --color-sunny: #F59E0B;
+      --color-emerald: #059669;
+      --color-violet: #7C3AED;
+      --color-teal: #0D9488;
+      --bg-page: #FFFDF9;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #F1F5F9;
       --text-primary: #0F172A;
       --text-secondary: #334155;
       --text-muted: #64748B;
-      --border-color: #E2E8F0;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 18px;
-      --radius-full: 9999px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
-      --nav-height: 72px;
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
     }
 
     html {
@@ -100,6 +111,10 @@
       color: var(--text-primary);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
     }
 
     /* Lenis smooth scroll recommended styles */
@@ -118,14 +133,27 @@
 
     /* Fluid Responsive Typography */
     .display-hero {
-      font-size: clamp(2rem, 4.4vw, 3.4rem);
-      line-height: 1.15;
+      font-size: clamp(2.1rem, 4.5vw, 3.55rem);
+      line-height: 1.13;
       letter-spacing: -0.025em;
     }
     .section-heading {
-      font-size: clamp(1.5rem, 3vw, 2.25rem);
-      line-height: 1.25;
+      font-size: clamp(1.55rem, 3vw, 2.3rem);
+      line-height: 1.22;
       letter-spacing: -0.02em;
+    }
+
+    /* Rainbow Educational Top Ribbon */
+    .edu-rainbow-bar {
+      background: linear-gradient(90deg, #E11D48 0%, #F59E0B 25%, #10B981 50%, #2563EB 75%, #7C3AED 100%);
+    }
+
+    /* Gradient Highlight Text */
+    .text-gradient-brand {
+      background: linear-gradient(120deg, #1E3A8A 0%, #7C3AED 48%, #E11D48 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
     /* GSAP Word-by-Word Reveal Wrapper */
@@ -133,8 +161,8 @@
       display: inline-block;
       overflow: hidden;
       vertical-align: bottom;
-      padding-bottom: 0.08em;
-      margin-bottom: -0.08em;
+      padding-bottom: 0.1em;
+      margin-bottom: -0.1em;
     }
     .word-inner {
       display: inline-block;
@@ -143,22 +171,59 @@
 
     /* Glassmorphism Navbar */
     .glass-nav {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 253, 249, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
-    /* Hero Subtle Grid Pattern */
-    .hero-pattern {
+    /* Vibrant Multi-Color Mesh Backgrounds */
+    .hero-mesh {
+      background-color: #FFFDF8;
       background-image:
-        radial-gradient(circle at 12% 20%, rgba(30, 58, 138, 0.08), transparent 42%),
-        radial-gradient(circle at 88% 15%, rgba(220, 38, 38, 0.07), transparent 36%),
-        radial-gradient(circle at 70% 85%, rgba(5, 150, 105, 0.06), transparent 40%);
+        radial-gradient(at 8% 12%, rgba(251, 191, 36, 0.22) 0px, transparent 48%),
+        radial-gradient(at 92% 10%, rgba(244, 63, 94, 0.15) 0px, transparent 45%),
+        radial-gradient(at 82% 86%, rgba(16, 185, 129, 0.16) 0px, transparent 46%),
+        radial-gradient(at 15% 88%, rgba(99, 102, 241, 0.14) 0px, transparent 48%);
+    }
+
+    .dot-pattern {
+      background-image: radial-gradient(rgba(30, 58, 138, 0.08) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+
+    .section-warm-tint {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFDF9 45%, #FFF1F2 100%);
+    }
+
+    .section-fresh-tint {
+      background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 50%, #F5F3FF 100%);
+    }
+
+    .section-sky-tint {
+      background: linear-gradient(135deg, #EFF6FF 0%, #FFFDF9 50%, #FEF3C7 100%);
+    }
+
+    .login-mesh {
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(at 10% 15%, rgba(37, 99, 235, 0.20) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(225, 29, 72, 0.18) 0px, transparent 45%),
+        radial-gradient(at 85% 90%, rgba(245, 158, 11, 0.20) 0px, transparent 48%),
+        radial-gradient(at 15% 85%, rgba(16, 185, 129, 0.18) 0px, transparent 48%);
+    }
+
+    /* Subtle Floating Decoration */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 6s ease-in-out infinite;
     }
 
     /* Skeleton Shimmer Loader */
     .skeleton {
-      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background: linear-gradient(90deg, #E2E8F0 25%, #F8FAFC 50%, #E2E8F0 75%);
       background-size: 200% 100%;
       animation: shimmer 1.4s infinite linear;
     }
@@ -187,7 +252,7 @@
       outline-offset: 2px;
     }
 
-    /* Custom Scrollbar for Modals & Tables */
+    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -204,7 +269,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .skeleton { animation: none; }
+      .skeleton, .animate-float-slow { animation: none; }
     }
   </style>
 </head>
@@ -221,41 +286,47 @@
   <div id="public-shell" class="flex flex-col min-h-screen">
 
     <!-- Top Sticky Navbar -->
-    <header id="public-navbar" class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 transition-shadow duration-300">
+    <header id="public-navbar" class="sticky top-0 z-40 glass-nav border-b border-amber-200/60 transition-shadow duration-300">
+      <!-- Colorful Educational Top Ribbon -->
+      <div class="h-1.5 w-full edu-rainbow-bar"></div>
+
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
         <!-- Brand Logo -->
         <a href="#/beranda" class="flex items-center gap-3 group shrink-0">
-          <div class="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm group-hover:bg-primary-hover transition-colors">
-            <!-- Inline SVG Emblem Sekolah Dasar -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform relative overflow-hidden">
+            <span class="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-amber-400/40"></span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
               <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
             </svg>
           </div>
           <div class="leading-tight">
-            <span id="nav-school-name" class="block font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">SDN Kesilir 02</span>
-            <span class="block text-[11px] font-semibold text-accent uppercase tracking-wider">Sekolah Dasar Negeri</span>
+            <span id="nav-school-name" class="block font-display font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">SDN Kesilir 02</span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-600">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              Sekolah Dasar Negeri
+            </span>
           </div>
         </a>
 
         <!-- Desktop Navigation Links -->
         <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1">
-          <a href="#/beranda" data-nav="beranda" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Beranda</a>
-          <a href="#/profil" data-nav="profil" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Profil</a>
-          <a href="#/guru" data-nav="guru" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Guru &amp; Staf</a>
-          <a href="#/berita" data-nav="berita" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Berita</a>
-          <a href="#/prestasi" data-nav="prestasi" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Prestasi</a>
-          <a href="#/galeri" data-nav="galeri" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Galeri</a>
-          <a href="#/ppdb" data-nav="ppdb" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Kontak</a>
+          <a href="#/beranda" data-nav="beranda" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">Beranda</a>
+          <a href="#/profil" data-nav="profil" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">Profil</a>
+          <a href="#/guru" data-nav="guru" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-violet-700 hover:bg-violet-50 transition-colors">Guru &amp; Staf</a>
+          <a href="#/berita" data-nav="berita" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors">Berita</a>
+          <a href="#/prestasi" data-nav="prestasi" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">Prestasi</a>
+          <a href="#/galeri" data-nav="galeri" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-700 hover:bg-amber-50 transition-colors">Galeri</a>
+          <a href="#/ppdb" data-nav="ppdb" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-teal-700 hover:bg-teal-50 transition-colors">Kontak</a>
         </nav>
 
         <!-- Right Actions -->
         <div class="flex items-center gap-2.5">
-          <a href="#/ppdb" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition-all">
-            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <a href="#/ppdb" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-700 hover:to-amber-600 text-white text-sm font-bold shadow-colorful transition-all hover:-translate-y-0.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
             <span>Info PPDB</span>
           </a>
-          <button id="btn-mobile-menu" type="button" aria-label="Buka menu navigasi" class="lg:hidden w-11 h-11 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition">
+          <button id="btn-mobile-menu" type="button" aria-label="Buka menu navigasi" class="lg:hidden w-11 h-11 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:bg-amber-50 hover:border-amber-300 active:scale-95 transition">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
         </div>
@@ -266,38 +337,39 @@
     <div id="mobile-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
       <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
       <aside id="mobile-drawer-panel" data-lenis-prevent class="absolute top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
-        <div class="px-5 h-[72px] border-b border-slate-200 flex items-center justify-between">
-          <span class="font-extrabold text-slate-900">Menu Navigasi</span>
-          <button id="btn-close-mobile-menu" type="button" aria-label="Tutup menu" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center hover:bg-slate-200">
+        <div class="h-1.5 w-full edu-rainbow-bar"></div>
+        <div class="px-5 h-[68px] border-b border-slate-200 flex items-center justify-between">
+          <span class="font-display font-extrabold text-slate-900">Menu Navigasi</span>
+          <button id="btn-close-mobile-menu" type="button" aria-label="Tutup menu" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center hover:bg-rose-50 hover:text-rose-600">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
         <nav class="p-4 flex-1 overflow-y-auto flex flex-col gap-1.5">
-          <a href="#/beranda" data-nav="beranda" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="home" class="w-5 h-5"></i>Beranda</a>
-          <a href="#/profil" data-nav="profil" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="school" class="w-5 h-5"></i>Profil Sekolah</a>
-          <a href="#/guru" data-nav="guru" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="users" class="w-5 h-5"></i>Guru &amp; Staf</a>
-          <a href="#/berita" data-nav="berita" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="newspaper" class="w-5 h-5"></i>Berita &amp; Pengumuman</a>
-          <a href="#/prestasi" data-nav="prestasi" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="trophy" class="w-5 h-5"></i>Prestasi &amp; Ekskul</a>
-          <a href="#/galeri" data-nav="galeri" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="images" class="w-5 h-5"></i>Galeri Kegiatan</a>
-          <a href="#/ppdb" data-nav="ppdb" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="clipboard-list" class="w-5 h-5"></i>PPDB &amp; Kontak</a>
+          <a href="#/beranda" data-nav="beranda" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"><span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center"><i data-lucide="home" class="w-4 h-4"></i></span>Beranda</a>
+          <a href="#/profil" data-nav="profil" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700"><span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><i data-lucide="school" class="w-4 h-4"></i></span>Profil Sekolah</a>
+          <a href="#/guru" data-nav="guru" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700"><span class="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>Guru &amp; Staf</a>
+          <a href="#/berita" data-nav="berita" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700"><span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i data-lucide="newspaper" class="w-4 h-4"></i></span>Berita &amp; Pengumuman</a>
+          <a href="#/prestasi" data-nav="prestasi" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"><span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><i data-lucide="trophy" class="w-4 h-4"></i></span>Prestasi &amp; Ekskul</a>
+          <a href="#/galeri" data-nav="galeri" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700"><span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i data-lucide="images" class="w-4 h-4"></i></span>Galeri Kegiatan</a>
+          <a href="#/ppdb" data-nav="ppdb" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"><span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>PPDB &amp; Kontak</a>
         </nav>
         <div class="p-4 border-t border-slate-200 bg-slate-50">
-          <a href="#/admin-login" class="mobile-nav-link w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <a href="#/admin-login" class="mobile-nav-link w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-900 to-slate-900 text-white text-sm font-semibold hover:opacity-95">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
             <span>Portal Admin Sekolah</span>
           </a>
         </div>
       </aside>
     </div>
 
-    <!-- Global Connection Error Banner (hanya tampil jika Firestore gagal diakses) -->
-    <div id="global-error-banner" class="hidden bg-red-50 border-b border-red-200 px-4 py-3">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm text-red-800">
+    <!-- Global Connection Error Banner -->
+    <div id="global-error-banner" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-3">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm text-rose-800">
         <div class="flex items-center gap-2">
-          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-red-600"></i>
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-rose-600"></i>
           <span id="global-error-text">Terjadi kendala saat menghubungkan ke database sekolah.</span>
         </div>
-        <button id="btn-retry-load" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-semibold text-xs hover:bg-red-700 shrink-0">Coba Muat Ulang</button>
+        <button id="btn-retry-load" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold text-xs hover:bg-rose-700 shrink-0">Coba Muat Ulang</button>
       </div>
     </div>
 
@@ -307,66 +379,78 @@
     </main>
 
     <!-- Public Footer -->
-    <footer class="bg-slate-900 text-slate-300 mt-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <footer class="relative bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-300 mt-16 overflow-hidden">
+      <!-- Rainbow top bar -->
+      <div class="h-1.5 w-full edu-rainbow-bar"></div>
+      <!-- Subtle glow blobs -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-rose-600/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <!-- Kolom 1: Identitas -->
           <div class="lg:col-span-2">
             <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
               </div>
               <div>
-                <h3 id="footer-school-name" class="font-extrabold text-white text-lg">SDN Kesilir 02</h3>
-                <p id="footer-npsn" class="text-xs text-slate-400">Website Resmi Sekolah Dasar Negeri</p>
+                <h3 id="footer-school-name" class="font-display font-extrabold text-white text-lg">SDN Kesilir 02</h3>
+                <p id="footer-npsn" class="text-xs text-amber-300/90 font-medium">Website Resmi Sekolah Dasar Negeri</p>
               </div>
             </div>
-            <p id="footer-tagline" class="text-sm text-slate-400 leading-relaxed max-w-md mb-5">
+            <p id="footer-tagline" class="text-sm text-slate-300/90 leading-relaxed max-w-md mb-5">
               Portal informasi resmi sekolah untuk orang tua, peserta didik, pendidik, dan masyarakat umum.
             </p>
-            <div class="inline-flex items-center gap-2 text-xs text-slate-400 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700/80">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <div class="inline-flex items-center gap-2 text-xs text-emerald-200 bg-emerald-950/60 px-3.5 py-1.5 rounded-full border border-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span>Terhubung langsung ke Cloud Firestore</span>
             </div>
           </div>
 
           <!-- Kolom 2: Tautan Cepat -->
           <div>
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Navigasi</h4>
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Navigasi
+            </h4>
             <ul class="space-y-2.5 text-sm">
-              <li><a href="#/profil" class="hover:text-white transition-colors">Profil Sekolah</a></li>
-              <li><a href="#/guru" class="hover:text-white transition-colors">Direktori Guru &amp; Staf</a></li>
-              <li><a href="#/berita" class="hover:text-white transition-colors">Berita &amp; Pengumuman</a></li>
-              <li><a href="#/prestasi" class="hover:text-white transition-colors">Prestasi &amp; Ekstrakurikuler</a></li>
-              <li><a href="#/galeri" class="hover:text-white transition-colors">Galeri Kegiatan</a></li>
-              <li><a href="#/ppdb" class="hover:text-white transition-colors">Info PPDB &amp; Kontak</a></li>
+              <li><a href="#/profil" class="hover:text-amber-300 transition-colors">Profil Sekolah</a></li>
+              <li><a href="#/guru" class="hover:text-violet-300 transition-colors">Direktori Guru &amp; Staf</a></li>
+              <li><a href="#/berita" class="hover:text-rose-300 transition-colors">Berita &amp; Pengumuman</a></li>
+              <li><a href="#/prestasi" class="hover:text-emerald-300 transition-colors">Prestasi &amp; Ekstrakurikuler</a></li>
+              <li><a href="#/galeri" class="hover:text-sky-300 transition-colors">Galeri Kegiatan</a></li>
+              <li><a href="#/ppdb" class="hover:text-amber-300 transition-colors">Info PPDB &amp; Kontak</a></li>
             </ul>
           </div>
 
           <!-- Kolom 3: Kontak -->
           <div>
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Kontak Sekolah</h4>
-            <ul id="footer-contact-list" class="space-y-3 text-sm text-slate-400">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+              Kontak Sekolah
+            </h4>
+            <ul id="footer-contact-list" class="space-y-3 text-sm text-slate-300/90">
               <li class="flex items-start gap-2.5">
-                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+                <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i></span>
                 <span id="footer-address">Alamat belum diatur oleh Admin</span>
               </li>
               <li class="flex items-center gap-2.5">
-                <i data-lucide="phone" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-3.5 h-3.5"></i></span>
                 <span id="footer-phone">-</span>
               </li>
               <li class="flex items-center gap-2.5">
-                <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-3.5 h-3.5"></i></span>
                 <span id="footer-email">-</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div class="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>&copy; <span id="footer-year"></span> <span id="footer-copyright-name">SDN Kesilir 02</span>. Hak cipta dilindungi.</p>
-          <a href="#/admin-login" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors font-medium">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <a href="#/admin-login" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors font-semibold border border-white/10">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
             <span>Login Admin</span>
           </a>
         </div>
@@ -375,109 +459,130 @@
   </div>
 
   <!-- =========================================================================
-       HALAMAN LOGIN ADMIN TERPROTEKSI
+       HALAMAN LOGIN ADMIN TERPROTEKSI (MENDUKUNG GOOGLE & EMAIL/SANDI)
        ========================================================================= -->
-  <div id="admin-login-shell" class="hidden min-h-screen bg-slate-100 hero-pattern flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-elevated border border-slate-200/80 p-6 sm:p-8">
-      <div class="text-center mb-6">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center shadow-md mb-4">
-          <i data-lucide="shield-check" class="w-7 h-7"></i>
-        </div>
-        <h1 class="text-2xl font-extrabold text-slate-900">Portal Admin</h1>
-        <p class="text-sm text-slate-500 mt-1">Masuk sebagai Operator Resmi SDN Kesilir 02</p>
-      </div>
-
-      <div id="login-error-box" class="hidden mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-start gap-2.5">
-        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-red-600"></i>
-        <span id="login-error-text"></span>
-      </div>
-
-      <form id="admin-login-form" class="space-y-4" novalidate>
-        <div>
-          <label for="login-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email Admin</label>
-          <input id="login-email" type="email" required autocomplete="email" placeholder="operator@sdnkesilir02.sch.id" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" />
-        </div>
-
-        <div>
-          <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
-          <div class="relative">
-            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" />
-            <button id="btn-toggle-password" type="button" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-800">
-              <i data-lucide="eye" class="w-4 h-4"></i>
-            </button>
+  <div id="admin-login-shell" class="hidden min-h-screen login-mesh flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-elevated border border-white overflow-hidden">
+      <div class="h-1.5 w-full edu-rainbow-bar"></div>
+      <div class="p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-rose-500 text-white flex items-center justify-center shadow-lg mb-4">
+            <i data-lucide="shield-check" class="w-8 h-8"></i>
           </div>
+          <h1 class="font-display text-2xl font-extrabold text-slate-900">Portal Admin</h1>
+          <p class="text-sm text-slate-500 mt-1">Masuk sebagai Operator Resmi SDN Kesilir 02</p>
         </div>
 
-        <button id="btn-login-submit" type="submit" class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60">
-          <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>Masuk ke Dashboard</span>
-        </button>
-      </form>
+        <div id="login-error-box" class="hidden mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700 flex items-start gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-rose-600"></i>
+          <span id="login-error-text"></span>
+        </div>
 
-      <div class="mt-6 pt-5 border-t border-slate-200 text-center">
-        <a href="#/beranda" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-primary transition-colors">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Kembali ke Website Sekolah</span>
-        </a>
+        <!-- Tombol Login Google (Selaras dengan panduan Firebase Google Admin) -->
+        <button id="btn-google-login" type="button" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-indigo-300 font-bold text-sm shadow-xs flex items-center justify-center gap-3 transition mb-5 disabled:opacity-60">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Masuk dengan Akun Google Admin</span>
+        </button>
+
+        <div class="relative flex items-center justify-center my-5">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span class="bg-white px-3 text-xs font-semibold text-slate-400 shrink-0">atau dengan email</span>
+          <div class="border-t border-slate-200 w-full"></div>
+        </div>
+
+        <form id="admin-login-form" class="space-y-4" novalidate>
+          <div>
+            <label for="login-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email Admin</label>
+            <input id="login-email" type="email" required autocomplete="email" placeholder="operator@sdnkesilir02.sch.id" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" />
+              <button id="btn-toggle-password" type="button" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-800">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-login-submit" type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-700 via-blue-600 to-violet-600 hover:from-indigo-800 hover:to-violet-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk ke Dashboard</span>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-200 text-center">
+          <a href="#/beranda" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-700 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Kembali ke Website Sekolah</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       DASHBOARD ADMIN (CMS TERPUSAT)
+       DASHBOARD ADMIN (CMS TERPUSAT BERWARNA & RAPI)
        ========================================================================= -->
-  <div id="admin-shell" class="hidden min-h-screen bg-slate-100">
+  <div id="admin-shell" class="hidden min-h-screen bg-slate-50">
     <!-- Admin Mobile Sidebar Backdrop -->
     <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
 
     <!-- Admin Sidebar -->
-    <aside id="admin-sidebar" data-lenis-prevent class="fixed top-0 left-0 z-50 h-full w-64 bg-slate-900 text-slate-200 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300">
-      <div class="h-16 px-5 border-b border-slate-800 flex items-center justify-between">
+    <aside id="admin-sidebar" data-lenis-prevent class="fixed top-0 left-0 z-50 h-full w-64 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 text-slate-200 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div class="h-1 w-full edu-rainbow-bar"></div>
+      <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center font-bold shadow">
             <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
           </div>
           <div class="leading-tight">
-            <span class="block font-bold text-white text-sm">Admin CMS</span>
-            <span class="block text-[11px] text-slate-400">SDN Kesilir 02</span>
+            <span class="block font-display font-bold text-white text-sm">Admin CMS</span>
+            <span class="block text-[11px] text-amber-300/90">SDN Kesilir 02</span>
           </div>
         </div>
-        <button id="btn-close-admin-sidebar" type="button" aria-label="Tutup sidebar" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+        <button id="btn-close-admin-sidebar" type="button" aria-label="Tutup sidebar" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Menu Dashboard Admin">
-        <button data-admin-tab="dashboard" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <i data-lucide="gauge" class="w-4 h-4"></i><span>Ringkasan</span>
+      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto" aria-label="Menu Dashboard Admin">
+        <button data-admin-tab="dashboard" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="gauge" class="w-4 h-4 text-amber-400"></i><span>Ringkasan</span>
         </button>
-        <button data-admin-tab="profil" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <i data-lucide="school" class="w-4 h-4"></i><span>Profil &amp; PPDB</span>
+        <button data-admin-tab="profil" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="school" class="w-4 h-4 text-sky-400"></i><span>Profil &amp; PPDB</span>
         </button>
-        <button data-admin-tab="posts" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <i data-lucide="newspaper" class="w-4 h-4"></i><span>Berita &amp; Pengumuman</span>
+        <button data-admin-tab="posts" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="newspaper" class="w-4 h-4 text-rose-400"></i><span>Berita &amp; Pengumuman</span>
         </button>
-        <button data-admin-tab="teachers" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <i data-lucide="users" class="w-4 h-4"></i><span>Guru &amp; Staf</span>
+        <button data-admin-tab="teachers" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="users" class="w-4 h-4 text-violet-400"></i><span>Guru &amp; Staf</span>
         </button>
-        <button data-admin-tab="achievements" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <i data-lucide="trophy" class="w-4 h-4"></i><span>Prestasi &amp; Ekskul</span>
+        <button data-admin-tab="achievements" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i><span>Prestasi &amp; Ekskul</span>
         </button>
-        <button data-admin-tab="gallery" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <i data-lucide="images" class="w-4 h-4"></i><span>Galeri Kegiatan</span>
+        <button data-admin-tab="gallery" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="images" class="w-4 h-4 text-orange-400"></i><span>Galeri Kegiatan</span>
         </button>
-        <button data-admin-tab="messages" class="admin-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4"></i><span>Pesan Masuk</span></span>
-          <span id="sidebar-unread-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-accent text-white">0</span>
+        <button data-admin-tab="messages" class="admin-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4 text-teal-400"></i><span>Pesan Masuk</span></span>
+          <span id="sidebar-unread-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-500 text-white">0</span>
         </button>
       </nav>
 
-      <div class="p-3 border-t border-slate-800 space-y-2">
-        <a href="#/beranda" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-          <i data-lucide="external-link" class="w-4 h-4"></i>
+      <div class="p-3 border-t border-white/10 space-y-2">
+        <a href="#/beranda" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 text-xs font-semibold transition">
+          <i data-lucide="external-link" class="w-4 h-4 text-sky-300"></i>
           <span>Lihat Website Publik</span>
         </a>
-        <button id="btn-admin-logout" type="button" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white text-xs font-semibold transition">
+        <button id="btn-admin-logout" type="button" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-rose-600/25 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-semibold transition">
           <i data-lucide="log-out" class="w-4 h-4"></i>
           <span>Keluar (Logout)</span>
         </button>
@@ -487,13 +592,13 @@
     <!-- Admin Main Workspace -->
     <div class="lg:pl-64 min-h-screen flex flex-col">
       <!-- Admin Topbar -->
-      <header class="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <button id="btn-open-admin-sidebar" type="button" aria-label="Buka menu admin" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
           <div>
-            <h2 id="admin-page-title" class="font-bold text-slate-900 text-base sm:text-lg">Ringkasan Dashboard</h2>
+            <h2 id="admin-page-title" class="font-display font-bold text-slate-900 text-base sm:text-lg">Ringkasan Dashboard</h2>
           </div>
         </div>
         <div class="flex items-center gap-3">
@@ -501,7 +606,7 @@
             <p id="admin-user-name" class="text-xs font-bold text-slate-900">Admin Sekolah</p>
             <p id="admin-user-email" class="text-[11px] text-slate-500">-</p>
           </div>
-          <div class="w-9 h-9 rounded-full bg-primary-soft text-primary font-bold text-sm flex items-center justify-center border border-primary/20">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">
             <i data-lucide="user-check" class="w-4 h-4"></i>
           </div>
         </div>
@@ -515,14 +620,15 @@
   </div>
 
   <!-- =========================================================================
-       REUSABLE MODAL CONTAINER (DETAIL ARTIKEL, LIGHTBOX, FORM CRUD, KONFIRMASI)
+       REUSABLE MODAL CONTAINER
        ========================================================================= -->
   <div id="app-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div id="app-modal-backdrop" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
-    <div id="app-modal-box" data-lenis-prevent class="relative w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+    <div id="app-modal-backdrop" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+    <div id="app-modal-box" data-lenis-prevent class="relative w-full max-w-2xl max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="h-1 w-full edu-rainbow-bar shrink-0"></div>
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
-        <h3 id="app-modal-title" class="font-bold text-slate-900 text-base sm:text-lg">Detail</h3>
-        <button id="btn-close-modal" type="button" aria-label="Tutup modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+        <h3 id="app-modal-title" class="font-display font-bold text-slate-900 text-base sm:text-lg">Detail</h3>
+        <button id="btn-close-modal" type="button" aria-label="Tutup modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 flex items-center justify-center transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -530,18 +636,18 @@
     </div>
   </div>
 
-  <!-- Custom Confirmation Modal (Pengganti confirm()) -->
+  <!-- Custom Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4" role="alertdialog" aria-modal="true">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
-    <div class="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 p-6">
-      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-4">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 p-6">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
         <i data-lucide="alert-triangle" class="w-6 h-6"></i>
       </div>
-      <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
+      <h3 id="confirm-title" class="font-display text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
       <p id="confirm-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
       <div class="mt-6 flex items-center justify-end gap-2.5">
         <button id="btn-confirm-cancel" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
-        <button id="btn-confirm-ok" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Ya, Lanjutkan</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Ya, Lanjutkan</button>
       </div>
     </div>
   </div>
@@ -556,6 +662,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged
@@ -588,6 +696,8 @@
 
     const firebaseApp = initializeApp(firebaseConfig);
     const auth = getAuth(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
     const db = getFirestore(firebaseApp);
 
     /* =========================================================================
@@ -602,7 +712,6 @@
       achievements: [],
       gallery: [],
       messages: [],
-      // Filter UI Publik
       filters: {
         postQuery: "",
         postCategory: "Semua",
@@ -610,22 +719,18 @@
         achievementType: "Semua",
         galleryCategory: "Semua",
       },
-      // Sesi Admin
       currentUser: null,
       adminProfile: null,
       isAdmin: false,
       authResolved: false,
       adminTab: "dashboard",
-      // Routing
       currentRoute: "beranda",
-      // Animasi
       lenis: null,
       motionLib: null,
     };
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /** Sanitasi HTML untuk mencegah XSS */
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
       return String(str)
@@ -636,14 +741,12 @@
         .replace(/'/g, "&#39;");
     }
 
-    /** Ubah baris baru menjadi <br> setelah sanitasi */
     function formatMultiline(str) {
       return escapeHtml(str).replace(/\n/g, "<br>");
     }
 
-    /** Validasi URL gambar aman */
     function isValidHttpUrl(value) {
-      if (!value || !value.trim()) return true; // opsional
+      if (!value || !value.trim()) return true;
       try {
         const parsed = new URL(value.trim());
         return parsed.protocol === "https:" || parsed.protocol === "http:";
@@ -652,13 +755,11 @@
       }
     }
 
-    /** Fallback placeholder aman untuk gambar */
     function placeholderImg(label = "SDN Kesilir 02", size = "800x500") {
       const text = encodeURIComponent(label.slice(0, 28));
-      return `https://placehold.co/${size}/EFF6FF/1E3A8A?text=${text}`;
+      return `https://placehold.co/${size}/FEF3C7/1E3A8A?text=${text}`;
     }
 
-    /** Format tanggal lokal Indonesia */
     function formatDateId(val) {
       if (!val) return "-";
       try {
@@ -679,7 +780,6 @@
       }
     }
 
-    /** Ambil timestamp milidetik untuk pengurutan aman di memori JS */
     function getTimeMillis(item, dateField = null) {
       if (dateField && item[dateField]) {
         const parsed = Date.parse(item[dateField]);
@@ -694,21 +794,19 @@
       return 0;
     }
 
-    /** Render ikon Lucide */
     function refreshIcons() {
       if (window.lucide && typeof window.lucide.createIcons === "function") {
         window.lucide.createIcons();
       }
     }
 
-    /** Toast Notification (Pengganti alert()) */
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       const palette = {
         success: "bg-emerald-600 text-white border-emerald-700",
-        error: "bg-red-600 text-white border-red-700",
+        error: "bg-rose-600 text-white border-rose-700",
         warning: "bg-amber-500 text-white border-amber-600",
-        info: "bg-slate-900 text-white border-slate-800",
+        info: "bg-indigo-900 text-white border-indigo-950",
       };
       const iconMap = {
         success: "check-circle-2",
@@ -718,7 +816,7 @@
       };
 
       const el = document.createElement("div");
-      el.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
+      el.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
       el.innerHTML = `
         <i data-lucide="${iconMap[type] || "info"}" class="w-4 h-4 shrink-0 mt-0.5"></i>
         <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
@@ -736,7 +834,6 @@
       }, 4000);
     }
 
-    /** Dialog Konfirmasi Kustom (Pengganti confirm()) */
     function showConfirm({ title = "Konfirmasi", message = "Apakah Anda yakin?", okLabel = "Ya, Hapus" }) {
       return new Promise((resolve) => {
         const modal = document.getElementById("confirm-modal");
@@ -771,13 +868,12 @@
       });
     }
 
-    /** Modal Umum */
     function openModal(title, htmlContent, maxWidthClass = "max-w-2xl") {
       const modal = document.getElementById("app-modal");
       const box = document.getElementById("app-modal-box");
       document.getElementById("app-modal-title").textContent = title;
       document.getElementById("app-modal-body").innerHTML = htmlContent;
-      box.className = `relative w-full ${maxWidthClass} max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden`;
+      box.className = `relative w-full ${maxWidthClass} max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden`;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       pauseSmoothScroll();
@@ -806,7 +902,6 @@
       }
     }
 
-    /** Pasang Lenis Smooth Scroll & sinkronkan dengan GSAP Ticker + ScrollTrigger */
     function initLenisSmoothScroll() {
       if (prefersReducedMotion || typeof window.Lenis === "undefined") return;
       if (state.lenis) return;
@@ -844,14 +939,9 @@
       if (state.lenis) state.lenis.start();
     }
 
-    /**
-     * 1) GSAP + ScrollTrigger: Judul muncul per kata saat discroll
-     * 2) Motion: Animasi masuk card & efek hover halus
-     */
     function triggerPageAnimations() {
       if (prefersReducedMotion) return;
 
-      // Bersihkan trigger lama agar tidak menumpuk saat perpindahan halaman SPA
       if (window.ScrollTrigger) {
         window.ScrollTrigger.getAll().forEach((st) => st.kill());
       }
@@ -902,7 +992,6 @@
           const { animate, inView } = state.motionLib;
 
           cards.forEach((card, idx) => {
-            // Set initial subtle hidden state
             card.style.opacity = "0";
             card.style.transform = "translateY(22px) scale(0.985)";
 
@@ -918,7 +1007,6 @@
               { amount: 0.12 }
             );
 
-            // Hover animation via Motion
             if (card.dataset.motionHoverBound !== "true") {
               card.dataset.motionHoverBound = "true";
               card.addEventListener("pointerenter", (e) => {
@@ -939,7 +1027,6 @@
             }
           });
         } else {
-          // Fallback elegan menggunakan CSS transition jika CDN Motion tidak terjangkau
           cards.forEach((card) => {
             card.classList.add("transition-transform", "duration-300", "hover:-translate-y-1");
           });
@@ -964,7 +1051,6 @@
       }
 
       try {
-        // Query posts: jika bukan admin, wajib filter status == 'published' sesuai Security Rules
         const postsQuery = state.isAdmin
           ? collection(db, "posts")
           : query(collection(db, "posts"), where("status", "==", "published"));
@@ -998,7 +1084,7 @@
         updateGlobalBrandElements();
       } catch (err) {
         console.error("Gagal memuat data Cloud Firestore:", err);
-        state.loadError = err?.message || "Gagal mengambil data dari Firestore. Pastikan database dan Security Rules sudah dipublikasikan.";
+        state.loadError = err?.message || "Gagal mengambil data dari Firestore.";
         document.getElementById("global-error-text").textContent =
           "Tidak dapat memuat data dari Cloud Firestore (" + (err?.code || "error") + "). Periksa koneksi internet atau Firestore Security Rules.";
         document.getElementById("global-error-banner").classList.remove("hidden");
@@ -1037,7 +1123,6 @@
       }
     }
 
-    /** Perbarui nama sekolah, kontak, dan footer secara dinamis dari school_profile/main */
     function updateGlobalBrandElements() {
       const p = state.profile;
       const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
@@ -1062,7 +1147,7 @@
     }
 
     /* =========================================================================
-       MODULE 5: PUBLIC UI RENDERERS (ATURAN DATA ASLI — TANPA DATA PALSU)
+       MODULE 5: PUBLIC UI RENDERERS (BERWARNA, HARMONIS & PROFESIONAL)
        ========================================================================= */
     function getPublishedPosts() {
       return state.posts.filter((p) => p.status === "published");
@@ -1073,30 +1158,38 @@
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
             <div class="space-y-4">
-              <div class="h-6 w-40 rounded-full skeleton"></div>
-              <div class="h-12 w-full rounded-xl skeleton"></div>
-              <div class="h-12 w-4/5 rounded-xl skeleton"></div>
-              <div class="h-20 w-full rounded-xl skeleton"></div>
+              <div class="h-7 w-44 rounded-full skeleton"></div>
+              <div class="h-12 w-full rounded-2xl skeleton"></div>
+              <div class="h-12 w-4/5 rounded-2xl skeleton"></div>
+              <div class="h-20 w-full rounded-2xl skeleton"></div>
             </div>
-            <div class="h-72 sm:h-80 w-full rounded-2xl skeleton"></div>
+            <div class="h-72 sm:h-80 w-full rounded-3xl skeleton"></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div class="h-28 rounded-2xl skeleton"></div>
-            <div class="h-28 rounded-2xl skeleton"></div>
-            <div class="h-28 rounded-2xl skeleton"></div>
-            <div class="h-28 rounded-2xl skeleton"></div>
+            <div class="h-32 rounded-3xl skeleton"></div>
+            <div class="h-32 rounded-3xl skeleton"></div>
+            <div class="h-32 rounded-3xl skeleton"></div>
+            <div class="h-32 rounded-3xl skeleton"></div>
           </div>
         </section>
       `;
     }
 
-    function renderEmptyState(icon, title, description) {
+    function renderEmptyState(icon, title, description, accent = "indigo") {
+      const accentStyles = {
+        indigo: "bg-indigo-50 text-indigo-600 border-indigo-200/80",
+        rose: "bg-rose-50 text-rose-600 border-rose-200/80",
+        amber: "bg-amber-50 text-amber-600 border-amber-200/80",
+        emerald: "bg-emerald-50 text-emerald-600 border-emerald-200/80",
+        violet: "bg-violet-50 text-violet-600 border-violet-200/80",
+      };
+      const cls = accentStyles[accent] || accentStyles.indigo;
       return `
-        <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 sm:p-12 text-center">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mb-4">
-            <i data-lucide="${icon}" class="w-7 h-7"></i>
+        <div class="bg-white/90 border-2 border-dashed border-slate-200 rounded-3xl p-8 sm:p-12 text-center shadow-xs">
+          <div class="w-16 h-16 mx-auto rounded-2xl border ${cls} flex items-center justify-center mb-4">
+            <i data-lucide="${icon}" class="w-8 h-8"></i>
           </div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-800">${escapeHtml(title)}</h3>
+          <h3 class="font-display text-lg font-bold text-slate-800">${escapeHtml(title)}</h3>
           <p class="text-sm text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">${escapeHtml(description)}</p>
         </div>
       `;
@@ -1147,7 +1240,7 @@
       });
     }
 
-    /* ----- VIEW 1: BERANDA ----- */
+    /* ----- VIEW 1: BERANDA (MULTI-COLOR HARMONY) ----- */
     function renderHomePage() {
       const p = state.profile;
       const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
@@ -1161,20 +1254,24 @@
       const topGallery = state.gallery.slice(0, 4);
 
       const ppdbBadgeMap = {
-        dibuka: { label: "PPDB Sedang Dibuka", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-        segera: { label: "PPDB Segera Dibuka", cls: "bg-amber-50 text-amber-700 border-amber-200" },
-        ditutup: { label: "Portal Resmi Sekolah", cls: "bg-primary-soft text-primary border-blue-200" },
+        dibuka: { label: "PPDB Sedang Dibuka", cls: "bg-emerald-50 text-emerald-700 border-emerald-300", dot: "bg-emerald-500" },
+        segera: { label: "PPDB Segera Dibuka", cls: "bg-amber-50 text-amber-800 border-amber-300", dot: "bg-amber-500" },
+        ditutup: { label: "Portal Resmi Pendidikan Dasar", cls: "bg-white/90 text-indigo-800 border-indigo-200", dot: "bg-rose-500" },
       };
       const heroBadge = ppdbBadgeMap[p?.ppdbStatus] || ppdbBadgeMap.ditutup;
 
       return `
-        <!-- Hero Section -->
-        <section class="hero-pattern border-b border-slate-200/80">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <!-- Hero Section Berwarna Hangat & Modern -->
+        <section class="relative hero-mesh dot-pattern border-b border-amber-200/60 overflow-hidden">
+          <!-- Dekorasi Geometris Halus -->
+          <div class="pointer-events-none absolute top-10 right-[12%] w-24 h-24 rounded-full bg-amber-300/25 blur-xl"></div>
+          <div class="pointer-events-none absolute bottom-12 left-[6%] w-32 h-32 rounded-full bg-emerald-300/20 blur-2xl"></div>
+
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div class="lg:col-span-7 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold ${heroBadge.cls}">
-                  <span class="w-2 h-2 rounded-full bg-current"></span>
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-xs text-xs font-bold ${heroBadge.cls}">
+                  <span class="w-2 h-2 rounded-full ${heroBadge.dot} animate-pulse"></span>
                   <span>${escapeHtml(heroBadge.label)}</span>
                 </div>
 
@@ -1186,119 +1283,150 @@
                   ${escapeHtml(tagline)}
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                  <a href="#/ppdb" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-md transition">
+                <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                  <a href="#/ppdb" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-700 hover:to-amber-600 text-white font-bold text-sm shadow-colorful transition-all hover:-translate-y-0.5">
                     <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                     <span>Informasi PPDB</span>
                   </a>
-                  <a href="#/profil" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-sm shadow-xs transition">
-                    <i data-lucide="school" class="w-4 h-4 text-primary"></i>
+                  <a href="#/profil" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-900 border-2 border-indigo-200 font-bold text-sm shadow-xs transition-all hover:-translate-y-0.5">
+                    <i data-lucide="school" class="w-4 h-4 text-indigo-600"></i>
                     <span>Profil Sekolah</span>
                   </a>
                 </div>
 
                 ${
                   p?.npsn || p?.akreditasi
-                    ? `<div class="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold text-slate-500">
-                        ${p?.npsn ? `<span class="inline-flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-primary"></i>NPSN: ${escapeHtml(p.npsn)}</span>` : ""}
-                        ${p?.akreditasi ? `<span class="inline-flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4 text-accent"></i>Akreditasi: ${escapeHtml(p.akreditasi)}</span>` : ""}
+                    ? `<div class="flex flex-wrap items-center gap-3 pt-2 text-xs font-bold">
+                        ${p?.npsn ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200/80"><i data-lucide="badge-check" class="w-4 h-4 text-blue-600"></i>NPSN: ${escapeHtml(p.npsn)}</span>` : ""}
+                        ${p?.akreditasi ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200/80"><i data-lucide="award" class="w-4 h-4 text-amber-600"></i>Akreditasi: ${escapeHtml(p.akreditasi)}</span>` : ""}
                       </div>`
                     : ""
                 }
               </div>
 
-              <!-- Hero Visual Card -->
-              <div class="lg:col-span-5">
-                <div class="motion-card relative rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-elevated">
-                  ${
-                    p?.heroImageUrl
-                      ? `<img src="${escapeHtml(p.heroImageUrl)}" alt="Lingkungan ${escapeHtml(schoolName)}" onerror="this.onerror=null;this.src='${placeholderImg(schoolName, "800x600")}';" class="w-full h-72 sm:h-80 object-cover" />`
-                      : `<div class="w-full h-72 sm:h-80 bg-gradient-to-br from-primary via-blue-900 to-slate-900 p-8 flex flex-col justify-between text-white">
-                          <div class="flex items-center justify-between">
-                            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-xs">Pendidikan Dasar</span>
-                            <i data-lucide="graduation-cap" class="w-8 h-8 text-blue-200"></i>
-                          </div>
-                          <div>
-                            <p class="text-xs uppercase tracking-widest text-blue-200 font-semibold mb-1">Institusi Resmi</p>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">${escapeHtml(schoolName)}</h2>
-                            <p class="text-sm text-blue-100/90 mt-2">Foto utama sekolah dapat ditambahkan melalui Dashboard Admin pada menu Profil &amp; PPDB.</p>
-                          </div>
-                        </div>`
-                  }
+              <!-- Hero Visual Card dengan Bingkai Gradien Berwarna -->
+              <div class="lg:col-span-5 relative">
+                <div class="motion-card relative p-2 rounded-[26px] bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 shadow-elevated">
+                  <div class="rounded-[20px] overflow-hidden bg-white">
+                    ${
+                      p?.heroImageUrl
+                        ? `<img src="${escapeHtml(p.heroImageUrl)}" alt="Lingkungan ${escapeHtml(schoolName)}" onerror="this.onerror=null;this.src='${placeholderImg(schoolName, "800x600")}';" class="w-full h-72 sm:h-80 object-cover" />`
+                        : `<div class="w-full h-72 sm:h-80 bg-gradient-to-br from-indigo-700 via-violet-700 to-rose-600 p-8 flex flex-col justify-between text-white relative overflow-hidden">
+                            <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-amber-400/25 blur-xl"></div>
+                            <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-emerald-400/25 blur-xl"></div>
+                            <div class="relative flex items-center justify-between">
+                              <span class="px-3.5 py-1 rounded-full bg-white/20 text-xs font-bold backdrop-blur-xs border border-white/20">Sekolah Dasar Negeri</span>
+                              <span class="w-11 h-11 rounded-2xl bg-amber-400/25 border border-amber-300/40 flex items-center justify-center">
+                                <i data-lucide="graduation-cap" class="w-6 h-6 text-amber-200"></i>
+                              </span>
+                            </div>
+                            <div class="relative">
+                              <p class="text-xs uppercase tracking-widest text-amber-200 font-bold mb-1">Portal Resmi</p>
+                              <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">${escapeHtml(schoolName)}</h2>
+                              <p class="text-sm text-white/90 mt-2 leading-relaxed">Cerdas, Berkarakter, Ceria, dan Berprestasi. Foto utama sekolah dapat diatur melalui Dashboard Admin.</p>
+                            </div>
+                          </div>`
+                    }
+                  </div>
+                </div>
+                <!-- Floating Accent Badge -->
+                <div class="hidden sm:flex animate-float-slow absolute -bottom-4 -left-4 items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white shadow-lg border border-emerald-200">
+                  <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  </span>
+                  <div class="leading-tight">
+                    <span class="block text-xs font-extrabold text-slate-900">Sekolah Ramah Anak</span>
+                    <span class="block text-[11px] text-emerald-700 font-semibold">Aktif &amp; Kreatif</span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Bar Statistik Dinamis (Dihitung dari Data Asli Firestore) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
-              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></span>
-                  <span class="text-xs font-semibold text-slate-400">Aktif</span>
+            <!-- 4 Kartu Statistik Berwarna (Dihitung Dinamis dari Data Asli Firestore) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-14">
+              <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-indigo-100 p-5 shadow-card">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-600 to-blue-500"></div>
+                <div class="flex items-center justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-sm"><i data-lucide="users" class="w-5 h-5"></i></span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">Aktif</span>
                 </div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${activeTeachers.length}</p>
-                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Guru &amp; Tenaga Kependidikan</p>
+                <p class="font-display text-3xl sm:text-4xl font-extrabold text-indigo-950">${activeTeachers.length}</p>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Guru &amp; Tenaga Kependidikan</p>
               </div>
-              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center"><i data-lucide="newspaper" class="w-5 h-5"></i></span>
-                  <span class="text-xs font-semibold text-slate-400">Publikasi</span>
+
+              <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-rose-100 p-5 shadow-card">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-600 to-pink-500"></div>
+                <div class="flex items-center justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 to-pink-500 text-white flex items-center justify-center shadow-sm"><i data-lucide="newspaper" class="w-5 h-5"></i></span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold">Publikasi</span>
                 </div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${publishedPosts.length}</p>
-                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Berita &amp; Pengumuman</p>
+                <p class="font-display text-3xl sm:text-4xl font-extrabold text-rose-950">${publishedPosts.length}</p>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Berita &amp; Pengumuman</p>
               </div>
-              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emeraldbrand flex items-center justify-center"><i data-lucide="trophy" class="w-5 h-5"></i></span>
-                  <span class="text-xs font-semibold text-slate-400">Tercatat</span>
+
+              <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-emerald-100 p-5 shadow-card">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-600 to-teal-500"></div>
+                <div class="flex items-center justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-sm"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Tercatat</span>
                 </div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${state.achievements.length}</p>
-                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Prestasi &amp; Ekskul</p>
+                <p class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-950">${state.achievements.length}</p>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Prestasi &amp; Ekskul</p>
               </div>
-              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="images" class="w-5 h-5"></i></span>
-                  <span class="text-xs font-semibold text-slate-400">Dokumentasi</span>
+
+              <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-amber-200/80 p-5 shadow-card">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                <div class="flex items-center justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-sm"><i data-lucide="images" class="w-5 h-5"></i></span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold">Dokumentasi</span>
                 </div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${state.gallery.length}</p>
-                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Foto Galeri Kegiatan</p>
+                <p class="font-display text-3xl sm:text-4xl font-extrabold text-amber-950">${state.gallery.length}</p>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Foto Galeri Kegiatan</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Sambutan Kepala Sekolah -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div class="lg:col-span-4 flex flex-col items-center text-center">
-                <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border-4 border-primary-soft shadow-md bg-slate-100">
-                  ${
-                    p?.fotoKepsekUrl
-                      ? `<img src="${escapeHtml(p.fotoKepsekUrl)}" alt="${escapeHtml(p.namaKepsek || "Kepala Sekolah")}" onerror="this.onerror=null;this.src='${placeholderImg("Kepala Sekolah", "400x400")}';" class="w-full h-full object-cover" />`
-                      : `<div class="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4">
-                          <i data-lucide="user-round" class="w-14 h-14 mb-2"></i>
-                          <span class="text-xs font-medium">Foto Kepala Sekolah</span>
-                        </div>`
-                  }
+        <!-- Sambutan Kepala Sekolah (Nuansa Hangat Amber & Rose) -->
+        <section class="section-warm-tint py-16 border-b border-amber-100">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative overflow-hidden bg-white rounded-3xl border border-amber-200/80 shadow-card p-6 sm:p-10">
+              <div class="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-amber-400 via-rose-500 to-indigo-600"></div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pl-2">
+                <div class="lg:col-span-4 flex flex-col items-center text-center">
+                  <div class="p-1.5 rounded-3xl bg-gradient-to-br from-amber-400 via-rose-500 to-violet-600 shadow-lg">
+                    <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-[20px] overflow-hidden bg-amber-50">
+                      ${
+                        p?.fotoKepsekUrl
+                          ? `<img src="${escapeHtml(p.fotoKepsekUrl)}" alt="${escapeHtml(p.namaKepsek || "Kepala Sekolah")}" onerror="this.onerror=null;this.src='${placeholderImg("Kepala Sekolah", "400x400")}';" class="w-full h-full object-cover" />`
+                          : `<div class="w-full h-full flex flex-col items-center justify-center text-amber-700/60 p-4">
+                              <i data-lucide="user-round" class="w-14 h-14 mb-2"></i>
+                              <span class="text-xs font-semibold">Foto Kepala Sekolah</span>
+                            </div>`
+                      }
+                    </div>
+                  </div>
+                  <h3 class="font-display mt-4 font-bold text-slate-900 text-lg">${escapeHtml(p?.namaKepsek || "Kepala Sekolah")}</h3>
+                  <span class="mt-1 inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Kepala ${escapeHtml(schoolName)}</span>
                 </div>
-                <h3 class="mt-4 font-bold text-slate-900 text-lg">${escapeHtml(p?.namaKepsek || "Kepala Sekolah")}</h3>
-                <p class="text-xs font-semibold text-primary uppercase tracking-wider mt-0.5">Kepala ${escapeHtml(schoolName)}</p>
-              </div>
 
-              <div class="lg:col-span-8 space-y-4">
-                <span class="inline-block text-xs font-bold uppercase tracking-wider text-accent bg-accent-soft px-3 py-1 rounded-full">Sambutan Pimpinan</span>
-                <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900">Sambutan Kepala Sekolah</h2>
-                ${
-                  p?.sambutanKepsek
-                    ? `<p class="text-slate-600 leading-relaxed text-sm sm:text-base">${formatMultiline(p.sambutanKepsek)}</p>`
-                    : `<p class="text-slate-500 italic text-sm sm:text-base">Sambutan resmi Kepala Sekolah belum diisi. Admin sekolah dapat menambahkannya melalui Dashboard Admin pada menu Profil &amp; PPDB.</p>`
-                }
-                <div class="pt-2">
-                  <a href="#/profil" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover">
-                    <span>Baca Visi, Misi &amp; Profil Lengkap</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                  </a>
+                <div class="lg:col-span-8 space-y-4">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-100 px-3.5 py-1.5 rounded-full">
+                    <i data-lucide="message-square-quote" class="w-3.5 h-3.5"></i>
+                    Sambutan Pimpinan
+                  </span>
+                  <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900">Sambutan Kepala Sekolah</h2>
+                  ${
+                    p?.sambutanKepsek
+                      ? `<p class="text-slate-600 leading-relaxed text-sm sm:text-base">${formatMultiline(p.sambutanKepsek)}</p>`
+                      : `<p class="text-slate-500 italic text-sm sm:text-base">Sambutan resmi Kepala Sekolah belum diisi. Admin sekolah dapat menambahkannya melalui Dashboard Admin pada menu Profil &amp; PPDB.</p>`
+                  }
+                  <div class="pt-2">
+                    <a href="#/profil" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-bold transition">
+                      <span>Baca Visi, Misi &amp; Profil Lengkap</span>
+                      <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1306,13 +1434,15 @@
         </section>
 
         <!-- Berita & Pengumuman Terbaru -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-primary">Informasi Terkini</span>
-              <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Berita &amp; Pengumuman Terbaru</h2>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">
+                <i data-lucide="flame" class="w-3.5 h-3.5"></i>Informasi Terkini
+              </span>
+              <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-2">Berita &amp; Pengumuman Terbaru</h2>
             </div>
-            <a href="#/berita" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+            <a href="#/berita" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-sm font-bold text-rose-700 transition self-start sm:self-auto">
               <span>Lihat Semua Berita</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
@@ -1326,67 +1456,79 @@
               : renderEmptyState(
                   "newspaper",
                   "Belum Ada Berita atau Pengumuman",
-                  "Berita dan pengumuman resmi SDN Kesilir 02 yang dipublikasikan melalui Dashboard Admin akan tampil di sini."
+                  "Berita dan pengumuman resmi SDN Kesilir 02 yang dipublikasikan melalui Dashboard Admin akan tampil di sini.",
+                  "rose"
                 )
           }
         </section>
 
-        <!-- Sorotan Prestasi & Ekstrakurikuler -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-emeraldbrand">Capaian &amp; Pengembangan Bakat</span>
-              <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Prestasi &amp; Ekstrakurikuler</h2>
+        <!-- Sorotan Prestasi & Ekstrakurikuler (Nuansa Segar Emerald & Violet) -->
+        <section class="section-fresh-tint py-16 border-y border-emerald-100">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                  <i data-lucide="award" class="w-3.5 h-3.5"></i>Capaian &amp; Pengembangan Bakat
+                </span>
+                <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-2">Prestasi &amp; Ekstrakurikuler</h2>
+              </div>
+              <a href="#/prestasi" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-100/80 hover:bg-emerald-200/80 text-sm font-bold text-emerald-800 transition self-start sm:self-auto">
+                <span>Lihat Selengkapnya</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
             </div>
-            <a href="#/prestasi" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
-              <span>Lihat Selengkapnya</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </a>
-          </div>
 
-          ${
-            topAchievements.length > 0
-              ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  ${topAchievements.map((item) => renderAchievementCard(item)).join("")}
-                </div>`
-              : renderEmptyState(
-                  "trophy",
-                  "Data Prestasi & Ekstrakurikuler Belum Tersedia",
-                  "Catatan prestasi peserta didik dan kegiatan ekstrakurikuler akan tampil setelah ditambahkan oleh Admin."
-                )
-          }
+            ${
+              topAchievements.length > 0
+                ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    ${topAchievements.map((item) => renderAchievementCard(item)).join("")}
+                  </div>`
+                : renderEmptyState(
+                    "trophy",
+                    "Data Prestasi & Ekstrakurikuler Belum Tersedia",
+                    "Catatan prestasi peserta didik dan kegiatan ekstrakurikuler akan tampil setelah ditambahkan oleh Admin.",
+                    "emerald"
+                  )
+            }
+          </div>
         </section>
 
         <!-- Cuplikan Galeri Kegiatan -->
         ${
           topGallery.length > 0
-            ? `<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            ? `<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                   <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-accent">Dokumentasi Sekolah</span>
-                    <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Galeri Kegiatan</h2>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
+                      <i data-lucide="camera" class="w-3.5 h-3.5"></i>Dokumentasi Sekolah
+                    </span>
+                    <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-2">Galeri Kegiatan</h2>
                   </div>
-                  <a href="#/galeri" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+                  <a href="#/galeri" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-sm font-bold text-amber-900 transition self-start sm:self-auto">
                     <span>Buka Galeri Lengkap</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                   </a>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  ${topGallery.map((g) => renderGalleryCard(g)).join("")}
+                  ${topGallery.map((g, idx) => renderGalleryCard(g, idx)).join("")}
                 </div>
               </section>`
             : ""
         }
 
-        <!-- Banner CTA PPDB -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-          <div class="rounded-3xl bg-gradient-to-r from-primary via-blue-900 to-slate-900 p-8 sm:p-12 text-white shadow-elevated flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div class="max-w-2xl space-y-2.5">
-              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Penerimaan Peserta Didik Baru</span>
-              <h2 class="gsap-word-reveal text-2xl sm:text-3xl font-extrabold leading-tight">Ingin Mengetahui Informasi PPDB atau Menghubungi Sekolah?</h2>
-              <p class="text-sm sm:text-base text-blue-100/90">Lihat persyaratan, jadwal resmi, dan kirim pertanyaan langsung kepada pihak ${escapeHtml(schoolName)}.</p>
+        <!-- Banner CTA PPDB Berwarna Gradien Elegan -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+          <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-indigo-700 via-violet-700 to-rose-600 p-8 sm:p-12 text-white shadow-elevated flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="pointer-events-none absolute -top-16 right-1/4 w-64 h-64 rounded-full bg-amber-400/25 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-20 left-10 w-56 h-56 rounded-full bg-emerald-400/20 blur-3xl"></div>
+            <div class="relative max-w-2xl space-y-2.5">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-100 text-xs font-bold uppercase tracking-wider">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Penerimaan Peserta Didik Baru
+              </span>
+              <h2 class="gsap-word-reveal font-display text-2xl sm:text-3xl font-extrabold leading-tight">Ingin Mengetahui Informasi PPDB atau Menghubungi Sekolah?</h2>
+              <p class="text-sm sm:text-base text-white/90">Lihat persyaratan, jadwal resmi, dan kirim pertanyaan langsung kepada pihak ${escapeHtml(schoolName)}.</p>
             </div>
-            <a href="#/ppdb" class="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-primary font-bold text-sm hover:bg-blue-50 transition shadow-md">
+            <a href="#/ppdb" class="relative shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shadow-lg hover:-translate-y-0.5">
               <span>Buka Halaman PPDB &amp; Kontak</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
@@ -1396,33 +1538,34 @@
     }
 
     function renderPostCard(post) {
-      const catColor =
+      const catStyle =
         post.kategori === "Pengumuman"
-          ? "bg-accent-soft text-accent"
+          ? { badge: "bg-rose-600 text-white", bar: "from-rose-500 to-pink-500", btn: "text-rose-700 hover:text-rose-800" }
           : post.kategori === "Agenda"
-          ? "bg-amber-50 text-amber-700"
-          : "bg-primary-soft text-primary";
+          ? { badge: "bg-amber-500 text-white", bar: "from-amber-400 to-orange-500", btn: "text-amber-700 hover:text-amber-800" }
+          : { badge: "bg-indigo-600 text-white", bar: "from-indigo-500 to-sky-500", btn: "text-indigo-700 hover:text-indigo-800" };
 
       return `
-        <article class="motion-card bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col">
+        <article class="motion-card bg-white rounded-3xl border border-slate-200/80 shadow-card overflow-hidden flex flex-col">
+          <div class="h-1.5 w-full bg-gradient-to-r ${catStyle.bar}"></div>
           <div class="aspect-[16/10] bg-slate-100 overflow-hidden relative">
             ${
               post.gambarUrl
                 ? `<img src="${escapeHtml(post.gambarUrl)}" alt="${escapeHtml(post.judul)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImg(post.kategori || "Berita", "640x400")}';" class="w-full h-full object-cover" />`
-                : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-blue-50 text-primary/40">
+                : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-50 via-rose-50 to-amber-50 text-indigo-400">
                     <i data-lucide="newspaper" class="w-12 h-12"></i>
                   </div>`
             }
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold ${catColor} shadow-xs">${escapeHtml(post.kategori || "Berita")}</span>
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold ${catStyle.badge} shadow-sm">${escapeHtml(post.kategori || "Berita")}</span>
           </div>
           <div class="p-5 flex-1 flex flex-col">
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-2">
-              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-semibold mb-2">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-500"></i>
               <span>${formatDateId(post.tanggalPublikasi || post.createdAt)}</span>
             </div>
-            <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug line-clamp-2 mb-2">${escapeHtml(post.judul)}</h3>
+            <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-snug line-clamp-2 mb-2">${escapeHtml(post.judul)}</h3>
             <p class="text-sm text-slate-600 line-clamp-3 flex-1 leading-relaxed">${escapeHtml(post.ringkasan || post.konten || "")}</p>
-            <button type="button" data-open-post="${escapeHtml(post.id)}" class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover self-start">
+            <button type="button" data-open-post="${escapeHtml(post.id)}" class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold ${catStyle.btn} self-start">
               <span>Baca Selengkapnya</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
@@ -1433,8 +1576,13 @@
 
     function renderAchievementCard(item) {
       const isPrestasi = item.tipe !== "Ekstrakurikuler";
+      const bar = isPrestasi ? "from-amber-400 via-yellow-500 to-emerald-500" : "from-violet-600 via-purple-500 to-sky-500";
+      const badge = isPrestasi ? "bg-amber-100 text-amber-900" : "bg-violet-100 text-violet-800";
+      const subColor = isPrestasi ? "text-emerald-700" : "text-violet-700";
+
       return `
-        <article class="motion-card bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col">
+        <article class="motion-card bg-white rounded-3xl border border-slate-200/80 shadow-card overflow-hidden flex flex-col">
+          <div class="h-1.5 w-full bg-gradient-to-r ${bar}"></div>
           ${
             item.gambarUrl
               ? `<div class="aspect-[16/10] bg-slate-100 overflow-hidden">
@@ -1444,29 +1592,41 @@
           }
           <div class="p-5 flex-1 flex flex-col">
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isPrestasi ? "bg-emerald-50 text-emeraldbrand" : "bg-primary-soft text-primary"}">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${badge}">
+                <i data-lucide="${isPrestasi ? "trophy" : "palette"}" class="w-3.5 h-3.5"></i>
                 ${escapeHtml(item.tipe || "Prestasi")}
               </span>
-              ${item.tahun ? `<span class="text-xs font-semibold text-slate-500">${escapeHtml(item.tahun)}</span>` : ""}
+              ${item.tahun ? `<span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">${escapeHtml(item.tahun)}</span>` : ""}
             </div>
-            <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug">${escapeHtml(item.judul)}</h3>
-            ${item.tingkatAtauJadwal ? `<p class="text-xs font-semibold text-primary mt-1.5">${escapeHtml(item.tingkatAtauJadwal)}</p>` : ""}
+            <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-snug">${escapeHtml(item.judul)}</h3>
+            ${item.tingkatAtauJadwal ? `<p class="text-xs font-bold ${subColor} mt-1.5">${escapeHtml(item.tingkatAtauJadwal)}</p>` : ""}
             ${item.deskripsi ? `<p class="text-sm text-slate-600 mt-2.5 leading-relaxed flex-1">${escapeHtml(item.deskripsi)}</p>` : ""}
           </div>
         </article>
       `;
     }
 
-    function renderGalleryCard(g) {
+    function renderGalleryCard(g, idx = 0) {
+      const pillColors = [
+        "bg-rose-600/90",
+        "bg-indigo-600/90",
+        "bg-emerald-600/90",
+        "bg-amber-600/90",
+        "bg-violet-600/90",
+      ];
+      const pill = pillColors[idx % pillColors.length];
       return `
-        <button type="button" data-open-gallery="${escapeHtml(g.id)}" class="motion-card group text-left bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col">
+        <button type="button" data-open-gallery="${escapeHtml(g.id)}" class="motion-card group text-left bg-white rounded-3xl border border-slate-200/80 shadow-card overflow-hidden flex flex-col">
           <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden relative">
             <img src="${escapeHtml(g.gambarUrl)}" alt="${escapeHtml(g.judul)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImg("Galeri", "640x480")}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            ${g.kategori ? `<span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">${escapeHtml(g.kategori)}</span>` : ""}
+            ${g.kategori ? `<span class="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-full ${pill} text-white text-[11px] font-bold backdrop-blur-xs shadow-sm">${escapeHtml(g.kategori)}</span>` : ""}
           </div>
           <div class="p-4">
-            <h3 class="font-bold text-slate-900 text-sm line-clamp-2">${escapeHtml(g.judul)}</h3>
-            <p class="text-xs text-slate-500 mt-1">${formatDateId(g.tanggal || g.createdAt)}</p>
+            <h3 class="font-display font-bold text-slate-900 text-sm line-clamp-2 group-hover:text-indigo-700 transition-colors">${escapeHtml(g.judul)}</h3>
+            <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+              <i data-lucide="calendar" class="w-3 h-3 text-amber-500"></i>
+              ${formatDateId(g.tanggal || g.createdAt)}
+            </p>
           </div>
         </button>
       `;
@@ -1481,18 +1641,27 @@
       });
     }
 
-    /* ----- VIEW 2: PROFIL SEKOLAH ----- */
+    /* ----- VIEW 2: PROFIL SEKOLAH (TEMA INDIGO-SKY-AMBER) ----- */
     function renderProfilPage() {
       const p = state.profile;
       const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
       const misiList = Array.isArray(p?.misi) ? p.misi.filter((m) => m && m.trim()) : [];
+      const misiBadgePalette = [
+        "bg-indigo-100 text-indigo-700",
+        "bg-rose-100 text-rose-700",
+        "bg-amber-100 text-amber-800",
+        "bg-emerald-100 text-emerald-700",
+        "bg-violet-100 text-violet-700",
+        "bg-sky-100 text-sky-700",
+      ];
 
       return `
-        <section class="bg-white border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-primary">Tentang Kami</span>
-            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Profil Resmi ${escapeHtml(schoolName)}</h1>
-            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Mengenal lebih dekat identitas, visi, misi, dan sejarah penyelenggaraan pendidikan di ${escapeHtml(schoolName)}.</p>
+        <section class="relative overflow-hidden bg-gradient-to-r from-indigo-800 via-blue-700 to-teal-600 text-white">
+          <div class="pointer-events-none absolute -top-20 right-10 w-64 h-64 rounded-full bg-amber-400/20 blur-3xl"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold uppercase tracking-wider">Tentang Kami</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">Profil Resmi ${escapeHtml(schoolName)}</h1>
+            <p class="text-blue-100 mt-2 max-w-2xl text-sm sm:text-base">Mengenal lebih dekat identitas, visi, misi, dan sejarah penyelenggaraan pendidikan di ${escapeHtml(schoolName)}.</p>
           </div>
         </section>
 
@@ -1502,38 +1671,39 @@
               ? renderEmptyState(
                   "school",
                   "Profil Sekolah Belum Diisi",
-                  "Data identitas sekolah, Visi & Misi, serta sejarah singkat akan tampil di halaman ini setelah Admin menyimpannya pada Dashboard Admin."
+                  "Data identitas sekolah, Visi & Misi, serta sejarah singkat akan tampil di halaman ini setelah Admin menyimpannya pada Dashboard Admin.",
+                  "indigo"
                 )
               : `
                 <!-- Identitas Sekolah -->
-                <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
-                  <h2 class="text-lg font-extrabold text-slate-900 mb-5 flex items-center gap-2">
-                    <i data-lucide="building-2" class="w-5 h-5 text-primary"></i>
+                <div class="motion-card bg-white rounded-3xl border border-indigo-100 shadow-card p-6 sm:p-8">
+                  <h2 class="font-display text-xl font-extrabold text-slate-900 mb-5 flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center"><i data-lucide="building-2" class="w-5 h-5"></i></span>
                     <span>Identitas Satuan Pendidikan</span>
                   </h2>
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <span class="block text-xs font-semibold text-slate-500">Nama Sekolah</span>
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                      <span class="block text-xs font-bold text-indigo-700 uppercase">Nama Sekolah</span>
                       <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <span class="block text-xs font-semibold text-slate-500">NPSN</span>
+                    <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100">
+                      <span class="block text-xs font-bold text-rose-700 uppercase">NPSN</span>
                       <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.npsn || "-")}</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <span class="block text-xs font-semibold text-slate-500">Akreditasi</span>
+                    <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/70">
+                      <span class="block text-xs font-bold text-amber-800 uppercase">Akreditasi</span>
                       <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.akreditasi || "-")}</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <span class="block text-xs font-semibold text-slate-500">Kepala Sekolah</span>
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                      <span class="block text-xs font-bold text-emerald-700 uppercase">Kepala Sekolah</span>
                       <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.namaKepsek || "-")}</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <span class="block text-xs font-semibold text-slate-500">Jam Operasional</span>
+                    <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-100">
+                      <span class="block text-xs font-bold text-violet-700 uppercase">Jam Operasional</span>
                       <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.jamOperasional || "-")}</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <span class="block text-xs font-semibold text-slate-500">Alamat Lengkap</span>
+                    <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+                      <span class="block text-xs font-bold text-sky-700 uppercase">Alamat Lengkap</span>
                       <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.alamat || "-")}</span>
                     </div>
                   </div>
@@ -1541,8 +1711,9 @@
 
                 <!-- Visi & Misi -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
-                    <div class="w-11 h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center mb-4">
+                  <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-amber-200/80 shadow-card p-6 sm:p-8">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 to-orange-500"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center mb-4 shadow-sm">
                       <i data-lucide="compass" class="w-6 h-6"></i>
                     </div>
                     <h2 class="gsap-word-reveal text-xl font-extrabold text-slate-900 mb-3">Visi Sekolah</h2>
@@ -1551,19 +1722,20 @@
                     </p>
                   </div>
 
-                  <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
-                    <div class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center mb-4">
+                  <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-rose-200/80 shadow-card p-6 sm:p-8">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 to-violet-600"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-violet-600 text-white flex items-center justify-center mb-4 shadow-sm">
                       <i data-lucide="target" class="w-6 h-6"></i>
                     </div>
                     <h2 class="gsap-word-reveal text-xl font-extrabold text-slate-900 mb-3">Misi Sekolah</h2>
                     ${
                       misiList.length > 0
-                        ? `<ol class="space-y-2.5 text-sm sm:text-base text-slate-700">
+                        ? `<ol class="space-y-3 text-sm sm:text-base text-slate-700">
                             ${misiList
                               .map(
                                 (item, idx) => `
                                 <li class="flex items-start gap-3">
-                                  <span class="w-6 h-6 rounded-full bg-primary-soft text-primary text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                  <span class="w-7 h-7 rounded-xl ${misiBadgePalette[idx % misiBadgePalette.length]} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
                                   <span class="leading-relaxed">${escapeHtml(item)}</span>
                                 </li>`
                               )
@@ -1575,7 +1747,8 @@
                 </div>
 
                 <!-- Sejarah Singkat -->
-                <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+                <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-emerald-200/80 shadow-card p-6 sm:p-8">
+                  <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500"></div>
                   <h2 class="gsap-word-reveal text-xl font-extrabold text-slate-900 mb-3">Sejarah Singkat Sekolah</h2>
                   <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
                     ${p.sejarah ? formatMultiline(p.sejarah) : "<span class='text-slate-400 italic'>Sejarah singkat sekolah belum ditambahkan oleh Admin.</span>"}
@@ -1587,7 +1760,7 @@
       `;
     }
 
-    /* ----- VIEW 3: DIREKTORI GURU & STAF ----- */
+    /* ----- VIEW 3: DIREKTORI GURU & STAF (TEMA VIOLET-INDIGO-WARNA-WARNI) ----- */
     function renderGuruPage() {
       const q = state.filters.teacherQuery.toLowerCase().trim();
       const activeTeachers = state.teachers.filter((t) => t.aktif !== false);
@@ -1599,16 +1772,25 @@
           (t.bidang || "").toLowerCase().includes(q)
       );
 
+      const cardThemes = [
+        { bar: "from-indigo-500 to-blue-500", role: "bg-indigo-50 text-indigo-700", avatarBg: "from-indigo-100 to-blue-50 text-indigo-500" },
+        { bar: "from-rose-500 to-pink-500", role: "bg-rose-50 text-rose-700", avatarBg: "from-rose-100 to-pink-50 text-rose-500" },
+        { bar: "from-emerald-500 to-teal-500", role: "bg-emerald-50 text-emerald-700", avatarBg: "from-emerald-100 to-teal-50 text-emerald-500" },
+        { bar: "from-amber-400 to-orange-500", role: "bg-amber-50 text-amber-800", avatarBg: "from-amber-100 to-orange-50 text-amber-500" },
+        { bar: "from-violet-500 to-purple-500", role: "bg-violet-50 text-violet-700", avatarBg: "from-violet-100 to-purple-50 text-violet-500" },
+      ];
+
       return `
-        <section class="bg-white border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-primary">Pendidik &amp; Tenaga Kependidikan</span>
-            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Direktori Guru &amp; Staf</h1>
-            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Daftar pendidik dan tenaga kependidikan aktif di SDN Kesilir 02.</p>
+        <section class="relative overflow-hidden bg-gradient-to-r from-violet-700 via-indigo-700 to-sky-600 text-white">
+          <div class="pointer-events-none absolute -top-16 right-16 w-60 h-60 rounded-full bg-rose-400/20 blur-3xl"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold uppercase tracking-wider">Pendidik &amp; Tenaga Kependidikan</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">Direktori Guru &amp; Staf</h1>
+            <p class="text-indigo-100 mt-2 max-w-2xl text-sm sm:text-base">Daftar pendidik dan tenaga kependidikan aktif di SDN Kesilir 02.</p>
 
             <div class="mt-6 max-w-md relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="input-search-guru" type="search" value="${escapeHtml(state.filters.teacherQuery)}" placeholder="Cari nama guru, jabatan, atau mata pelajaran..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+              <input id="input-search-guru" type="search" value="${escapeHtml(state.filters.teacherQuery)}" placeholder="Cari nama guru, jabatan, atau mata pelajaran..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white text-slate-900 border-0 shadow-lg text-sm focus:ring-2 focus:ring-amber-400 outline-none" />
             </div>
           </div>
         </section>
@@ -1618,25 +1800,27 @@
             filtered.length > 0
               ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                   ${filtered
-                    .map(
-                      (t) => `
-                    <article class="motion-card bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col text-center">
+                    .map((t, idx) => {
+                      const theme = cardThemes[idx % cardThemes.length];
+                      return `
+                    <article class="motion-card bg-white rounded-3xl border border-slate-200/80 shadow-card overflow-hidden flex flex-col text-center">
+                      <div class="h-1.5 w-full bg-gradient-to-r ${theme.bar}"></div>
                       <div class="aspect-[4/4] bg-slate-100 overflow-hidden">
                         ${
                           t.fotoUrl
                             ? `<img src="${escapeHtml(t.fotoUrl)}" alt="${escapeHtml(t.nama)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImg(t.nama || "Guru", "400x400")}';" class="w-full h-full object-cover" />`
-                            : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-soft to-slate-100 text-primary/50">
+                            : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br ${theme.avatarBg}">
                                 <i data-lucide="user-round" class="w-16 h-16"></i>
                               </div>`
                         }
                       </div>
-                      <div class="p-5 flex-1 flex flex-col justify-center">
-                        <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(t.nama)}</h3>
-                        <p class="text-xs font-bold text-primary mt-1">${escapeHtml(t.jabatan || "Guru")}</p>
-                        ${t.bidang ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(t.bidang)}</p>` : ""}
+                      <div class="p-5 flex-1 flex flex-col justify-center items-center">
+                        <h3 class="font-display font-bold text-slate-900 text-base leading-snug">${escapeHtml(t.nama)}</h3>
+                        <span class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold ${theme.role}">${escapeHtml(t.jabatan || "Guru")}</span>
+                        ${t.bidang ? `<p class="text-xs text-slate-500 mt-1.5 font-medium">${escapeHtml(t.bidang)}</p>` : ""}
                       </div>
-                    </article>`
-                    )
+                    </article>`;
+                    })
                     .join("")}
                 </div>`
               : renderEmptyState(
@@ -1644,7 +1828,8 @@
                   activeTeachers.length === 0 ? "Data Guru & Staf Belum Tersedia" : "Tidak Ditemukan Hasil",
                   activeTeachers.length === 0
                     ? "Direktori guru dan staf akan tampil setelah ditambahkan melalui Dashboard Admin."
-                    : "Coba ubah kata kunci pencarian Anda."
+                    : "Coba ubah kata kunci pencarian Anda.",
+                  "violet"
                 )
           }
         </section>
@@ -1666,7 +1851,7 @@
       }
     }
 
-    /* ----- VIEW 4: BERITA & PENGUMUMAN ----- */
+    /* ----- VIEW 4: BERITA & PENGUMUMAN (TEMA ROSE-ORANGE-AMBER) ----- */
     function renderBeritaPage() {
       const allPosts = getPublishedPosts();
       const q = state.filters.postQuery.toLowerCase().trim();
@@ -1684,28 +1869,29 @@
       });
 
       return `
-        <section class="bg-white border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-primary">Publikasi Resmi</span>
-            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Berita &amp; Pengumuman</h1>
-            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Ikuti kabar kegiatan, informasi akademik, dan pengumuman resmi sekolah.</p>
+        <section class="relative overflow-hidden bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white">
+          <div class="pointer-events-none absolute -bottom-16 right-12 w-60 h-60 rounded-full bg-yellow-300/25 blur-3xl"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider">Publikasi Resmi</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">Berita &amp; Pengumuman</h1>
+            <p class="text-rose-100 mt-2 max-w-2xl text-sm sm:text-base">Ikuti kabar kegiatan, informasi akademik, dan pengumuman resmi sekolah.</p>
 
             <div class="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div class="flex flex-wrap gap-2">
                 ${categories
                   .map(
                     (c) => `
-                  <button type="button" data-post-cat="${c}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                  <button type="button" data-post-cat="${c}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
                       cat === c
-                        ? "bg-primary text-white shadow-xs"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        ? "bg-white text-rose-700 shadow-md"
+                        : "bg-white/20 text-white hover:bg-white/30 backdrop-blur-xs"
                     }">${c}</button>`
                   )
                   .join("")}
               </div>
               <div class="relative w-full md:w-72">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="input-search-post" type="search" value="${escapeHtml(state.filters.postQuery)}" placeholder="Cari judul atau isi berita..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+                <input id="input-search-post" type="search" value="${escapeHtml(state.filters.postQuery)}" placeholder="Cari judul atau isi berita..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white text-slate-900 border-0 shadow-md text-sm focus:ring-2 focus:ring-amber-300 outline-none" />
               </div>
             </div>
           </div>
@@ -1722,7 +1908,8 @@
                   allPosts.length === 0 ? "Belum Ada Berita Dipublikasikan" : "Berita Tidak Ditemukan",
                   allPosts.length === 0
                     ? "Belum ada artikel atau pengumuman berstatus terbit (published) di database."
-                    : "Tidak ada publikasi yang cocok dengan pencarian atau kategori yang dipilih."
+                    : "Tidak ada publikasi yang cocok dengan pencarian atau kategori yang dipilih.",
+                  "rose"
                 )
           }
         </section>
@@ -1758,14 +1945,14 @@
       if (!post) return;
       const html = `
         <div class="space-y-4">
-          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary">${escapeHtml(post.kategori || "Berita")}</span>
-            <span class="text-slate-500 flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${formatDateId(post.tanggalPublikasi || post.createdAt)}</span>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700">${escapeHtml(post.kategori || "Berita")}</span>
+            <span class="text-slate-500 flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-500"></i>${formatDateId(post.tanggalPublikasi || post.createdAt)}</span>
           </div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">${escapeHtml(post.judul)}</h2>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">${escapeHtml(post.judul)}</h2>
           ${
             post.gambarUrl
-              ? `<img src="${escapeHtml(post.gambarUrl)}" alt="${escapeHtml(post.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Berita", "800x450")}';" class="w-full max-h-80 object-cover rounded-xl border border-slate-200" />`
+              ? `<img src="${escapeHtml(post.gambarUrl)}" alt="${escapeHtml(post.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Berita", "800x450")}';" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />`
               : ""
           }
           <div class="text-sm sm:text-base text-slate-700 leading-relaxed pt-2">
@@ -1776,25 +1963,26 @@
       openModal(post.kategori || "Detail Publikasi", html, "max-w-3xl");
     }
 
-    /* ----- VIEW 5: PRESTASI & EKSTRAKURIKULER ----- */
+    /* ----- VIEW 5: PRESTASI & EKSTRAKURIKULER (TEMA EMERALD-TEAL-GOLD) ----- */
     function renderPrestasiPage() {
       const type = state.filters.achievementType;
       const tabs = ["Semua", "Prestasi", "Ekstrakurikuler"];
       const filtered = state.achievements.filter((a) => type === "Semua" || a.tipe === type);
 
       return `
-        <section class="bg-white border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-emeraldbrand">Karya &amp; Bakat Siswa</span>
-            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Prestasi &amp; Ekstrakurikuler</h1>
-            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Daftar capaian prestasi siswa serta program ekstrakurikuler yang membina karakter dan kreativitas.</p>
+        <section class="relative overflow-hidden bg-gradient-to-r from-emerald-700 via-teal-600 to-cyan-600 text-white">
+          <div class="pointer-events-none absolute -top-16 right-16 w-64 h-64 rounded-full bg-amber-300/25 blur-3xl"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-amber-200 text-xs font-bold uppercase tracking-wider">Karya &amp; Bakat Siswa</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">Prestasi &amp; Ekstrakurikuler</h1>
+            <p class="text-emerald-50 mt-2 max-w-2xl text-sm sm:text-base">Daftar capaian prestasi siswa serta program ekstrakurikuler yang membina karakter dan kreativitas.</p>
 
             <div class="mt-6 flex flex-wrap gap-2">
               ${tabs
                 .map(
                   (t) => `
-                <button type="button" data-ach-tab="${t}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
-                    type === t ? "bg-primary text-white shadow-xs" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                <button type="button" data-ach-tab="${t}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+                    type === t ? "bg-amber-400 text-slate-950 shadow-md" : "bg-white/20 text-white hover:bg-white/30"
                   }">${t}</button>`
                 )
                 .join("")}
@@ -1811,7 +1999,8 @@
               : renderEmptyState(
                   "trophy",
                   "Belum Ada Data Prestasi / Ekstrakurikuler",
-                  "Data prestasi dan kegiatan ekstrakurikuler akan tampil setelah ditambahkan oleh Admin."
+                  "Data prestasi dan kegiatan ekstrakurikuler akan tampil setelah ditambahkan oleh Admin.",
+                  "emerald"
                 )
           }
         </section>
@@ -1827,7 +2016,7 @@
       });
     }
 
-    /* ----- VIEW 6: GALERI KEGIATAN ----- */
+    /* ----- VIEW 6: GALERI KEGIATAN (TEMA AMBER-ORANGE-ROSE) ----- */
     function renderGaleriPage() {
       const uniqueCats = Array.from(new Set(state.gallery.map((g) => g.kategori).filter(Boolean)));
       const categories = ["Semua", ...uniqueCats];
@@ -1835,11 +2024,12 @@
       const filtered = state.gallery.filter((g) => activeCat === "Semua" || g.kategori === activeCat);
 
       return `
-        <section class="bg-white border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-accent">Dokumentasi Visual</span>
-            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Galeri Kegiatan Sekolah</h1>
-            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Dokumentasi momen belajar, upacara, lomba, dan kebersamaan warga SDN Kesilir 02.</p>
+        <section class="relative overflow-hidden bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white">
+          <div class="pointer-events-none absolute -top-20 left-1/3 w-64 h-64 rounded-full bg-yellow-200/25 blur-3xl"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider">Dokumentasi Visual</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">Galeri Kegiatan Sekolah</h1>
+            <p class="text-amber-50 mt-2 max-w-2xl text-sm sm:text-base">Dokumentasi momen belajar, upacara, lomba, dan kebersamaan warga SDN Kesilir 02.</p>
 
             ${
               categories.length > 1
@@ -1847,10 +2037,10 @@
                     ${categories
                       .map(
                         (c) => `
-                      <button type="button" data-gal-cat="${escapeHtml(c)}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                      <button type="button" data-gal-cat="${escapeHtml(c)}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
                           activeCat === c
-                            ? "bg-primary text-white shadow-xs"
-                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                            ? "bg-white text-orange-700 shadow-md"
+                            : "bg-white/20 text-white hover:bg-white/30"
                         }">${escapeHtml(c)}</button>`
                       )
                       .join("")}
@@ -1864,12 +2054,13 @@
           ${
             filtered.length > 0
               ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                  ${filtered.map((g) => renderGalleryCard(g)).join("")}
+                  ${filtered.map((g, idx) => renderGalleryCard(g, idx)).join("")}
                 </div>`
               : renderEmptyState(
                   "images",
                   "Galeri Foto Masih Kosong",
-                  "Dokumentasi foto kegiatan sekolah akan tampil di sini setelah diunggah melalui Dashboard Admin."
+                  "Dokumentasi foto kegiatan sekolah akan tampil di sini setelah diunggah melalui Dashboard Admin.",
+                  "amber"
                 )
           }
         </section>
@@ -1893,13 +2084,13 @@
       if (!item) return;
       const html = `
         <div class="space-y-4">
-          <img src="${escapeHtml(item.gambarUrl)}" alt="${escapeHtml(item.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Galeri", "900x600")}';" class="w-full max-h-[60vh] object-contain rounded-xl bg-slate-950" />
+          <img src="${escapeHtml(item.gambarUrl)}" alt="${escapeHtml(item.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Galeri", "900x600")}';" class="w-full max-h-[60vh] object-contain rounded-2xl bg-slate-950" />
           <div>
             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-1">
-              ${item.kategori ? `<span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-bold">${escapeHtml(item.kategori)}</span>` : ""}
+              ${item.kategori ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">${escapeHtml(item.kategori)}</span>` : ""}
               <span>${formatDateId(item.tanggal || item.createdAt)}</span>
             </div>
-            <h4 class="text-lg font-bold text-slate-900">${escapeHtml(item.judul)}</h4>
+            <h4 class="font-display text-lg font-bold text-slate-900">${escapeHtml(item.judul)}</h4>
             ${item.deskripsi ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${formatMultiline(item.deskripsi)}</p>` : ""}
           </div>
         </div>
@@ -1907,22 +2098,23 @@
       openModal("Pratinjau Galeri", html, "max-w-3xl");
     }
 
-    /* ----- VIEW 7: INFORMASI PPDB & KONTAK ----- */
+    /* ----- VIEW 7: INFORMASI PPDB & KONTAK (TEMA TEAL-INDIGO-ROSE) ----- */
     function renderPpdbKontakPage() {
       const p = state.profile;
       const syaratList = Array.isArray(p?.ppdbSyarat) ? p.ppdbSyarat.filter((s) => s && s.trim()) : [];
       const statusInfo = {
-        dibuka: { text: "Pendaftaran Dibuka", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-        segera: { text: "Segera Dibuka", cls: "bg-amber-50 text-amber-700 border-amber-200" },
+        dibuka: { text: "Pendaftaran Dibuka", cls: "bg-emerald-100 text-emerald-800 border-emerald-300" },
+        segera: { text: "Segera Dibuka", cls: "bg-amber-100 text-amber-900 border-amber-300" },
         ditutup: { text: "Pendaftaran Ditutup", cls: "bg-slate-100 text-slate-700 border-slate-200" },
       }[p?.ppdbStatus] || { text: "Status Belum Diatur", cls: "bg-slate-100 text-slate-600 border-slate-200" };
 
       return `
-        <section class="bg-white border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-accent">Layanan Informasi</span>
-            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Informasi PPDB &amp; Kontak Sekolah</h1>
-            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Panduan Penerimaan Peserta Didik Baru (PPDB) dan kanal komunikasi resmi SDN Kesilir 02.</p>
+        <section class="relative overflow-hidden bg-gradient-to-r from-teal-600 via-indigo-700 to-rose-600 text-white">
+          <div class="pointer-events-none absolute -top-16 right-1/4 w-64 h-64 rounded-full bg-amber-400/25 blur-3xl"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-amber-200 text-xs font-bold uppercase tracking-wider">Layanan Informasi</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">Informasi PPDB &amp; Kontak Sekolah</h1>
+            <p class="text-blue-100 mt-2 max-w-2xl text-sm sm:text-base">Panduan Penerimaan Peserta Didik Baru (PPDB) dan kanal komunikasi resmi SDN Kesilir 02.</p>
           </div>
         </section>
 
@@ -1930,13 +2122,14 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <!-- Kolom Kiri: Info PPDB -->
             <div class="lg:col-span-7 space-y-6">
-              <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="clipboard-list" class="w-5 h-5 text-primary"></i>
+              <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-emerald-200/80 shadow-card p-6 sm:p-8 space-y-5">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500"></div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <h2 class="font-display text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="clipboard-list" class="w-5 h-5"></i></span>
                     <span>Informasi PPDB</span>
                   </h2>
-                  <span class="px-3 py-1 rounded-full text-xs font-bold border ${statusInfo.cls}">${statusInfo.text}</span>
+                  <span class="px-3.5 py-1 rounded-full text-xs font-bold border ${statusInfo.cls}">${statusInfo.text}</span>
                 </div>
 
                 <div class="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -1947,8 +2140,8 @@
                   }
                 </div>
 
-                <div class="pt-2 border-t border-slate-200">
-                  <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Persyaratan Umum</h3>
+                <div class="pt-4 border-t border-slate-100">
+                  <h3 class="text-xs font-extrabold text-indigo-800 uppercase tracking-wider mb-3">Persyaratan Umum</h3>
                   ${
                     syaratList.length > 0
                       ? `<ul class="space-y-2.5 text-sm text-slate-700">
@@ -1956,7 +2149,7 @@
                             .map(
                               (s) => `
                               <li class="flex items-start gap-2.5">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldbrand shrink-0 mt-0.5"></i>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
                                 <span>${escapeHtml(s)}</span>
                               </li>`
                             )
@@ -1967,27 +2160,27 @@
                 </div>
               </div>
 
-              <!-- Kartu Kontak & Alamat -->
-              <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
-                <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                  <i data-lucide="map-pin" class="w-5 h-5 text-accent"></i>
+              <!-- Kartu Kontak & Alamat Berwarna -->
+              <div class="motion-card bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-8">
+                <h2 class="font-display text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i data-lucide="map-pin" class="w-5 h-5"></i></span>
                   <span>Alamat &amp; Layanan Informasi</span>
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <span class="block text-xs font-semibold text-slate-500">Alamat Sekolah</span>
+                  <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100">
+                    <span class="block text-xs font-bold text-rose-700">Alamat Sekolah</span>
                     <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.alamat || "Belum diatur oleh Admin")}</span>
                   </div>
-                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <span class="block text-xs font-semibold text-slate-500">Jam Operasional</span>
+                  <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/70">
+                    <span class="block text-xs font-bold text-amber-800">Jam Operasional</span>
                     <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.jamOperasional || "Belum diatur")}</span>
                   </div>
-                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <span class="block text-xs font-semibold text-slate-500">Telepon / WhatsApp</span>
+                  <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                    <span class="block text-xs font-bold text-emerald-700">Telepon / WhatsApp</span>
                     <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.telepon || "Belum diatur")}</span>
                   </div>
-                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <span class="block text-xs font-semibold text-slate-500">Email Resmi</span>
+                  <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                    <span class="block text-xs font-bold text-indigo-700">Email Resmi</span>
                     <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.email || "Belum diatur")}</span>
                   </div>
                 </div>
@@ -1996,33 +2189,34 @@
 
             <!-- Kolom Kanan: Formulir Kirim Pesan ke Firestore -->
             <div class="lg:col-span-5">
-              <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
-                <h2 class="text-xl font-extrabold text-slate-900 mb-1">Kirim Pesan / Pertanyaan</h2>
+              <div class="motion-card relative overflow-hidden bg-white rounded-3xl border border-indigo-100 shadow-elevated p-6 sm:p-8">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 via-amber-400 to-indigo-600"></div>
+                <h2 class="font-display text-xl font-extrabold text-slate-900 mb-1 pt-1">Kirim Pesan / Pertanyaan</h2>
                 <p class="text-sm text-slate-500 mb-6">Pesan Anda akan tersimpan aman dan dibaca langsung oleh Admin SDN Kesilir 02.</p>
 
                 <form id="public-contact-form" class="space-y-4" novalidate>
                   <div>
                     <label for="msg-nama" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Lengkap *</label>
-                    <input id="msg-nama" type="text" required minlength="2" maxlength="100" placeholder="Nama orang tua / pengirim" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+                    <input id="msg-nama" type="text" required minlength="2" maxlength="100" placeholder="Nama orang tua / pengirim" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
                   </div>
                   <div>
                     <label for="msg-kontak" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">No. HP / WhatsApp / Email *</label>
-                    <input id="msg-kontak" type="text" required minlength="5" maxlength="100" placeholder="08xx atau alamat email aktif" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+                    <input id="msg-kontak" type="text" required minlength="5" maxlength="100" placeholder="08xx atau alamat email aktif" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
                   </div>
                   <div>
                     <label for="msg-subjek" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Subjek *</label>
-                    <input id="msg-subjek" type="text" required minlength="3" maxlength="150" placeholder="Contoh: Pertanyaan Jadwal PPDB" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+                    <input id="msg-subjek" type="text" required minlength="3" maxlength="150" placeholder="Contoh: Pertanyaan Jadwal PPDB" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
                   </div>
                   <div>
                     <label for="msg-pesan" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Isi Pesan * (min. 10 karakter)</label>
-                    <textarea id="msg-pesan" rows="4" required minlength="10" maxlength="2000" placeholder="Tulis pertanyaan atau pesan Anda secara jelas..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-y"></textarea>
+                    <textarea id="msg-pesan" rows="4" required minlength="10" maxlength="2000" placeholder="Tulis pertanyaan atau pesan Anda secara jelas..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none resize-y"></textarea>
                   </div>
 
-                  <p id="contact-form-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl p-3"></p>
+                  <p id="contact-form-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
 
-                  <button id="btn-submit-contact" type="submit" class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60">
+                  <button id="btn-submit-contact" type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-rose-600 hover:from-indigo-700 hover:to-rose-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60">
                     <i data-lucide="send" class="w-4 h-4"></i>
-                    <span>Kirim Pesan</span>
+                    <span>Kirim Pesan Sekarang</span>
                   </button>
                 </form>
               </div>
@@ -2046,7 +2240,6 @@
         const subjek = document.getElementById("msg-subjek").value.trim();
         const pesan = document.getElementById("msg-pesan").value.trim();
 
-        // Validasi ketat selaras dengan Firestore Security Rules
         if (namaPengirim.length < 2 || namaPengirim.length > 100) {
           errBox.textContent = "Nama lengkap harus antara 2 hingga 100 karakter.";
           errBox.classList.remove("hidden");
@@ -2088,24 +2281,32 @@
           errBox.classList.remove("hidden");
         } finally {
           btn.disabled = false;
-          btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Kirim Pesan</span>`;
+          btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Kirim Pesan Sekarang</span>`;
           refreshIcons();
         }
       });
     }
 
     /* =========================================================================
-       MODULE 6: ADMIN AUTHENTICATION & DASHBOARD RENDERERS
+       MODULE 6: ADMIN AUTHENTICATION (GOOGLE & EMAIL) + DASHBOARD RENDERERS
        ========================================================================= */
     async function verifyAdminDoc(user) {
       try {
-        const snap = await getDoc(doc(db, "admins", user.uid));
-        if (snap.exists() && snap.data().active === true) {
-          return snap.data();
+        // Cek dokumen admins/{email.toLowerCase()} (untuk Google Sign-In)
+        if (user.email) {
+          const emailSnap = await getDoc(doc(db, "admins", user.email.toLowerCase()));
+          if (emailSnap.exists() && emailSnap.data().active === true) {
+            return emailSnap.data();
+          }
+        }
+        // Cek dokumen admins/{uid} (backward compatibility)
+        const uidSnap = await getDoc(doc(db, "admins", user.uid));
+        if (uidSnap.exists() && uidSnap.data().active === true) {
+          return uidSnap.data();
         }
         return null;
       } catch (err) {
-        console.error("Verifikasi admins/{uid} gagal:", err);
+        console.error("Verifikasi admins gagal:", err);
         return null;
       }
     }
@@ -2117,14 +2318,14 @@
         if (adminData) {
           state.isAdmin = true;
           state.adminProfile = adminData;
-          document.getElementById("admin-user-name").textContent = adminData.nama || "Admin Sekolah";
+          document.getElementById("admin-user-name").textContent = adminData.nama || user.displayName || "Admin Sekolah";
           document.getElementById("admin-user-email").textContent = user.email || adminData.email || "-";
           await Promise.all([loadPublicData(), loadAdminMessages()]);
         } else {
           state.isAdmin = false;
           state.adminProfile = null;
           await signOut(auth);
-          showToast("Akun ini tidak terdaftar sebagai Admin aktif di koleksi admins.", "error");
+          showToast("Akses ditolak: Akun ini tidak terdaftar sebagai Admin aktif di koleksi admins.", "error");
         }
       } else {
         state.isAdmin = false;
@@ -2135,7 +2336,44 @@
       handleRouteChange();
     });
 
-    /** Handler Form Login Admin */
+    /** Handler Login Google Admin */
+    document.getElementById("btn-google-login").addEventListener("click", async () => {
+      const errBox = document.getElementById("login-error-box");
+      const errText = document.getElementById("login-error-text");
+      const btn = document.getElementById("btn-google-login");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        const adminData = await verifyAdminDoc(cred.user);
+        if (!adminData) {
+          await signOut(auth);
+          errText.textContent =
+            "Akses Ditolak: Akun Google (" + (cred.user.email || "-") + ") belum didaftarkan dengan active: true pada koleksi Firestore admins.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        state.isAdmin = true;
+        state.adminProfile = adminData;
+        showToast("Selamat datang di Dashboard Admin SDN Kesilir 02.", "success");
+        window.location.hash = "#/admin";
+      } catch (err) {
+        if (err.code !== "auth/popup-closed-by-user") {
+          console.error("Google Sign-In gagal:", err);
+          let msg = "Gagal masuk dengan Google (" + (err.code || "error") + ").";
+          if (err.code === "auth/unauthorized-domain") {
+            msg = "Domain ini belum ditambahkan ke Authorized Domains pada Firebase Authentication.";
+          }
+          errText.textContent = msg;
+          errBox.classList.remove("hidden");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /** Handler Form Login Email & Password */
     document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim();
@@ -2161,7 +2399,7 @@
         if (!adminData) {
           await signOut(auth);
           errText.textContent =
-            "Login berhasil di Authentication, tetapi UID Anda belum terdaftar dengan active: true pada koleksi Firestore admins.";
+            "Login berhasil di Authentication, tetapi akun Anda belum terdaftar dengan active: true pada koleksi Firestore admins.";
           errBox.classList.remove("hidden");
           return;
         }
@@ -2184,7 +2422,6 @@
       }
     });
 
-    /** Toggle Show/Hide Password */
     document.getElementById("btn-toggle-password").addEventListener("click", () => {
       const inp = document.getElementById("login-password");
       const isPass = inp.type === "password";
@@ -2193,7 +2430,6 @@
       refreshIcons();
     });
 
-    /** Logout Admin */
     document.getElementById("btn-admin-logout").addEventListener("click", async () => {
       const ok = await showConfirm({
         title: "Keluar dari Dashboard?",
@@ -2206,7 +2442,6 @@
       window.location.hash = "#/beranda";
     });
 
-    /** Render Konten Dashboard Admin Berdasarkan Tab Aktif */
     function renderAdminContent() {
       const container = document.getElementById("admin-content");
       const titleMap = {
@@ -2220,11 +2455,11 @@
       };
       document.getElementById("admin-page-title").textContent = titleMap[state.adminTab] || "Dashboard Admin";
 
-      // Highlight tombol sidebar aktif
       document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
         const active = btn.dataset.adminTab === state.adminTab;
-        btn.classList.toggle("bg-primary", active);
+        btn.classList.toggle("bg-white/15", active);
         btn.classList.toggle("text-white", active);
+        btn.classList.toggle("shadow-xs", active);
         btn.classList.toggle("text-slate-300", !active);
       });
 
@@ -2270,52 +2505,57 @@
 
       return `
         <div class="space-y-6">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="relative overflow-hidden bg-gradient-to-r from-indigo-700 via-violet-700 to-rose-600 rounded-3xl p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Selamat datang, ${escapeHtml(state.adminProfile?.nama || "Admin")}</h3>
-              <p class="text-sm text-slate-500 mt-0.5">Kelola seluruh konten resmi website SDN Kesilir 02 secara langsung ke Cloud Firestore.</p>
+              <h3 class="font-display text-xl font-extrabold">Selamat datang, ${escapeHtml(state.adminProfile?.nama || "Admin")}</h3>
+              <p class="text-sm text-indigo-100 mt-0.5">Kelola seluruh konten resmi website SDN Kesilir 02 secara langsung ke Cloud Firestore.</p>
             </div>
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold self-start sm:self-center">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 border border-white/25 text-white text-xs font-bold self-start sm:self-center">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               Firestore Terhubung
             </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <span class="text-xs font-semibold text-slate-500">Berita &amp; Pengumuman</span>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.posts.length}</p>
+            <div class="bg-white rounded-2xl border border-rose-100 p-5 shadow-xs relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-1 bg-rose-500"></div>
+              <span class="text-xs font-bold text-rose-700">Berita &amp; Pengumuman</span>
+              <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.posts.length}</p>
               <span class="text-[11px] text-emerald-600 font-semibold">${publishedCount} diterbitkan</span>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <span class="text-xs font-semibold text-slate-500">Guru &amp; Staf</span>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.teachers.length}</p>
+            <div class="bg-white rounded-2xl border border-violet-100 p-5 shadow-xs relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-1 bg-violet-500"></div>
+              <span class="text-xs font-bold text-violet-700">Guru &amp; Staf</span>
+              <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.teachers.length}</p>
               <span class="text-[11px] text-slate-400">Total tercatat</span>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <span class="text-xs font-semibold text-slate-500">Prestasi &amp; Ekskul</span>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.achievements.length}</p>
+            <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-1 bg-emerald-500"></div>
+              <span class="text-xs font-bold text-emerald-700">Prestasi &amp; Ekskul</span>
+              <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.achievements.length}</p>
               <span class="text-[11px] text-slate-400">Total tercatat</span>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <span class="text-xs font-semibold text-slate-500">Foto Galeri</span>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.gallery.length}</p>
+            <div class="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-xs relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-1 bg-amber-500"></div>
+              <span class="text-xs font-bold text-amber-800">Foto Galeri</span>
+              <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.gallery.length}</p>
               <span class="text-[11px] text-slate-400">Dokumentasi</span>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <span class="text-xs font-semibold text-slate-500">Pesan Masuk</span>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.messages.length}</p>
-              <span class="text-[11px] ${unread > 0 ? "text-accent font-bold" : "text-slate-400"}">${unread} belum dibaca</span>
+            <div class="bg-white rounded-2xl border border-teal-100 p-5 shadow-xs relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-1 bg-teal-500"></div>
+              <span class="text-xs font-bold text-teal-700">Pesan Masuk</span>
+              <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.messages.length}</p>
+              <span class="text-[11px] ${unread > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${unread} belum dibaca</span>
             </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-            <h4 class="font-bold text-slate-900 text-sm mb-4">Aksi Cepat</h4>
+            <h4 class="font-display font-bold text-slate-900 text-sm mb-4">Aksi Cepat</h4>
             <div class="flex flex-wrap gap-3">
-              <button type="button" data-quick-tab="profil" class="px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary-hover transition">Atur Profil Sekolah</button>
-              <button type="button" id="btn-quick-new-post" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">+ Tulis Berita Baru</button>
-              <button type="button" data-quick-tab="teachers" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-200 transition">Kelola Guru &amp; Staf</button>
-              <button type="button" data-quick-tab="messages" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-200 transition">Buka Pesan Masuk</button>
+              <button type="button" data-quick-tab="profil" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition">Atur Profil Sekolah</button>
+              <button type="button" id="btn-quick-new-post" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition">+ Tulis Berita Baru</button>
+              <button type="button" data-quick-tab="teachers" class="px-4 py-2.5 rounded-xl bg-violet-100 text-violet-800 text-xs sm:text-sm font-semibold hover:bg-violet-200 transition">Kelola Guru &amp; Staf</button>
+              <button type="button" data-quick-tab="messages" class="px-4 py-2.5 rounded-xl bg-teal-100 text-teal-800 text-xs sm:text-sm font-semibold hover:bg-teal-200 transition">Buka Pesan Masuk</button>
             </div>
           </div>
         </div>
@@ -2344,7 +2584,7 @@
       return `
         <form id="admin-profil-form" class="space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Identitas &amp; Kontak Sekolah</h3>
+            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Identitas &amp; Kontak Sekolah</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah *</label>
@@ -2386,7 +2626,7 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Sambutan Kepala Sekolah, Visi, Misi &amp; Sejarah</h3>
+            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Sambutan Kepala Sekolah, Visi, Misi &amp; Sejarah</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah</label>
@@ -2416,7 +2656,7 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Pengaturan Informasi PPDB</h3>
+            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Pengaturan Informasi PPDB</h3>
             <div class="grid grid-cols-1 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Status PPDB</label>
@@ -2438,7 +2678,7 @@
           </div>
 
           <div class="flex justify-end">
-            <button id="btn-save-profil" type="submit" class="px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-sm flex items-center gap-2 transition disabled:opacity-60">
+            <button id="btn-save-profil" type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-sm flex items-center gap-2 transition disabled:opacity-60">
               <i data-lucide="save" class="w-4 h-4"></i>
               <span>Simpan Perubahan Profil</span>
             </button>
@@ -2519,7 +2759,7 @@
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p class="text-sm text-slate-600">Total ${state.posts.length} berita dan pengumuman.</p>
-            <button id="btn-add-post" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <button id="btn-add-post" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Tambah Berita</span>
             </button>
@@ -2527,7 +2767,7 @@
 
           ${
             state.posts.length === 0
-              ? renderEmptyState("newspaper", "Belum Ada Berita", "Klik tombol 'Tambah Berita' untuk mempublikasikan artikel atau pengumuman pertama.")
+              ? renderEmptyState("newspaper", "Belum Ada Berita", "Klik tombol 'Tambah Berita' untuk mempublikasikan artikel atau pengumuman pertama.", "rose")
               : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                   <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
@@ -2555,7 +2795,7 @@
                             </td>
                             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
                               <button type="button" data-edit-post="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
-                              <button type="button" data-del-post="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                              <button type="button" data-del-post="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
                             </td>
                           </tr>`
                           )
@@ -2639,7 +2879,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
-            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">${isEdit ? "Simpan Perubahan" : "Publikasikan"}</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">${isEdit ? "Simpan Perubahan" : "Publikasikan"}</button>
           </div>
         </form>
       `;
@@ -2696,7 +2936,7 @@
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p class="text-sm text-slate-600">Total ${state.teachers.length} pendidik &amp; tenaga kependidikan.</p>
-            <button id="btn-add-teacher" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <button id="btn-add-teacher" type="button" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Tambah Guru / Staf</span>
             </button>
@@ -2704,7 +2944,7 @@
 
           ${
             state.teachers.length === 0
-              ? renderEmptyState("users", "Belum Ada Data Guru & Staf", "Tambahkan daftar pendidik dan staf SDN Kesilir 02 melalui tombol di atas.")
+              ? renderEmptyState("users", "Belum Ada Data Guru & Staf", "Tambahkan daftar pendidik dan staf SDN Kesilir 02 melalui tombol di atas.", "violet")
               : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                   <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
@@ -2728,7 +2968,7 @@
                             <td class="px-4 py-3 text-slate-500">${escapeHtml(t.bidang || "-")}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
                               <button type="button" data-edit-teacher="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
-                              <button type="button" data-del-teacher="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                              <button type="button" data-del-teacher="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
                             </td>
                           </tr>`
                           )
@@ -2805,7 +3045,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
-            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">Simpan</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold">Simpan</button>
           </div>
         </form>
       `;
@@ -2860,7 +3100,7 @@
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p class="text-sm text-slate-600">Total ${state.achievements.length} data prestasi &amp; ekstrakurikuler.</p>
-            <button id="btn-add-ach" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <button id="btn-add-ach" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Tambah Data</span>
             </button>
@@ -2868,7 +3108,7 @@
 
           ${
             state.achievements.length === 0
-              ? renderEmptyState("trophy", "Belum Ada Data Prestasi / Ekskul", "Tambahkan catatan kejuaraan siswa atau daftar kegiatan ekstrakurikuler sekolah.")
+              ? renderEmptyState("trophy", "Belum Ada Data Prestasi / Ekskul", "Tambahkan catatan kejuaraan siswa atau daftar kegiatan ekstrakurikuler sekolah.", "emerald")
               : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                   <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
@@ -2886,13 +3126,13 @@
                           .map(
                             (a) => `
                           <tr class="hover:bg-slate-50/70">
-                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.tipe === "Ekstrakurikuler" ? "bg-primary-soft text-primary" : "bg-emerald-50 text-emeraldbrand"}">${escapeHtml(a.tipe)}</span></td>
+                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.tipe === "Ekstrakurikuler" ? "bg-violet-50 text-violet-700" : "bg-amber-50 text-amber-800"}">${escapeHtml(a.tipe)}</span></td>
                             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(a.judul)}</td>
                             <td class="px-4 py-3 text-slate-600">${escapeHtml(a.tingkatAtauJadwal || "-")}</td>
                             <td class="px-4 py-3 text-slate-500">${escapeHtml(a.tahun || "-")}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
                               <button type="button" data-edit-ach="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
-                              <button type="button" data-del-ach="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                              <button type="button" data-del-ach="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
                             </td>
                           </tr>`
                           )
@@ -2967,7 +3207,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
-            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">Simpan</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan</button>
           </div>
         </form>
       `;
@@ -3022,7 +3262,7 @@
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p class="text-sm text-slate-600">Total ${state.gallery.length} foto dokumentasi.</p>
-            <button id="btn-add-gallery" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <button id="btn-add-gallery" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Tambah Foto Galeri</span>
             </button>
@@ -3030,7 +3270,7 @@
 
           ${
             state.gallery.length === 0
-              ? renderEmptyState("images", "Galeri Masih Kosong", "Tambahkan URL foto kegiatan sekolah untuk ditampilkan di halaman Galeri.")
+              ? renderEmptyState("images", "Galeri Masih Kosong", "Tambahkan URL foto kegiatan sekolah untuk ditampilkan di halaman Galeri.", "amber")
               : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   ${state.gallery
                     .map(
@@ -3038,12 +3278,12 @@
                     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
                       <img src="${escapeHtml(g.gambarUrl)}" alt="${escapeHtml(g.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Galeri", "600x400")}';" class="w-full h-44 object-cover bg-slate-100" />
                       <div class="p-4 flex-1 flex flex-col">
-                        <span class="text-[11px] font-bold text-primary uppercase">${escapeHtml(g.kategori || "Kegiatan")}</span>
-                        <h4 class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(g.judul)}</h4>
+                        <span class="text-[11px] font-bold text-amber-700 uppercase">${escapeHtml(g.kategori || "Kegiatan")}</span>
+                        <h4 class="font-display font-bold text-slate-900 text-sm mt-1">${escapeHtml(g.judul)}</h4>
                         <p class="text-xs text-slate-500 mt-1 flex-1">${formatDateId(g.tanggal || g.createdAt)}</p>
                         <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
                           <button type="button" data-edit-gal="${escapeHtml(g.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
-                          <button type="button" data-del-gal="${escapeHtml(g.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                          <button type="button" data-del-gal="${escapeHtml(g.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
                         </div>
                       </div>
                     </div>`
@@ -3110,7 +3350,7 @@
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
-            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">Simpan</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold">Simpan</button>
           </div>
         </form>
       `;
@@ -3170,17 +3410,17 @@
 
           ${
             state.messages.length === 0
-              ? renderEmptyState("inbox", "Kotak Masuk Kosong", "Pesan yang dikirim pengunjung melalui halaman PPDB & Kontak akan muncul di sini.")
+              ? renderEmptyState("inbox", "Kotak Masuk Kosong", "Pesan yang dikirim pengunjung melalui halaman PPDB & Kontak akan muncul di sini.", "indigo")
               : `<div class="space-y-3">
                   ${state.messages
                     .map(
                       (m) => `
-                    <div class="bg-white rounded-2xl border ${m.sudahDibaca ? "border-slate-200" : "border-primary/40 ring-1 ring-primary/10"} p-5">
+                    <div class="bg-white rounded-2xl border ${m.sudahDibaca ? "border-slate-200" : "border-indigo-300 ring-1 ring-indigo-100"} p-5">
                       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div class="space-y-1">
                           <div class="flex flex-wrap items-center gap-2">
-                            ${!m.sudahDibaca ? `<span class="px-2 py-0.5 rounded-full bg-accent text-white text-[10px] font-bold uppercase">Baru</span>` : ""}
-                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(m.subjek)}</h4>
+                            ${!m.sudahDibaca ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold uppercase">Baru</span>` : ""}
+                            <h4 class="font-display font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(m.subjek)}</h4>
                           </div>
                           <p class="text-xs text-slate-500">
                             Dari <strong class="text-slate-700">${escapeHtml(m.namaPengirim)}</strong> (${escapeHtml(m.kontak)}) • ${formatDateId(m.createdAt)}
@@ -3190,7 +3430,7 @@
                           <button type="button" data-toggle-read="${escapeHtml(m.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
                             ${m.sudahDibaca ? "Tandai Belum Dibaca" : "Tandai Dibaca"}
                           </button>
-                          <button type="button" data-del-msg="${escapeHtml(m.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                          <button type="button" data-del-msg="${escapeHtml(m.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
                         </div>
                       </div>
                       <p class="text-sm text-slate-700 mt-3 pt-3 border-t border-slate-100 leading-relaxed">${formatMultiline(m.pesan)}</p>
@@ -3250,6 +3490,26 @@
       return valid.includes(raw) ? raw : "beranda";
     }
 
+    const navActivePalette = {
+      beranda: ["text-indigo-700", "bg-indigo-50"],
+      profil: ["text-blue-700", "bg-blue-50"],
+      guru: ["text-violet-700", "bg-violet-50"],
+      berita: ["text-rose-700", "bg-rose-50"],
+      prestasi: ["text-emerald-700", "bg-emerald-50"],
+      galeri: ["text-amber-800", "bg-amber-50"],
+      ppdb: ["text-teal-700", "bg-teal-50"],
+    };
+
+    const allNavHighlightClasses = [
+      "text-indigo-700", "bg-indigo-50",
+      "text-blue-700", "bg-blue-50",
+      "text-violet-700", "bg-violet-50",
+      "text-rose-700", "bg-rose-50",
+      "text-emerald-700", "bg-emerald-50",
+      "text-amber-800", "bg-amber-50",
+      "text-teal-700", "bg-teal-50",
+    ];
+
     function handleRouteChange() {
       const route = parseHashRoute();
       state.currentRoute = route;
@@ -3296,12 +3556,15 @@
       publicShell.classList.remove("hidden");
       resumeSmoothScroll();
 
-      // Update status aktif link navigasi
       document.querySelectorAll(".pub-nav-link, .mobile-nav-link").forEach((a) => {
+        a.classList.remove(...allNavHighlightClasses);
         const isActive = a.dataset.nav === route;
-        a.classList.toggle("text-primary", isActive);
-        a.classList.toggle("bg-primary-soft", isActive);
-        a.classList.toggle("text-slate-600", !isActive && a.classList.contains("pub-nav-link"));
+        if (isActive && navActivePalette[route]) {
+          a.classList.add(...navActivePalette[route]);
+          a.classList.remove("text-slate-600");
+        } else if (a.classList.contains("pub-nav-link")) {
+          a.classList.add("text-slate-600");
+        }
       });
 
       renderPublicView();
@@ -3313,7 +3576,6 @@
       }
     }
 
-    /* Mobile Drawer Publik */
     function openMobileDrawer() {
       const drawer = document.getElementById("mobile-drawer");
       const backdrop = document.getElementById("mobile-drawer-backdrop");
@@ -3343,7 +3605,6 @@
       }, 280);
     }
 
-    /* Sidebar Admin Mobile */
     function openAdminSidebar() {
       document.getElementById("admin-sidebar").classList.remove("-translate-x-full");
       document.getElementById("admin-sidebar-backdrop").classList.remove("hidden");
@@ -3354,7 +3615,6 @@
       document.getElementById("admin-sidebar-backdrop").classList.add("hidden");
     }
 
-    /* Bind Global Listeners */
     document.getElementById("btn-mobile-menu").addEventListener("click", openMobileDrawer);
     document.getElementById("btn-close-mobile-menu").addEventListener("click", closeMobileDrawer);
     document.getElementById("mobile-drawer-backdrop").addEventListener("click", closeMobileDrawer);
@@ -3384,7 +3644,6 @@
 
     window.addEventListener("hashchange", handleRouteChange);
 
-    /* Bootstrap Aplikasi */
     async function bootstrap() {
       refreshIcons();
       updateGlobalBrandElements();
