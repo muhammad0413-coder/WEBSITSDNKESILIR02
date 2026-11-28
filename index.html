@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SDN Kesilir 02 — Website Resmi Sekolah Dasar Negeri</title>
   <meta name="description" content="Portal informasi resmi SDN Kesilir 02: profil sekolah, berita, pengumuman, direktori guru dan staf, prestasi, galeri kegiatan, pengumuman kelulusan, serta PPDB Online." />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231E3A8A'%3E%3Cpath d='M12 3L1 9l11 6 9-4.91V17h2V9L12 3z'/%3E%3C/svg%3E" />
 
   <!-- =========================================================================
        EXTERNAL FONTS & LIBRARIES (CDN)
@@ -140,7 +141,9 @@
     html.native-scroll-mode body {
       overflow-y: auto !important;
       overflow-x: hidden !important;
+      touch-action: pan-y auto !important;
       height: auto !important;
+      min-height: 100vh;
     }
 
     /* Custom Scrollbar Rapi untuk Menu Sidebar Admin */
@@ -359,7 +362,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3">
         <!-- Brand Logo -->
         <a href="#/beranda" class="flex items-center gap-3 group shrink-0">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform relative overflow-hidden">
+          <div id="nav-logo-container" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform relative overflow-hidden">
             <span class="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-amber-400/40"></span>
             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
@@ -461,7 +464,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div class="lg:col-span-2">
             <div class="flex items-center gap-3 mb-4">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg">
+              <div id="footer-logo-container" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg overflow-hidden">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
               </div>
               <div>
@@ -570,7 +573,7 @@
       <div class="h-1.5 w-full edu-rainbow-bar"></div>
       <div class="p-6 sm:p-8">
         <div class="text-center mb-6">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-rose-500 text-white flex items-center justify-center shadow-lg mb-4">
+          <div id="login-logo-container" class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-rose-500 text-white flex items-center justify-center shadow-lg mb-4 overflow-hidden">
             <i data-lucide="shield-check" class="w-8 h-8"></i>
           </div>
           <h1 class="font-display text-2xl font-extrabold text-slate-900">Portal Admin</h1>
@@ -618,7 +621,7 @@
       <div class="h-1 w-full edu-rainbow-bar shrink-0"></div>
       <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center font-bold shadow shrink-0">
+          <div id="admin-sidebar-logo-container" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center font-bold shadow shrink-0 overflow-hidden">
             <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
           </div>
           <div class="leading-tight">
@@ -839,6 +842,7 @@
       adminTab: "dashboard",
       currentRoute: "beranda",
       lenis: null,
+      lenisTickerCallback: null,
       motionLib: null,
     };
 
@@ -1064,8 +1068,11 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          const outMime = "image/jpeg";
-          const compressedDataUrl = canvas.toDataURL(outMime, quality);
+          const isPng = file.type === "image/png";
+          const outMime = isPng ? "image/png" : "image/jpeg";
+          const compressedDataUrl = isPng
+            ? canvas.toDataURL("image/png")
+            : canvas.toDataURL("image/jpeg", quality);
           const base64Data = compressedDataUrl.split(",")[1] || "";
           resolve({ base64Data, mimeType: outMime, dataUrl: compressedDataUrl });
         };
@@ -1186,6 +1193,7 @@
     function initLenisSmoothScroll() {
       if (prefersReducedMotion || typeof window.Lenis === "undefined") return;
       if (state.lenis) return;
+      if (document.documentElement.classList.contains("native-scroll-mode")) return;
 
       const lenis = new window.Lenis({
         duration: 1.15,
@@ -1199,13 +1207,16 @@
       if (window.gsap && window.ScrollTrigger) {
         window.gsap.registerPlugin(window.ScrollTrigger);
         lenis.on("scroll", window.ScrollTrigger.update);
-        window.gsap.ticker.add((time) => {
-          lenis.raf(time * 1000);
-        });
+        const tickFn = (time) => {
+          if (state.lenis) state.lenis.raf(time * 1000);
+        };
+        state.lenisTickerCallback = tickFn;
+        window.gsap.ticker.add(tickFn);
         window.gsap.ticker.lagSmoothing(0);
       } else {
         function raf(time) {
-          lenis.raf(time);
+          if (!state.lenis) return;
+          state.lenis.raf(time);
           requestAnimationFrame(raf);
         }
         requestAnimationFrame(raf);
@@ -1218,12 +1229,30 @@
 
     function resumeSmoothScroll() {
       document.documentElement.classList.remove("native-scroll-mode");
-      if (state.lenis) state.lenis.start();
+      document.documentElement.style.overflowY = "";
+      document.body.style.overflowY = "";
+      if (!state.lenis) {
+        initLenisSmoothScroll();
+      } else {
+        state.lenis.start();
+      }
     }
 
     function enableNativePageScroll() {
-      if (state.lenis) state.lenis.stop();
+      if (state.lenisTickerCallback && window.gsap) {
+        window.gsap.ticker.remove(state.lenisTickerCallback);
+        state.lenisTickerCallback = null;
+      }
+      if (state.lenis) {
+        try {
+          state.lenis.destroy();
+        } catch (e) {}
+        state.lenis = null;
+      }
+      document.documentElement.classList.remove("lenis", "lenis-smooth", "lenis-stopped", "lenis-scrolling");
       document.documentElement.classList.add("native-scroll-mode");
+      document.documentElement.style.overflowY = "auto";
+      document.body.style.overflowY = "auto";
     }
 
     function triggerPageAnimations() {
@@ -1446,11 +1475,50 @@
     function updateGlobalBrandElements() {
       const p = state.profile;
       const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
+      const logoUrl = p?.logoSekolahUrl?.trim() || "";
+
       document.title = `${schoolName} — Website Resmi Sekolah Dasar Negeri`;
       document.getElementById("nav-school-name").textContent = schoolName;
       document.getElementById("footer-school-name").textContent = schoolName;
       document.getElementById("footer-copyright-name").textContent = schoolName;
       document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+      const navLogoBox = document.getElementById("nav-logo-container");
+      const footerLogoBox = document.getElementById("footer-logo-container");
+      const loginLogoBox = document.getElementById("login-logo-container");
+      const sidebarLogoBox = document.getElementById("admin-sidebar-logo-container");
+      const faviconEl = document.getElementById("dynamic-favicon");
+
+      if (logoUrl) {
+        if (navLogoBox) {
+          navLogoBox.className = "w-11 h-11 rounded-2xl bg-white border border-slate-200/80 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0 overflow-hidden";
+          navLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+        }
+        if (footerLogoBox) {
+          footerLogoBox.className = "w-11 h-11 rounded-2xl bg-white p-1 flex items-center justify-center shadow-lg shrink-0 overflow-hidden";
+          footerLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+        }
+        if (loginLogoBox) {
+          loginLogoBox.className = "w-16 h-16 mx-auto rounded-2xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shadow-md mb-4 overflow-hidden";
+          loginLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+        }
+        if (sidebarLogoBox) {
+          sidebarLogoBox.className = "w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow shrink-0 overflow-hidden";
+          sidebarLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+        }
+        if (faviconEl) {
+          faviconEl.href = logoUrl;
+        }
+      } else {
+        if (navLogoBox) {
+          navLogoBox.className = "w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform relative overflow-hidden";
+          navLogoBox.innerHTML = `<span class="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-amber-400/40"></span><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>`;
+        }
+        if (footerLogoBox) {
+          footerLogoBox.className = "w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg overflow-hidden";
+          footerLogoBox.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>`;
+        }
+      }
 
       document.getElementById("footer-npsn").textContent = p?.npsn
         ? `NPSN: ${p.npsn}${p.akreditasi ? ` • Akreditasi ${p.akreditasi}` : ""}`
@@ -1570,10 +1638,11 @@
       });
     }
 
-    /* ----- VIEW 1: BERANDA ----- */
+    /* ----- VIEW 1: BERANDA (NIP TIDAK DITAMPILKAN DI PUBLIKASI) ----- */
     function renderHomePage() {
       const p = state.profile;
       const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
+      const kepsekTitle = p?.jabatanKepsek?.trim() || "Kepala Sekolah";
       const tagline =
         p?.tagline?.trim() ||
         "Website resmi pusat informasi pendidikan, kegiatan akademik, pengumuman kelulusan, dan layanan PPDB Online SDN Kesilir 02.";
@@ -1727,7 +1796,7 @@
           </div>
         </section>
 
-        <!-- Sambutan Kepala Sekolah -->
+        <!-- Sambutan Kepala Sekolah (Publikasi: Tanpa NIP) -->
         <section class="section-warm-tint py-16 border-b border-amber-100">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="relative overflow-hidden bg-white rounded-3xl border border-amber-200/80 shadow-card p-6 sm:p-10">
@@ -1738,16 +1807,17 @@
                     <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-[20px] overflow-hidden bg-amber-50">
                       ${
                         p?.fotoKepsekUrl
-                          ? `<img src="${escapeHtml(p.fotoKepsekUrl)}" alt="${escapeHtml(p.namaKepsek || "Kepala Sekolah")}" onerror="this.onerror=null;this.src='${placeholderImg("Kepala Sekolah", "400x400")}';" class="w-full h-full object-cover" />`
+                          ? `<img src="${escapeHtml(p.fotoKepsekUrl)}" alt="${escapeHtml(p.namaKepsek || kepsekTitle)}" onerror="this.onerror=null;this.src='${placeholderImg("Kepala Sekolah", "400x400")}';" class="w-full h-full object-cover" />`
                           : `<div class="w-full h-full flex flex-col items-center justify-center text-amber-700/60 p-4">
                               <i data-lucide="user-round" class="w-14 h-14 mb-2"></i>
-                              <span class="text-xs font-semibold">Foto Kepala Sekolah</span>
+                              <span class="text-xs font-semibold">Foto ${escapeHtml(kepsekTitle)}</span>
                             </div>`
                       }
                     </div>
                   </div>
-                  <h3 class="font-display mt-4 font-bold text-slate-900 text-lg">${escapeHtml(p?.namaKepsek || "Kepala Sekolah")}</h3>
-                  <span class="mt-1 inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Kepala ${escapeHtml(schoolName)}</span>
+                  <h3 class="font-display mt-4 font-bold text-slate-900 text-lg">${escapeHtml(p?.namaKepsek || "Nama Kepala Sekolah Belum Diatur")}</h3>
+                  <span class="mt-1 inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${escapeHtml(kepsekTitle)} • ${escapeHtml(schoolName)}</span>
+                  ${p?.keteranganKepsek ? `<span class="mt-1 text-[11px] font-medium text-indigo-700">${escapeHtml(p.keteranganKepsek)}</span>` : ""}
                 </div>
 
                 <div class="lg:col-span-8 space-y-4">
@@ -1755,7 +1825,7 @@
                     <i data-lucide="message-square-quote" class="w-3.5 h-3.5"></i>
                     Sambutan Pimpinan
                   </span>
-                  <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900">Sambutan Kepala Sekolah</h2>
+                  <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900">Sambutan ${escapeHtml(kepsekTitle)}</h2>
                   ${
                     p?.sambutanKepsek
                       ? `<p class="text-slate-600 leading-relaxed text-sm sm:text-base">${formatMultiline(p.sambutanKepsek)}</p>`
@@ -1987,10 +2057,11 @@
       });
     }
 
-    /* ----- VIEW 2: PROFIL SEKOLAH ----- */
+    /* ----- VIEW 2: PROFIL SEKOLAH (PUBLIKASI: TANPA NIP) ----- */
     function renderProfilPage() {
       const p = state.profile;
       const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
+      const kepsekTitle = p?.jabatanKepsek?.trim() || "Kepala Sekolah";
       const misiList = Array.isArray(p?.misi) ? p.misi.filter((m) => m && m.trim()) : [];
       const misiBadgePalette = [
         "bg-indigo-100 text-indigo-700",
@@ -2022,10 +2093,23 @@
                 )
               : `
                 <div class="motion-card bg-white rounded-3xl border border-indigo-100 shadow-card p-6 sm:p-8">
-                  <h2 class="font-display text-xl font-extrabold text-slate-900 mb-5 flex items-center gap-2.5">
-                    <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center"><i data-lucide="building-2" class="w-5 h-5"></i></span>
-                    <span>Identitas Satuan Pendidikan</span>
-                  </h2>
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <h2 class="font-display text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                      <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center"><i data-lucide="building-2" class="w-5 h-5"></i></span>
+                      <span>Identitas Satuan Pendidikan</span>
+                    </h2>
+                    ${
+                      p.logoSekolahUrl
+                        ? `<div class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-50 border border-slate-200">
+                            <img src="${escapeHtml(p.logoSekolahUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-11 h-11 object-contain" />
+                            <div class="text-xs">
+                              <span class="block font-bold text-slate-900">Logo Resmi</span>
+                              <span class="text-slate-500">${escapeHtml(schoolName)}</span>
+                            </div>
+                          </div>`
+                        : ""
+                    }
+                  </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                     <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
                       <span class="block text-xs font-bold text-indigo-700 uppercase">Nama Sekolah</span>
@@ -2039,9 +2123,17 @@
                       <span class="block text-xs font-bold text-amber-800 uppercase">Akreditasi</span>
                       <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.akreditasi || "-")}</span>
                     </div>
-                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
-                      <span class="block text-xs font-bold text-emerald-700 uppercase">Kepala Sekolah</span>
-                      <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.namaKepsek || "-")}</span>
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-center gap-3">
+                      ${
+                        p.fotoKepsekUrl
+                          ? `<img src="${escapeHtml(p.fotoKepsekUrl)}" alt="${escapeHtml(p.namaKepsek || kepsekTitle)}" class="w-12 h-12 rounded-xl object-cover border border-emerald-200 shrink-0" />`
+                          : ""
+                      }
+                      <div>
+                        <span class="block text-xs font-bold text-emerald-700 uppercase">${escapeHtml(kepsekTitle)}</span>
+                        <span class="block font-bold text-slate-900 mt-0.5">${escapeHtml(p.namaKepsek || "-")}</span>
+                        ${p.keteranganKepsek ? `<span class="block text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.keteranganKepsek)}</span>` : ""}
+                      </div>
                     </div>
                     <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-100">
                       <span class="block text-xs font-bold text-violet-700 uppercase">Jam Operasional</span>
@@ -3345,6 +3437,7 @@
 
     /* =========================================================================
        MODULE 5B: LEMBAR F4 PENUH — BUKTI PPDB & SURAT KETERANGAN LULUS (SKL)
+       (LEMBAR TTD TETAP MENCANTUMKAN NIP KEPALA SEKOLAH)
        ========================================================================= */
     function openF4ReceiptView(record, returnRoute = "#/ppdb") {
       state.activeF4Record = record;
@@ -3382,15 +3475,29 @@
       window.scrollTo(0, 0);
     }
 
+    function renderKopLogoHtml(logoUrl, sizePx = 56, fontPx = 17) {
+      if (logoUrl) {
+        return `<div style="width: ${sizePx}px; height: ${sizePx}px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <img src="${escapeHtml(logoUrl)}" alt="Logo Sekolah" style="width: 100%; height: 100%; object-fit: contain;" />
+        </div>`;
+      }
+      return `<div style="width: ${sizePx}px; height: ${sizePx}px; border-radius: 12px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: ${fontPx}px; flex-shrink: 0;">
+        SDN
+      </div>`;
+    }
+
     function renderSklF4Sheet(s) {
       const p = state.profile || {};
-      const schoolName = (p.namaSekolah || "SDN KESILIR 02").toUpperCase();
+      const schoolDisplay = p.namaSekolah?.trim() || "SDN Kesilir 02";
+      const schoolName = schoolDisplay.toUpperCase();
       const schoolAddress = p.alamat || "Desa Kesilir, Kecamatan Wuluhan, Kabupaten Jember, Jawa Timur";
       const schoolContact = [p.telepon ? `Telp/WA: ${p.telepon}` : "", p.email ? `Email: ${p.email}` : ""].filter(Boolean).join(" • ") || "Website Resmi SDN Kesilir 02";
       const tahunAjaran = p.kelulusanTahunAjaran?.trim() || `${new Date().getFullYear() - 1}/${new Date().getFullYear()}`;
       const nomorSurat = p.kelulusanNomorSurat?.trim() || `421.2 / 045 / 35.09.12.2004 / ${new Date().getFullYear()}`;
       const tanggalSurat = p.kelulusanTanggalSurat ? formatDateId(p.kelulusanTanggalSurat) : formatDateId(new Date().toISOString().split("T")[0]);
+      const kepsekTitle = p.jabatanKepsek?.trim() || "Kepala Sekolah";
       const kepsekName = p.namaKepsek?.trim() || "................................................";
+      const kepsekNip = p.nipKepsek?.trim() || "";
       const isLulus = String(s.statusKelulusan || "").toUpperCase() === "LULUS";
 
       const verifyUrl = `${window.location.origin}${window.location.pathname}#/kelulusan?nisn=${encodeURIComponent(s.nisn)}&verify=1`;
@@ -3400,9 +3507,7 @@
         <!-- KOP RESMI SEKOLAH -->
         <div style="border-bottom: 3px double #0F172A; padding-bottom: 10px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 14px;">
-            <div style="width: 56px; height: 56px; border-radius: 12px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;">
-              SDN
-            </div>
+            ${renderKopLogoHtml(p.logoSekolahUrl, 58, 17)}
             <div>
               <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #334155;">PEMERINTAH KABUPATEN JEMBER • DINAS PENDIDIKAN</div>
               <div style="font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.15;">${escapeHtml(schoolName)}</div>
@@ -3423,7 +3528,7 @@
 
         <!-- PEMBUKA SURAT -->
         <div style="font-size: 12px; line-height: 1.65; color: #1E293B; margin-bottom: 14px; text-align: justify;">
-          Yang bertanda tangan di bawah ini Kepala <strong>${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</strong>, Kecamatan Wuluhan, Kabupaten Jember, menerangkan dengan sesungguhnya bahwa peserta didik di bawah ini:
+          Yang bertanda tangan di bawah ini ${escapeHtml(kepsekTitle)} <strong>${escapeHtml(schoolDisplay)}</strong>, Kecamatan Wuluhan, Kabupaten Jember, menerangkan dengan sesungguhnya bahwa peserta didik di bawah ini:
         </div>
 
         <!-- TABEL IDENTITAS SISWA -->
@@ -3434,14 +3539,14 @@
             ${s.noUjian ? `<tr><td style="padding: 5px 4px; color: #475569;">Nomor Peserta Ujian</td><td>:</td><td style="font-weight: 600;">${escapeHtml(s.noUjian)}</td></tr>` : ""}
             <tr><td style="padding: 5px 4px; color: #475569;">Tempat, Tanggal Lahir</td><td>:</td><td>${escapeHtml(s.tempatLahir || "-")}, ${formatDateId(s.tanggalLahir)}</td></tr>
             <tr><td style="padding: 5px 4px; color: #475569;">Nama Orang Tua / Wali</td><td>:</td><td style="font-weight: 600;">${escapeHtml(s.namaOrtu || "-")}</td></tr>
-            <tr><td style="padding: 5px 4px; color: #475569;">Asal Satuan Pendidikan</td><td>:</td><td>${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</td></tr>
+            <tr><td style="padding: 5px 4px; color: #475569;">Asal Satuan Pendidikan</td><td>:</td><td>${escapeHtml(schoolDisplay)}</td></tr>
             ${s.nilaiRataRata ? `<tr><td style="padding: 5px 4px; color: #475569;">Nilai Rata-Rata Kelulusan</td><td>:</td><td style="font-weight: 800; color: #1E3A8A;">${escapeHtml(s.nilaiRataRata)}</td></tr>` : ""}
           </table>
         </div>
 
         <!-- KOTAK KEPUTUSAN KELULUSAN -->
         <div style="font-size: 12px; line-height: 1.65; color: #1E293B; margin-bottom: 12px; text-align: justify;">
-          Berdasarkan hasil Rapat Dewan Guru <strong>${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</strong> tentang penetapan kelulusan peserta didik kelas VI Tahun Ajaran <strong>${escapeHtml(tahunAjaran)}</strong>, maka peserta didik tersebut dinyatakan:
+          Berdasarkan hasil Rapat Dewan Guru <strong>${escapeHtml(schoolDisplay)}</strong> tentang penetapan kelulusan peserta didik kelas VI Tahun Ajaran <strong>${escapeHtml(tahunAjaran)}</strong>, maka peserta didik tersebut dinyatakan:
         </div>
 
         <div style="border: 2px solid ${isLulus ? "#059669" : "#DC2626"}; background: ${isLulus ? "#ECFDF5" : "#FEF2F2"}; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 16px;">
@@ -3465,21 +3570,22 @@
           Surat Keterangan Kelulusan ini diterbitkan secara resmi sebagai bukti kelulusan sementara dan dapat digunakan untuk keperluan pendaftaran ke jenjang pendidikan berikutnya (SMP/MTs) sebelum diterbitkannya Ijazah asli.
         </div>
 
-        <!-- QR CODE VERIFIKASI & TANDA TANGAN KEPALA SEKOLAH -->
+        <!-- QR CODE VERIFIKASI & TANDA TANGAN KEPALA SEKOLAH (BESERTA NIP) -->
         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px;">
           <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #CBD5E1; border-radius: 10px; padding: 8px 10px; background: #F8FAFC; max-width: 52%;">
             <div id="skl-qrcode-box" style="padding: 4px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; shrink: 0;"></div>
             <div style="font-size: 9.5px; color: #475569; line-height: 1.35;">
               <strong style="color: #0F172A; display: block; margin-bottom: 2px;">Verifikasi Digital Resmi</strong>
-              Scan QR Code ini menggunakan kamera HP untuk mengecek keaslian data kelulusan di portal ${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}.
+              Scan QR Code ini menggunakan kamera HP untuk mengecek keaslian data kelulusan di portal ${escapeHtml(schoolDisplay)}.
             </div>
           </div>
 
           <div style="width: 44%; text-align: center; font-size: 11.5px;">
             <div>Kesilir, ${tanggalSurat}</div>
-            <div>Kepala ${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</div>
-            <div style="height: 64px;"></div>
+            <div>${escapeHtml(kepsekTitle)} ${escapeHtml(schoolDisplay)}</div>
+            <div style="height: 62px;"></div>
             <div style="font-weight: 800; text-decoration: underline;">${escapeHtml(kepsekName)}</div>
+            <div style="font-size: 11px; margin-top: 2px;">${kepsekNip ? `NIP. ${escapeHtml(kepsekNip)}` : "NIP. ........................................"}</div>
           </div>
         </div>
       `;
@@ -3525,9 +3631,7 @@
         <!-- KOP RESMI SEKOLAH -->
         <div style="border-bottom: 3px double #0F172A; padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 52px; height: 52px; border-radius: 12px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;">
-              SDN
-            </div>
+            ${renderKopLogoHtml(p.logoSekolahUrl, 54, 16)}
             <div>
               <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #334155;">PEMERINTAH KABUPATEN JEMBER • DINAS PENDIDIKAN</div>
               <div style="font-size: 19px; font-weight: 800; color: #0F172A; line-height: 1.15;">${escapeHtml(schoolName)}</div>
@@ -3854,7 +3958,7 @@
         dashboard: "Ringkasan Dashboard",
         ppdb: "Data Pendaftar PPDB & Unduh Siswa",
         kelulusan: "Kelola Kelulusan & Upload SKL Siswa",
-        profil: "Pengaturan Profil Sekolah, PPDB & Google Drive",
+        profil: "Pengaturan Profil Sekolah, Kepala Sekolah & PPDB",
         posts: "Kelola Berita & Pengumuman",
         teachers: "Kelola Direktori Guru & Staf",
         achievements: "Kelola Prestasi & Ekstrakurikuler",
@@ -3925,7 +4029,7 @@
           <div class="relative overflow-hidden bg-gradient-to-r from-indigo-700 via-violet-700 to-rose-600 rounded-3xl p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
             <div>
               <h3 class="font-display text-xl font-extrabold">Selamat datang, ${escapeHtml(state.adminProfile?.nama || "Admin")}</h3>
-              <p class="text-sm text-indigo-100 mt-0.5">Kelola PPDB, upload SKL kelulusan siswa, berkas Google Drive, dan seluruh konten resmi SDN Kesilir 02.</p>
+              <p class="text-sm text-indigo-100 mt-0.5">Kelola PPDB, upload SKL kelulusan siswa, data Kepala Sekolah, dan seluruh konten resmi SDN Kesilir 02.</p>
             </div>
             <a href="${escapeHtml(getMasterDriveUrl())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 border border-white/25 text-white text-xs font-bold self-start sm:self-center transition">
               <i data-lucide="folder-open" class="w-4 h-4 text-amber-300"></i>
@@ -3971,7 +4075,7 @@
             <div class="flex flex-wrap gap-3">
               <button type="button" data-quick-tab="kelulusan" class="px-4 py-2.5 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-semibold hover:bg-purple-700 transition">Upload SKL &amp; Data Kelulusan</button>
               <button type="button" data-quick-tab="ppdb" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition">Kelola &amp; Unduh Siswa PPDB</button>
-              <button type="button" data-quick-tab="profil" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition">Atur Profil Sekolah</button>
+              <button type="button" data-quick-tab="profil" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition">Edit Kepala Sekolah, Logo &amp; Profil</button>
               <button type="button" id="btn-quick-new-post" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition">+ Tulis Berita Baru</button>
             </div>
           </div>
@@ -5221,7 +5325,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    /* ----- ADMIN TAB 4: PROFIL SEKOLAH, UPLOAD FOTO & PENGATURAN PPDB / DRIVE ----- */
+    /* ----- ADMIN TAB 4: PROFIL SEKOLAH, KEPALA SEKOLAH (BESERTA NIP UNTUK TTD), LOGO & PPDB ----- */
     function renderAdminProfilTab() {
       const p = state.profile || {};
       const misiText = Array.isArray(p.misi) ? p.misi.join("\n") : "";
@@ -5230,7 +5334,7 @@
       return `
         <form id="admin-profil-form" class="space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Identitas, Kontak &amp; Upload Foto Utama</h3>
+            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Identitas, Logo Sekolah, Kontak &amp; Upload Foto Utama</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah *</label>
@@ -5265,6 +5369,28 @@
                 <textarea name="alamat" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.alamat || "")}</textarea>
               </div>
 
+              <!-- Upload Logo Sekolah -->
+              <div class="sm:col-span-2 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/90 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="block text-xs font-bold text-emerald-950">Upload Logo Sekolah (PNG Transparan / JPG / WebP — Langsung dari HP / Laptop)</label>
+                  ${
+                    p.logoSekolahUrl
+                      ? `<button id="btn-clear-logo-img" type="button" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 underline">Hapus Logo</button>`
+                      : ""
+                  }
+                </div>
+                <input id="hidden-clear-logo-flag" type="hidden" name="clearLogo" value="false" />
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div class="w-20 h-20 rounded-2xl border border-slate-300 bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                    <img id="preview-logo-img" src="${escapeHtml(p.logoSekolahUrl || placeholderImg("Logo", "200x200"))}" alt="Pratinjau Logo Sekolah" class="w-full h-full object-contain" />
+                  </div>
+                  <div class="space-y-1.5 flex-1">
+                    <input id="file-logo-image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+                    <p class="text-[11px] text-slate-600 leading-relaxed">Logo yang diunggah akan otomatis tampil di <strong>Menu Atas (Navbar), Footer, Halaman Profil, Ikon Tab Browser, dan Kop Surat Resmi F4 (PPDB &amp; SKL)</strong>.</p>
+                  </div>
+                </div>
+              </div>
+
               <!-- Upload Foto Utama Beranda -->
               <div class="sm:col-span-2 p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-2.5">
                 <label class="block text-xs font-bold text-indigo-900">Upload Foto Utama Beranda (Hero — Langsung dari HP / Laptop)</label>
@@ -5279,36 +5405,82 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Sambutan Kepala Sekolah, Visi, Misi &amp; Sejarah</h3>
+          <!-- PENGATURAN KEPALA SEKOLAH (NAMA, JABATAN, NIP UNTUK TTD SKL, PANGKAT, FOTO & SAMBUTAN) -->
+          <div class="bg-white rounded-2xl border border-amber-200/90 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                  <i data-lucide="user-cog" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 text-base">Data Pimpinan / Kepala Sekolah &amp; Sambutan</h3>
+                  <p class="text-xs text-slate-500">Edit nama lengkap &amp; gelar, jabatan, NIP (khusus lembar TTD SKL), foto, dan sambutan resmi.</p>
+                </div>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah</label>
-                <input name="namaKepsek" type="text" value="${escapeHtml(p.namaKepsek || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap &amp; Gelar Kepala Sekolah *</label>
+                <input name="namaKepsek" type="text" value="${escapeHtml(p.namaKepsek || "")}" placeholder="Contoh: Drs. H. Ahmad Fauzi, M.Pd." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan Kepala Sekolah *</label>
+                <input name="jabatanKepsek" type="text" value="${escapeHtml(p.jabatanKepsek || "Kepala Sekolah")}" placeholder="Contoh: Kepala Sekolah / Plt. Kepala Sekolah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NIP Kepala Sekolah <span class="text-indigo-600 font-semibold">(Khusus Lembar TTD Resmi)</span></label>
+                <input name="nipKepsek" type="text" value="${escapeHtml(p.nipKepsek || "")}" placeholder="Contoh: 19680512 199303 1 008" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <p class="text-[11px] text-slate-500 mt-1">NIP hanya dicetak pada kolom tanda tangan Surat Keterangan Lulus (SKL) dan <strong>tidak ditampilkan</strong> di halaman publik website.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Pangkat / Golongan / Keterangan Tambahan (Opsional)</label>
+                <input name="keteranganKepsek" type="text" value="${escapeHtml(p.keteranganKepsek || "")}" placeholder="Contoh: Pembina Tk. I / IV.b" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
 
               <!-- Upload Foto Kepala Sekolah -->
-              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2">
-                <label class="block text-xs font-bold text-amber-900">Upload Foto Kepala Sekolah</label>
-                <div class="flex items-center gap-3">
-                  <img id="preview-kepsek-img" src="${escapeHtml(p.fotoKepsekUrl || placeholderImg("Kepsek", "200x200"))}" alt="Pratinjau Kepsek" class="w-16 h-16 rounded-xl object-cover border border-slate-300 bg-white shrink-0" />
-                  <input id="file-kepsek-image" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-600 file:text-white hover:file:bg-amber-700 cursor-pointer" />
+              <div class="sm:col-span-2 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="block text-xs font-bold text-amber-900">Upload Foto Kepala Sekolah (Langsung dari Perangkat)</label>
+                  ${
+                    p.fotoKepsekUrl
+                      ? `<button id="btn-clear-kepsek-img" type="button" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 underline">Hapus Foto Kepala Sekolah</button>`
+                      : ""
+                  }
+                </div>
+                <input id="hidden-clear-kepsek-flag" type="hidden" name="clearKepsekPhoto" value="false" />
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <img id="preview-kepsek-img" src="${escapeHtml(p.fotoKepsekUrl || placeholderImg("Foto Kepsek", "200x200"))}" alt="Pratinjau Kepsek" class="w-20 h-20 rounded-2xl object-cover border border-slate-300 bg-white shrink-0" />
+                  <div class="space-y-1 flex-1">
+                    <input id="file-kepsek-image" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-600 file:text-white hover:file:bg-amber-700 cursor-pointer" />
+                    <p class="text-[11px] text-slate-600">Foto, nama, dan jabatan akan otomatis tampil di bagian <strong>Sambutan Kepala Sekolah (Beranda)</strong>, <strong>Halaman Profil</strong> (tanpa NIP), serta <strong>Kop Tanda Tangan SKL F4</strong> (lengkap dengan NIP).</p>
+                  </div>
                 </div>
               </div>
 
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Sambutan Kepala Sekolah</label>
-                <textarea name="sambutanKepsek" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.sambutanKepsek || "")}</textarea>
+                <textarea name="sambutanKepsek" rows="4" placeholder="Tulis kata sambutan resmi pimpinan sekolah..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.sambutanKepsek || "")}</textarea>
               </div>
-              <div class="sm:col-span-2">
+            </div>
+          </div>
+
+          <!-- VISI, MISI & SEJARAH SEKOLAH -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Visi, Misi &amp; Sejarah Singkat Sekolah</h3>
+            <div class="grid grid-cols-1 gap-4">
+              <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Visi Sekolah</label>
                 <textarea name="visi" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.visi || "")}</textarea>
               </div>
-              <div class="sm:col-span-2">
+              <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Misi Sekolah (Tulis 1 poin per baris)</label>
                 <textarea name="misi" rows="4" placeholder="Misi pertama&#10;Misi kedua" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(misiText)}</textarea>
               </div>
-              <div class="sm:col-span-2">
+              <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Sejarah Singkat Sekolah</label>
                 <textarea name="sejarah" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.sejarah || "")}</textarea>
               </div>
@@ -5350,7 +5522,7 @@
           <div class="flex justify-end">
             <button id="btn-save-profil" type="submit" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md flex items-center gap-2 transition disabled:opacity-60">
               <i data-lucide="save" class="w-4 h-4"></i>
-              <span>Simpan Perubahan Profil &amp; Pengaturan</span>
+              <span>Simpan Perubahan Profil &amp; Kepala Sekolah</span>
             </button>
           </div>
         </form>
@@ -5361,6 +5533,26 @@
       const form = document.getElementById("admin-profil-form");
       if (!form) return;
 
+      const logoFileInp = document.getElementById("file-logo-image");
+      const logoPrev = document.getElementById("preview-logo-img");
+      const clearLogoFlag = document.getElementById("hidden-clear-logo-flag");
+      const btnClearLogo = document.getElementById("btn-clear-logo-img");
+
+      logoFileInp?.addEventListener("change", async () => {
+        const f = logoFileInp.files?.[0];
+        if (f) {
+          logoPrev.src = await readFileAsDataUrl(f);
+          if (clearLogoFlag) clearLogoFlag.value = "false";
+        }
+      });
+
+      btnClearLogo?.addEventListener("click", () => {
+        if (logoFileInp) logoFileInp.value = "";
+        if (logoPrev) logoPrev.src = placeholderImg("Logo", "200x200");
+        if (clearLogoFlag) clearLogoFlag.value = "true";
+        showToast("Logo ditandai untuk dihapus. Klik 'Simpan Perubahan' untuk menerapkan.", "info");
+      });
+
       const heroFileInp = document.getElementById("file-hero-image");
       const heroPrev = document.getElementById("preview-hero-img");
       heroFileInp?.addEventListener("change", async () => {
@@ -5370,9 +5562,22 @@
 
       const kepsekFileInp = document.getElementById("file-kepsek-image");
       const kepsekPrev = document.getElementById("preview-kepsek-img");
+      const clearKepsekFlag = document.getElementById("hidden-clear-kepsek-flag");
+      const btnClearKepsek = document.getElementById("btn-clear-kepsek-img");
+
       kepsekFileInp?.addEventListener("change", async () => {
         const f = kepsekFileInp.files?.[0];
-        if (f) kepsekPrev.src = await readFileAsDataUrl(f);
+        if (f) {
+          kepsekPrev.src = await readFileAsDataUrl(f);
+          if (clearKepsekFlag) clearKepsekFlag.value = "false";
+        }
+      });
+
+      btnClearKepsek?.addEventListener("click", () => {
+        if (kepsekFileInp) kepsekFileInp.value = "";
+        if (kepsekPrev) kepsekPrev.src = placeholderImg("Foto Kepsek", "200x200");
+        if (clearKepsekFlag) clearKepsekFlag.value = "true";
+        showToast("Foto Kepala Sekolah ditandai untuk dihapus. Klik 'Simpan Perubahan' untuk menerapkan.", "info");
       });
 
       form.addEventListener("submit", async (e) => {
@@ -5383,8 +5588,14 @@
         btn.textContent = "Mengunggah & Menyimpan...";
 
         try {
+          let logoSekolahUrl = fd.get("clearLogo")?.toString() === "true" ? "" : (state.profile?.logoSekolahUrl || "");
           let heroImageUrl = state.profile?.heroImageUrl || "";
-          let fotoKepsekUrl = state.profile?.fotoKepsekUrl || "";
+          let fotoKepsekUrl = fd.get("clearKepsekPhoto")?.toString() === "true" ? "" : (state.profile?.fotoKepsekUrl || "");
+
+          const newLogoFile = logoFileInp?.files?.[0];
+          if (newLogoFile) {
+            logoSekolahUrl = await uploadAdminPhotoToDrive(newLogoFile, "Logo_Sekolah");
+          }
 
           const newHeroFile = heroFileInp?.files?.[0];
           if (newHeroFile) {
@@ -5405,8 +5616,12 @@
             email: fd.get("email").toString().trim(),
             tagline: fd.get("tagline").toString().trim(),
             alamat: fd.get("alamat").toString().trim(),
+            logoSekolahUrl,
             heroImageUrl,
             namaKepsek: fd.get("namaKepsek").toString().trim(),
+            jabatanKepsek: fd.get("jabatanKepsek").toString().trim() || "Kepala Sekolah",
+            nipKepsek: fd.get("nipKepsek").toString().trim(),
+            keteranganKepsek: fd.get("keteranganKepsek").toString().trim(),
             fotoKepsekUrl,
             sambutanKepsek: fd.get("sambutanKepsek").toString().trim(),
             visi: fd.get("visi").toString().trim(),
@@ -5433,13 +5648,13 @@
 
           await setDoc(doc(db, "school_profile", "main"), payload, { merge: true });
           await loadPublicData();
-          showToast("Profil sekolah, foto & pengaturan PPDB berhasil disimpan.", "success");
+          showToast("Profil sekolah, data Kepala Sekolah & pengaturan PPDB berhasil disimpan.", "success");
         } catch (err) {
           console.error(err);
           showToast("Gagal menyimpan profil: " + (err?.message || err?.code), "error");
         } finally {
           btn.disabled = false;
-          btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan Profil &amp; Pengaturan</span>`;
+          btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan Profil &amp; Kepala Sekolah</span>`;
           refreshIcons();
         }
       });
