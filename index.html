@@ -1,0 +1,3400 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDN Kesilir 02 — Website Resmi Sekolah Dasar Negeri</title>
+  <meta name="description" content="Portal informasi resmi SDN Kesilir 02: profil sekolah, berita, pengumuman, direktori guru dan staf, prestasi, galeri kegiatan, serta informasi PPDB." />
+
+  <!-- =========================================================================
+       EXTERNAL FONTS & LIBRARIES (CDN)
+       - Google Fonts: Plus Jakarta Sans
+       - Tailwind CSS CDN
+       - Lucide Icons
+       - GSAP + ScrollTrigger (gsap.com)
+       - Lenis Smooth Scroll (lenis.dev)
+       - Motion (motion.dev — dimuat secara ES Module pada blok script)
+       ========================================================================= -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              DEFAULT: '#1E3A8A',
+              hover: '#172554',
+              soft: '#EFF6FF',
+            },
+            accent: {
+              DEFAULT: '#DC2626',
+              soft: '#FEF2F2',
+            },
+            emeraldbrand: '#059669',
+          },
+          boxShadow: {
+            card: '0 8px 24px rgba(15, 23, 42, 0.06)',
+            elevated: '0 18px 40px rgba(15, 23, 42, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <!-- Lenis Smooth Scroll -->
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <!-- =========================================================================
+       DESIGN SYSTEM TOKENS & CUSTOM STYLES
+       ========================================================================= -->
+  <style>
+    :root {
+      --color-primary: #1E3A8A;
+      --color-primary-hover: #172554;
+      --color-primary-soft: #EFF6FF;
+      --color-accent: #DC2626;
+      --color-accent-soft: #FEF2F2;
+      --color-success: #059669;
+      --color-warning: #D97706;
+      --color-danger: #DC2626;
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
+      --nav-height: 72px;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Lenis smooth scroll recommended styles */
+    html.lenis, html.lenis body {
+      height: auto;
+    }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+    .lenis.lenis-smooth [data-lenis-prevent] {
+      overscroll-behavior: contain;
+    }
+    .lenis.lenis-stopped {
+      overflow: hidden;
+    }
+
+    /* Fluid Responsive Typography */
+    .display-hero {
+      font-size: clamp(2rem, 4.4vw, 3.4rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .section-heading {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    /* GSAP Word-by-Word Reveal Wrapper */
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+    }
+    .word-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* Glassmorphism Navbar */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Hero Subtle Grid Pattern */
+    .hero-pattern {
+      background-image:
+        radial-gradient(circle at 12% 20%, rgba(30, 58, 138, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(220, 38, 38, 0.07), transparent 36%),
+        radial-gradient(circle at 70% 85%, rgba(5, 150, 105, 0.06), transparent 40%);
+    }
+
+    /* Skeleton Shimmer Loader */
+    .skeleton {
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Line Clamp Utilities */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Accessible Focus Ring */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Custom Scrollbar for Modals & Tables */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton { animation: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900 antialiased">
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION CONTAINER
+       ========================================================================= -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- =========================================================================
+       SHELL PUBLIK (NAVBAR + MAIN VIEWS + FOOTER)
+       ========================================================================= -->
+  <div id="public-shell" class="flex flex-col min-h-screen">
+
+    <!-- Top Sticky Navbar -->
+    <header id="public-navbar" class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 transition-shadow duration-300">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="#/beranda" class="flex items-center gap-3 group shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm group-hover:bg-primary-hover transition-colors">
+            <!-- Inline SVG Emblem Sekolah Dasar -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span id="nav-school-name" class="block font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">SDN Kesilir 02</span>
+            <span class="block text-[11px] font-semibold text-accent uppercase tracking-wider">Sekolah Dasar Negeri</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1">
+          <a href="#/beranda" data-nav="beranda" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Beranda</a>
+          <a href="#/profil" data-nav="profil" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Profil</a>
+          <a href="#/guru" data-nav="guru" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Guru &amp; Staf</a>
+          <a href="#/berita" data-nav="berita" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Berita</a>
+          <a href="#/prestasi" data-nav="prestasi" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Prestasi</a>
+          <a href="#/galeri" data-nav="galeri" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Galeri</a>
+          <a href="#/ppdb" data-nav="ppdb" class="pub-nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-primary hover:bg-primary-soft/70 transition-colors">Kontak</a>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2.5">
+          <a href="#/ppdb" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition-all">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+            <span>Info PPDB</span>
+          </a>
+          <button id="btn-mobile-menu" type="button" aria-label="Buka menu navigasi" class="lg:hidden w-11 h-11 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+      <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
+      <aside id="mobile-drawer-panel" data-lenis-prevent class="absolute top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-5 h-[72px] border-b border-slate-200 flex items-center justify-between">
+          <span class="font-extrabold text-slate-900">Menu Navigasi</span>
+          <button id="btn-close-mobile-menu" type="button" aria-label="Tutup menu" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center hover:bg-slate-200">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <nav class="p-4 flex-1 overflow-y-auto flex flex-col gap-1.5">
+          <a href="#/beranda" data-nav="beranda" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="home" class="w-5 h-5"></i>Beranda</a>
+          <a href="#/profil" data-nav="profil" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="school" class="w-5 h-5"></i>Profil Sekolah</a>
+          <a href="#/guru" data-nav="guru" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="users" class="w-5 h-5"></i>Guru &amp; Staf</a>
+          <a href="#/berita" data-nav="berita" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="newspaper" class="w-5 h-5"></i>Berita &amp; Pengumuman</a>
+          <a href="#/prestasi" data-nav="prestasi" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="trophy" class="w-5 h-5"></i>Prestasi &amp; Ekskul</a>
+          <a href="#/galeri" data-nav="galeri" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="images" class="w-5 h-5"></i>Galeri Kegiatan</a>
+          <a href="#/ppdb" data-nav="ppdb" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-primary-soft hover:text-primary"><i data-lucide="clipboard-list" class="w-5 h-5"></i>PPDB &amp; Kontak</a>
+        </nav>
+        <div class="p-4 border-t border-slate-200 bg-slate-50">
+          <a href="#/admin-login" class="mobile-nav-link w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Portal Admin Sekolah</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Global Connection Error Banner (hanya tampil jika Firestore gagal diakses) -->
+    <div id="global-error-banner" class="hidden bg-red-50 border-b border-red-200 px-4 py-3">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm text-red-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-red-600"></i>
+          <span id="global-error-text">Terjadi kendala saat menghubungkan ke database sekolah.</span>
+        </div>
+        <button id="btn-retry-load" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-semibold text-xs hover:bg-red-700 shrink-0">Coba Muat Ulang</button>
+      </div>
+    </div>
+
+    <!-- Main Public Content Area -->
+    <main id="public-main" class="flex-1">
+      <!-- Konten halaman publik dirender secara dinamis dari data Cloud Firestore -->
+    </main>
+
+    <!-- Public Footer -->
+    <footer class="bg-slate-900 text-slate-300 mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <!-- Kolom 1: Identitas -->
+          <div class="lg:col-span-2">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+              </div>
+              <div>
+                <h3 id="footer-school-name" class="font-extrabold text-white text-lg">SDN Kesilir 02</h3>
+                <p id="footer-npsn" class="text-xs text-slate-400">Website Resmi Sekolah Dasar Negeri</p>
+              </div>
+            </div>
+            <p id="footer-tagline" class="text-sm text-slate-400 leading-relaxed max-w-md mb-5">
+              Portal informasi resmi sekolah untuk orang tua, peserta didik, pendidik, dan masyarakat umum.
+            </p>
+            <div class="inline-flex items-center gap-2 text-xs text-slate-400 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700/80">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Terhubung langsung ke Cloud Firestore</span>
+            </div>
+          </div>
+
+          <!-- Kolom 2: Tautan Cepat -->
+          <div>
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Navigasi</h4>
+            <ul class="space-y-2.5 text-sm">
+              <li><a href="#/profil" class="hover:text-white transition-colors">Profil Sekolah</a></li>
+              <li><a href="#/guru" class="hover:text-white transition-colors">Direktori Guru &amp; Staf</a></li>
+              <li><a href="#/berita" class="hover:text-white transition-colors">Berita &amp; Pengumuman</a></li>
+              <li><a href="#/prestasi" class="hover:text-white transition-colors">Prestasi &amp; Ekstrakurikuler</a></li>
+              <li><a href="#/galeri" class="hover:text-white transition-colors">Galeri Kegiatan</a></li>
+              <li><a href="#/ppdb" class="hover:text-white transition-colors">Info PPDB &amp; Kontak</a></li>
+            </ul>
+          </div>
+
+          <!-- Kolom 3: Kontak -->
+          <div>
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Kontak Sekolah</h4>
+            <ul id="footer-contact-list" class="space-y-3 text-sm text-slate-400">
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+                <span id="footer-address">Alamat belum diatur oleh Admin</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="phone" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <span id="footer-phone">-</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <span id="footer-email">-</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p>&copy; <span id="footer-year"></span> <span id="footer-copyright-name">SDN Kesilir 02</span>. Hak cipta dilindungi.</p>
+          <a href="#/admin-login" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors font-medium">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Login Admin</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================================
+       HALAMAN LOGIN ADMIN TERPROTEKSI
+       ========================================================================= -->
+  <div id="admin-login-shell" class="hidden min-h-screen bg-slate-100 hero-pattern flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-elevated border border-slate-200/80 p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center shadow-md mb-4">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Portal Admin</h1>
+        <p class="text-sm text-slate-500 mt-1">Masuk sebagai Operator Resmi SDN Kesilir 02</p>
+      </div>
+
+      <div id="login-error-box" class="hidden mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-start gap-2.5">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-red-600"></i>
+        <span id="login-error-text"></span>
+      </div>
+
+      <form id="admin-login-form" class="space-y-4" novalidate>
+        <div>
+          <label for="login-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email Admin</label>
+          <input id="login-email" type="email" required autocomplete="email" placeholder="operator@sdnkesilir02.sch.id" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" />
+            <button id="btn-toggle-password" type="button" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-800">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-login-submit" type="submit" class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk ke Dashboard</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-200 text-center">
+        <a href="#/beranda" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-primary transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Kembali ke Website Sekolah</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       DASHBOARD ADMIN (CMS TERPUSAT)
+       ========================================================================= -->
+  <div id="admin-shell" class="hidden min-h-screen bg-slate-100">
+    <!-- Admin Mobile Sidebar Backdrop -->
+    <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+    <!-- Admin Sidebar -->
+    <aside id="admin-sidebar" data-lenis-prevent class="fixed top-0 left-0 z-50 h-full w-64 bg-slate-900 text-slate-200 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div class="h-16 px-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </div>
+          <div class="leading-tight">
+            <span class="block font-bold text-white text-sm">Admin CMS</span>
+            <span class="block text-[11px] text-slate-400">SDN Kesilir 02</span>
+          </div>
+        </div>
+        <button id="btn-close-admin-sidebar" type="button" aria-label="Tutup sidebar" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Menu Dashboard Admin">
+        <button data-admin-tab="dashboard" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="gauge" class="w-4 h-4"></i><span>Ringkasan</span>
+        </button>
+        <button data-admin-tab="profil" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="school" class="w-4 h-4"></i><span>Profil &amp; PPDB</span>
+        </button>
+        <button data-admin-tab="posts" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="newspaper" class="w-4 h-4"></i><span>Berita &amp; Pengumuman</span>
+        </button>
+        <button data-admin-tab="teachers" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="users" class="w-4 h-4"></i><span>Guru &amp; Staf</span>
+        </button>
+        <button data-admin-tab="achievements" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="trophy" class="w-4 h-4"></i><span>Prestasi &amp; Ekskul</span>
+        </button>
+        <button data-admin-tab="gallery" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="images" class="w-4 h-4"></i><span>Galeri Kegiatan</span>
+        </button>
+        <button data-admin-tab="messages" class="admin-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4"></i><span>Pesan Masuk</span></span>
+          <span id="sidebar-unread-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-accent text-white">0</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-slate-800 space-y-2">
+        <a href="#/beranda" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Lihat Website Publik</span>
+        </a>
+        <button id="btn-admin-logout" type="button" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white text-xs font-semibold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Keluar (Logout)</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Admin Main Workspace -->
+    <div class="lg:pl-64 min-h-screen flex flex-col">
+      <!-- Admin Topbar -->
+      <header class="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="btn-open-admin-sidebar" type="button" aria-label="Buka menu admin" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="admin-page-title" class="font-bold text-slate-900 text-base sm:text-lg">Ringkasan Dashboard</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right hidden sm:block">
+            <p id="admin-user-name" class="text-xs font-bold text-slate-900">Admin Sekolah</p>
+            <p id="admin-user-email" class="text-[11px] text-slate-500">-</p>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-primary-soft text-primary font-bold text-sm flex items-center justify-center border border-primary/20">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </header>
+
+      <!-- Admin Content Area -->
+      <main id="admin-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <!-- Modul CMS dirender dinamis di sini -->
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       REUSABLE MODAL CONTAINER (DETAIL ARTIKEL, LIGHTBOX, FORM CRUD, KONFIRMASI)
+       ========================================================================= -->
+  <div id="app-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div id="app-modal-backdrop" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <div id="app-modal-box" data-lenis-prevent class="relative w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
+        <h3 id="app-modal-title" class="font-bold text-slate-900 text-base sm:text-lg">Detail</h3>
+        <button id="btn-close-modal" type="button" aria-label="Tutup modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="app-modal-body" class="p-5 sm:p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (Pengganti confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4" role="alertdialog" aria-modal="true">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 p-6">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC (ES MODULE + FIREBASE SDK + GSAP + MOTION + LENIS)
+       ========================================================================= -->
+  <script type="module">
+    /* =========================================================================
+       MODULE 1: FIREBASE INITIALIZATION (KONFIGURASI ASLI PROYEK SDN KESILIR 02)
+       ========================================================================= */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBsXs4Q_OeRf4uPfE7t6tKWP3jpdxRE9v0",
+      authDomain: "website-sdn-kesilir-02.firebaseapp.com",
+      databaseURL: "https://website-sdn-kesilir-02-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "website-sdn-kesilir-02",
+      storageBucket: "website-sdn-kesilir-02.firebasestorage.app",
+      messagingSenderId: "909995590988",
+      appId: "1:909995590988:web:b52f72f06b59310b2ebbe9",
+      measurementId: "G-2T7R0Q3Z8G"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+
+    /* =========================================================================
+       MODULE 2: APPLICATION STATE & UTILITIES
+       ========================================================================= */
+    const state = {
+      loadingPublic: true,
+      loadError: null,
+      profile: null,
+      posts: [],
+      teachers: [],
+      achievements: [],
+      gallery: [],
+      messages: [],
+      // Filter UI Publik
+      filters: {
+        postQuery: "",
+        postCategory: "Semua",
+        teacherQuery: "",
+        achievementType: "Semua",
+        galleryCategory: "Semua",
+      },
+      // Sesi Admin
+      currentUser: null,
+      adminProfile: null,
+      isAdmin: false,
+      authResolved: false,
+      adminTab: "dashboard",
+      // Routing
+      currentRoute: "beranda",
+      // Animasi
+      lenis: null,
+      motionLib: null,
+    };
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /** Sanitasi HTML untuk mencegah XSS */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /** Ubah baris baru menjadi <br> setelah sanitasi */
+    function formatMultiline(str) {
+      return escapeHtml(str).replace(/\n/g, "<br>");
+    }
+
+    /** Validasi URL gambar aman */
+    function isValidHttpUrl(value) {
+      if (!value || !value.trim()) return true; // opsional
+      try {
+        const parsed = new URL(value.trim());
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    /** Fallback placeholder aman untuk gambar */
+    function placeholderImg(label = "SDN Kesilir 02", size = "800x500") {
+      const text = encodeURIComponent(label.slice(0, 28));
+      return `https://placehold.co/${size}/EFF6FF/1E3A8A?text=${text}`;
+    }
+
+    /** Format tanggal lokal Indonesia */
+    function formatDateId(val) {
+      if (!val) return "-";
+      try {
+        let d;
+        if (val && typeof val.toDate === "function") {
+          d = val.toDate();
+        } else {
+          d = new Date(val);
+        }
+        if (isNaN(d.getTime())) return String(val);
+        return new Intl.DateTimeFormat("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }).format(d);
+      } catch {
+        return String(val);
+      }
+    }
+
+    /** Ambil timestamp milidetik untuk pengurutan aman di memori JS */
+    function getTimeMillis(item, dateField = null) {
+      if (dateField && item[dateField]) {
+        const parsed = Date.parse(item[dateField]);
+        if (!isNaN(parsed)) return parsed;
+      }
+      if (item.createdAt && typeof item.createdAt.toMillis === "function") {
+        return item.createdAt.toMillis();
+      }
+      if (item.updatedAt && typeof item.updatedAt.toMillis === "function") {
+        return item.updatedAt.toMillis();
+      }
+      return 0;
+    }
+
+    /** Render ikon Lucide */
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    /** Toast Notification (Pengganti alert()) */
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const palette = {
+        success: "bg-emerald-600 text-white border-emerald-700",
+        error: "bg-red-600 text-white border-red-700",
+        warning: "bg-amber-500 text-white border-amber-600",
+        info: "bg-slate-900 text-white border-slate-800",
+      };
+      const iconMap = {
+        success: "check-circle-2",
+        error: "x-circle",
+        warning: "alert-triangle",
+        info: "info",
+      };
+
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
+      el.innerHTML = `
+        <i data-lucide="${iconMap[type] || "info"}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(el);
+      refreshIcons();
+
+      requestAnimationFrame(() => {
+        el.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => el.remove(), 300);
+      }, 4000);
+    }
+
+    /** Dialog Konfirmasi Kustom (Pengganti confirm()) */
+    function showConfirm({ title = "Konfirmasi", message = "Apakah Anda yakin?", okLabel = "Ya, Hapus" }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirm-modal");
+        const titleEl = document.getElementById("confirm-title");
+        const msgEl = document.getElementById("confirm-message");
+        const btnCancel = document.getElementById("btn-confirm-cancel");
+        const btnOk = document.getElementById("btn-confirm-ok");
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        btnOk.textContent = okLabel;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        pauseSmoothScroll();
+        refreshIcons();
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          btnCancel.removeEventListener("click", onCancel);
+          btnOk.removeEventListener("click", onOk);
+          if (state.currentRoute !== "admin" && document.getElementById("app-modal").classList.contains("hidden")) {
+            resumeSmoothScroll();
+          }
+          resolve(result);
+        };
+        const onCancel = () => cleanup(false);
+        const onOk = () => cleanup(true);
+
+        btnCancel.addEventListener("click", onCancel);
+        btnOk.addEventListener("click", onOk);
+      });
+    }
+
+    /** Modal Umum */
+    function openModal(title, htmlContent, maxWidthClass = "max-w-2xl") {
+      const modal = document.getElementById("app-modal");
+      const box = document.getElementById("app-modal-box");
+      document.getElementById("app-modal-title").textContent = title;
+      document.getElementById("app-modal-body").innerHTML = htmlContent;
+      box.className = `relative w-full ${maxWidthClass} max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden`;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      pauseSmoothScroll();
+      refreshIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("app-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("app-modal-body").innerHTML = "";
+      if (state.currentRoute !== "admin" && state.currentRoute !== "admin-login") {
+        resumeSmoothScroll();
+      }
+    }
+
+    /* =========================================================================
+       MODULE 3: ANIMATIONS — LENIS + GSAP SCROLLTRIGGER + MOTION (MOTION.DEV)
+       ========================================================================= */
+    async function initMotionLibrary() {
+      try {
+        state.motionLib = await import("https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm");
+      } catch (err) {
+        console.warn("Motion CDN fallback aktif:", err);
+        state.motionLib = null;
+      }
+    }
+
+    /** Pasang Lenis Smooth Scroll & sinkronkan dengan GSAP Ticker + ScrollTrigger */
+    function initLenisSmoothScroll() {
+      if (prefersReducedMotion || typeof window.Lenis === "undefined") return;
+      if (state.lenis) return;
+
+      const lenis = new window.Lenis({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.5,
+      });
+
+      state.lenis = lenis;
+
+      if (window.gsap && window.ScrollTrigger) {
+        window.gsap.registerPlugin(window.ScrollTrigger);
+        lenis.on("scroll", window.ScrollTrigger.update);
+        window.gsap.ticker.add((time) => {
+          lenis.raf(time * 1000);
+        });
+        window.gsap.ticker.lagSmoothing(0);
+      } else {
+        function raf(time) {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+      }
+    }
+
+    function pauseSmoothScroll() {
+      if (state.lenis) state.lenis.stop();
+    }
+
+    function resumeSmoothScroll() {
+      if (state.lenis) state.lenis.start();
+    }
+
+    /**
+     * 1) GSAP + ScrollTrigger: Judul muncul per kata saat discroll
+     * 2) Motion: Animasi masuk card & efek hover halus
+     */
+    function triggerPageAnimations() {
+      if (prefersReducedMotion) return;
+
+      // Bersihkan trigger lama agar tidak menumpuk saat perpindahan halaman SPA
+      if (window.ScrollTrigger) {
+        window.ScrollTrigger.getAll().forEach((st) => st.kill());
+      }
+
+      // 1. GSAP + ScrollTrigger — Word-by-word reveal pada judul (.gsap-word-reveal)
+      if (window.gsap && window.ScrollTrigger) {
+        window.gsap.registerPlugin(window.ScrollTrigger);
+        const headings = document.querySelectorAll("#public-main .gsap-word-reveal");
+
+        headings.forEach((heading) => {
+          if (heading.dataset.wordsSplit !== "true") {
+            const rawText = heading.textContent.trim();
+            if (!rawText) return;
+            const words = rawText.split(/\s+/);
+            heading.innerHTML = words
+              .map(
+                (w) =>
+                  `<span class="word-mask"><span class="word-inner">${escapeHtml(w)}</span></span>`
+              )
+              .join(" ");
+            heading.dataset.wordsSplit = "true";
+          }
+
+          const wordSpans = heading.querySelectorAll(".word-inner");
+          window.gsap.fromTo(
+            wordSpans,
+            { yPercent: 115, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.72,
+              stagger: 0.055,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: heading,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        });
+      }
+
+      // 2. Motion (motion.dev) — Animasi masuk card & mikro-interaksi hover
+      const cards = Array.from(document.querySelectorAll("#public-main .motion-card"));
+      if (cards.length > 0) {
+        if (state.motionLib && typeof state.motionLib.inView === "function" && typeof state.motionLib.animate === "function") {
+          const { animate, inView } = state.motionLib;
+
+          cards.forEach((card, idx) => {
+            // Set initial subtle hidden state
+            card.style.opacity = "0";
+            card.style.transform = "translateY(22px) scale(0.985)";
+
+            inView(
+              card,
+              () => {
+                animate(
+                  card,
+                  { opacity: [0, 1], transform: ["translateY(22px) scale(0.985)", "translateY(0px) scale(1)"] },
+                  { duration: 0.55, delay: Math.min((idx % 4) * 0.07, 0.25), easing: [0.22, 1, 0.36, 1] }
+                );
+              },
+              { amount: 0.12 }
+            );
+
+            // Hover animation via Motion
+            if (card.dataset.motionHoverBound !== "true") {
+              card.dataset.motionHoverBound = "true";
+              card.addEventListener("pointerenter", (e) => {
+                if (e.pointerType === "touch") return;
+                animate(
+                  card,
+                  { transform: "translateY(-5px) scale(1.01)" },
+                  { duration: 0.24, easing: [0.22, 1, 0.36, 1] }
+                );
+              });
+              card.addEventListener("pointerleave", () => {
+                animate(
+                  card,
+                  { transform: "translateY(0px) scale(1)" },
+                  { duration: 0.28, easing: [0.22, 1, 0.36, 1] }
+                );
+              });
+            }
+          });
+        } else {
+          // Fallback elegan menggunakan CSS transition jika CDN Motion tidak terjangkau
+          cards.forEach((card) => {
+            card.classList.add("transition-transform", "duration-300", "hover:-translate-y-1");
+          });
+        }
+      }
+
+      if (window.ScrollTrigger) {
+        setTimeout(() => window.ScrollTrigger.refresh(), 120);
+      }
+    }
+
+    /* =========================================================================
+       MODULE 4: FIRESTORE DATA LAYER (PUBLIC & ADMIN)
+       ========================================================================= */
+    async function loadPublicData() {
+      state.loadingPublic = true;
+      state.loadError = null;
+      document.getElementById("global-error-banner").classList.add("hidden");
+
+      if (state.currentRoute !== "admin" && state.currentRoute !== "admin-login") {
+        renderPublicView();
+      }
+
+      try {
+        // Query posts: jika bukan admin, wajib filter status == 'published' sesuai Security Rules
+        const postsQuery = state.isAdmin
+          ? collection(db, "posts")
+          : query(collection(db, "posts"), where("status", "==", "published"));
+
+        const [profileSnap, postsSnap, teachersSnap, achievementsSnap, gallerySnap] = await Promise.all([
+          getDoc(doc(db, "school_profile", "main")),
+          getDocs(postsQuery),
+          getDocs(collection(db, "teachers")),
+          getDocs(collection(db, "achievements")),
+          getDocs(collection(db, "gallery")),
+        ]);
+
+        state.profile = profileSnap.exists() ? profileSnap.data() : null;
+
+        state.posts = postsSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getTimeMillis(b, "tanggalPublikasi") - getTimeMillis(a, "tanggalPublikasi"));
+
+        state.teachers = teachersSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (Number(a.urutan) || 999) - (Number(b.urutan) || 999));
+
+        state.achievements = achievementsSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getTimeMillis(b) - getTimeMillis(a));
+
+        state.gallery = gallerySnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getTimeMillis(b, "tanggal") - getTimeMillis(a, "tanggal"));
+
+        updateGlobalBrandElements();
+      } catch (err) {
+        console.error("Gagal memuat data Cloud Firestore:", err);
+        state.loadError = err?.message || "Gagal mengambil data dari Firestore. Pastikan database dan Security Rules sudah dipublikasikan.";
+        document.getElementById("global-error-text").textContent =
+          "Tidak dapat memuat data dari Cloud Firestore (" + (err?.code || "error") + "). Periksa koneksi internet atau Firestore Security Rules.";
+        document.getElementById("global-error-banner").classList.remove("hidden");
+      } finally {
+        state.loadingPublic = false;
+        if (state.currentRoute === "admin") {
+          renderAdminContent();
+        } else if (state.currentRoute !== "admin-login") {
+          renderPublicView();
+        }
+      }
+    }
+
+    async function loadAdminMessages() {
+      if (!state.isAdmin) return;
+      try {
+        const snap = await getDocs(collection(db, "messages"));
+        state.messages = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getTimeMillis(b) - getTimeMillis(a));
+        updateUnreadBadge();
+      } catch (err) {
+        console.error("Gagal memuat pesan masuk:", err);
+        showToast("Gagal memuat kotak masuk pesan: " + (err?.code || err.message), "error");
+      }
+    }
+
+    function updateUnreadBadge() {
+      const unreadCount = state.messages.filter((m) => !m.sudahDibaca).length;
+      const badge = document.getElementById("sidebar-unread-badge");
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    /** Perbarui nama sekolah, kontak, dan footer secara dinamis dari school_profile/main */
+    function updateGlobalBrandElements() {
+      const p = state.profile;
+      const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
+      document.title = `${schoolName} — Website Resmi Sekolah Dasar Negeri`;
+      document.getElementById("nav-school-name").textContent = schoolName;
+      document.getElementById("footer-school-name").textContent = schoolName;
+      document.getElementById("footer-copyright-name").textContent = schoolName;
+      document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+      document.getElementById("footer-npsn").textContent = p?.npsn
+        ? `NPSN: ${p.npsn}${p.akreditasi ? ` • Akreditasi ${p.akreditasi}` : ""}`
+        : "Website Resmi Sekolah Dasar Negeri";
+
+      document.getElementById("footer-tagline").textContent =
+        p?.tagline?.trim() ||
+        "Portal informasi resmi sekolah untuk orang tua, peserta didik, pendidik, dan masyarakat umum.";
+
+      document.getElementById("footer-address").textContent =
+        p?.alamat?.trim() || "Alamat sekolah belum diatur oleh Admin.";
+      document.getElementById("footer-phone").textContent = p?.telepon?.trim() || "Belum diatur";
+      document.getElementById("footer-email").textContent = p?.email?.trim() || "Belum diatur";
+    }
+
+    /* =========================================================================
+       MODULE 5: PUBLIC UI RENDERERS (ATURAN DATA ASLI — TANPA DATA PALSU)
+       ========================================================================= */
+    function getPublishedPosts() {
+      return state.posts.filter((p) => p.status === "published");
+    }
+
+    function renderSkeletonSection() {
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div class="space-y-4">
+              <div class="h-6 w-40 rounded-full skeleton"></div>
+              <div class="h-12 w-full rounded-xl skeleton"></div>
+              <div class="h-12 w-4/5 rounded-xl skeleton"></div>
+              <div class="h-20 w-full rounded-xl skeleton"></div>
+            </div>
+            <div class="h-72 sm:h-80 w-full rounded-2xl skeleton"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="h-28 rounded-2xl skeleton"></div>
+            <div class="h-28 rounded-2xl skeleton"></div>
+            <div class="h-28 rounded-2xl skeleton"></div>
+            <div class="h-28 rounded-2xl skeleton"></div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderEmptyState(icon, title, description) {
+      return `
+        <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 sm:p-12 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mb-4">
+            <i data-lucide="${icon}" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">${escapeHtml(title)}</h3>
+          <p class="text-sm text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">${escapeHtml(description)}</p>
+        </div>
+      `;
+    }
+
+    function renderPublicView() {
+      const main = document.getElementById("public-main");
+      if (state.loadingPublic) {
+        main.innerHTML = renderSkeletonSection();
+        refreshIcons();
+        return;
+      }
+
+      switch (state.currentRoute) {
+        case "profil":
+          main.innerHTML = renderProfilPage();
+          break;
+        case "guru":
+          main.innerHTML = renderGuruPage();
+          bindGuruEvents();
+          break;
+        case "berita":
+          main.innerHTML = renderBeritaPage();
+          bindBeritaEvents();
+          break;
+        case "prestasi":
+          main.innerHTML = renderPrestasiPage();
+          bindPrestasiEvents();
+          break;
+        case "galeri":
+          main.innerHTML = renderGaleriPage();
+          bindGaleriEvents();
+          break;
+        case "ppdb":
+          main.innerHTML = renderPpdbKontakPage();
+          bindContactFormEvent();
+          break;
+        case "beranda":
+        default:
+          main.innerHTML = renderHomePage();
+          bindHomeInteractiveEvents();
+          break;
+      }
+
+      refreshIcons();
+      requestAnimationFrame(() => {
+        triggerPageAnimations();
+      });
+    }
+
+    /* ----- VIEW 1: BERANDA ----- */
+    function renderHomePage() {
+      const p = state.profile;
+      const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
+      const tagline =
+        p?.tagline?.trim() ||
+        "Website resmi pusat informasi pendidikan, kegiatan akademik, dan layanan publik SDN Kesilir 02.";
+      const publishedPosts = getPublishedPosts();
+      const activeTeachers = state.teachers.filter((t) => t.aktif !== false);
+      const topPosts = publishedPosts.slice(0, 3);
+      const topAchievements = state.achievements.slice(0, 3);
+      const topGallery = state.gallery.slice(0, 4);
+
+      const ppdbBadgeMap = {
+        dibuka: { label: "PPDB Sedang Dibuka", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+        segera: { label: "PPDB Segera Dibuka", cls: "bg-amber-50 text-amber-700 border-amber-200" },
+        ditutup: { label: "Portal Resmi Sekolah", cls: "bg-primary-soft text-primary border-blue-200" },
+      };
+      const heroBadge = ppdbBadgeMap[p?.ppdbStatus] || ppdbBadgeMap.ditutup;
+
+      return `
+        <!-- Hero Section -->
+        <section class="hero-pattern border-b border-slate-200/80">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold ${heroBadge.cls}">
+                  <span class="w-2 h-2 rounded-full bg-current"></span>
+                  <span>${escapeHtml(heroBadge.label)}</span>
+                </div>
+
+                <h1 class="gsap-word-reveal display-hero font-extrabold text-slate-900">
+                  Selamat Datang di Portal Resmi ${escapeHtml(schoolName)}
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                  ${escapeHtml(tagline)}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <a href="#/ppdb" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-md transition">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                    <span>Informasi PPDB</span>
+                  </a>
+                  <a href="#/profil" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-sm shadow-xs transition">
+                    <i data-lucide="school" class="w-4 h-4 text-primary"></i>
+                    <span>Profil Sekolah</span>
+                  </a>
+                </div>
+
+                ${
+                  p?.npsn || p?.akreditasi
+                    ? `<div class="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold text-slate-500">
+                        ${p?.npsn ? `<span class="inline-flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-primary"></i>NPSN: ${escapeHtml(p.npsn)}</span>` : ""}
+                        ${p?.akreditasi ? `<span class="inline-flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4 text-accent"></i>Akreditasi: ${escapeHtml(p.akreditasi)}</span>` : ""}
+                      </div>`
+                    : ""
+                }
+              </div>
+
+              <!-- Hero Visual Card -->
+              <div class="lg:col-span-5">
+                <div class="motion-card relative rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-elevated">
+                  ${
+                    p?.heroImageUrl
+                      ? `<img src="${escapeHtml(p.heroImageUrl)}" alt="Lingkungan ${escapeHtml(schoolName)}" onerror="this.onerror=null;this.src='${placeholderImg(schoolName, "800x600")}';" class="w-full h-72 sm:h-80 object-cover" />`
+                      : `<div class="w-full h-72 sm:h-80 bg-gradient-to-br from-primary via-blue-900 to-slate-900 p-8 flex flex-col justify-between text-white">
+                          <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-xs">Pendidikan Dasar</span>
+                            <i data-lucide="graduation-cap" class="w-8 h-8 text-blue-200"></i>
+                          </div>
+                          <div>
+                            <p class="text-xs uppercase tracking-widest text-blue-200 font-semibold mb-1">Institusi Resmi</p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">${escapeHtml(schoolName)}</h2>
+                            <p class="text-sm text-blue-100/90 mt-2">Foto utama sekolah dapat ditambahkan melalui Dashboard Admin pada menu Profil &amp; PPDB.</p>
+                          </div>
+                        </div>`
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Statistik Dinamis (Dihitung dari Data Asli Firestore) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></span>
+                  <span class="text-xs font-semibold text-slate-400">Aktif</span>
+                </div>
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${activeTeachers.length}</p>
+                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Guru &amp; Tenaga Kependidikan</p>
+              </div>
+              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center"><i data-lucide="newspaper" class="w-5 h-5"></i></span>
+                  <span class="text-xs font-semibold text-slate-400">Publikasi</span>
+                </div>
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${publishedPosts.length}</p>
+                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Berita &amp; Pengumuman</p>
+              </div>
+              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emeraldbrand flex items-center justify-center"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                  <span class="text-xs font-semibold text-slate-400">Tercatat</span>
+                </div>
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${state.achievements.length}</p>
+                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Prestasi &amp; Ekskul</p>
+              </div>
+              <div class="motion-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="images" class="w-5 h-5"></i></span>
+                  <span class="text-xs font-semibold text-slate-400">Dokumentasi</span>
+                </div>
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">${state.gallery.length}</p>
+                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Foto Galeri Kegiatan</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sambutan Kepala Sekolah -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-4 flex flex-col items-center text-center">
+                <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border-4 border-primary-soft shadow-md bg-slate-100">
+                  ${
+                    p?.fotoKepsekUrl
+                      ? `<img src="${escapeHtml(p.fotoKepsekUrl)}" alt="${escapeHtml(p.namaKepsek || "Kepala Sekolah")}" onerror="this.onerror=null;this.src='${placeholderImg("Kepala Sekolah", "400x400")}';" class="w-full h-full object-cover" />`
+                      : `<div class="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4">
+                          <i data-lucide="user-round" class="w-14 h-14 mb-2"></i>
+                          <span class="text-xs font-medium">Foto Kepala Sekolah</span>
+                        </div>`
+                  }
+                </div>
+                <h3 class="mt-4 font-bold text-slate-900 text-lg">${escapeHtml(p?.namaKepsek || "Kepala Sekolah")}</h3>
+                <p class="text-xs font-semibold text-primary uppercase tracking-wider mt-0.5">Kepala ${escapeHtml(schoolName)}</p>
+              </div>
+
+              <div class="lg:col-span-8 space-y-4">
+                <span class="inline-block text-xs font-bold uppercase tracking-wider text-accent bg-accent-soft px-3 py-1 rounded-full">Sambutan Pimpinan</span>
+                <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900">Sambutan Kepala Sekolah</h2>
+                ${
+                  p?.sambutanKepsek
+                    ? `<p class="text-slate-600 leading-relaxed text-sm sm:text-base">${formatMultiline(p.sambutanKepsek)}</p>`
+                    : `<p class="text-slate-500 italic text-sm sm:text-base">Sambutan resmi Kepala Sekolah belum diisi. Admin sekolah dapat menambahkannya melalui Dashboard Admin pada menu Profil &amp; PPDB.</p>`
+                }
+                <div class="pt-2">
+                  <a href="#/profil" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover">
+                    <span>Baca Visi, Misi &amp; Profil Lengkap</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Berita & Pengumuman Terbaru -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-primary">Informasi Terkini</span>
+              <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Berita &amp; Pengumuman Terbaru</h2>
+            </div>
+            <a href="#/berita" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+              <span>Lihat Semua Berita</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          ${
+            topPosts.length > 0
+              ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${topPosts.map((post) => renderPostCard(post)).join("")}
+                </div>`
+              : renderEmptyState(
+                  "newspaper",
+                  "Belum Ada Berita atau Pengumuman",
+                  "Berita dan pengumuman resmi SDN Kesilir 02 yang dipublikasikan melalui Dashboard Admin akan tampil di sini."
+                )
+          }
+        </section>
+
+        <!-- Sorotan Prestasi & Ekstrakurikuler -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emeraldbrand">Capaian &amp; Pengembangan Bakat</span>
+              <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Prestasi &amp; Ekstrakurikuler</h2>
+            </div>
+            <a href="#/prestasi" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+              <span>Lihat Selengkapnya</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          ${
+            topAchievements.length > 0
+              ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  ${topAchievements.map((item) => renderAchievementCard(item)).join("")}
+                </div>`
+              : renderEmptyState(
+                  "trophy",
+                  "Data Prestasi & Ekstrakurikuler Belum Tersedia",
+                  "Catatan prestasi peserta didik dan kegiatan ekstrakurikuler akan tampil setelah ditambahkan oleh Admin."
+                )
+          }
+        </section>
+
+        <!-- Cuplikan Galeri Kegiatan -->
+        ${
+          topGallery.length > 0
+            ? `<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-accent">Dokumentasi Sekolah</span>
+                    <h2 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Galeri Kegiatan</h2>
+                  </div>
+                  <a href="#/galeri" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+                    <span>Buka Galeri Lengkap</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </a>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  ${topGallery.map((g) => renderGalleryCard(g)).join("")}
+                </div>
+              </section>`
+            : ""
+        }
+
+        <!-- Banner CTA PPDB -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+          <div class="rounded-3xl bg-gradient-to-r from-primary via-blue-900 to-slate-900 p-8 sm:p-12 text-white shadow-elevated flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="max-w-2xl space-y-2.5">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Penerimaan Peserta Didik Baru</span>
+              <h2 class="gsap-word-reveal text-2xl sm:text-3xl font-extrabold leading-tight">Ingin Mengetahui Informasi PPDB atau Menghubungi Sekolah?</h2>
+              <p class="text-sm sm:text-base text-blue-100/90">Lihat persyaratan, jadwal resmi, dan kirim pertanyaan langsung kepada pihak ${escapeHtml(schoolName)}.</p>
+            </div>
+            <a href="#/ppdb" class="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-primary font-bold text-sm hover:bg-blue-50 transition shadow-md">
+              <span>Buka Halaman PPDB &amp; Kontak</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPostCard(post) {
+      const catColor =
+        post.kategori === "Pengumuman"
+          ? "bg-accent-soft text-accent"
+          : post.kategori === "Agenda"
+          ? "bg-amber-50 text-amber-700"
+          : "bg-primary-soft text-primary";
+
+      return `
+        <article class="motion-card bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col">
+          <div class="aspect-[16/10] bg-slate-100 overflow-hidden relative">
+            ${
+              post.gambarUrl
+                ? `<img src="${escapeHtml(post.gambarUrl)}" alt="${escapeHtml(post.judul)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImg(post.kategori || "Berita", "640x400")}';" class="w-full h-full object-cover" />`
+                : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-blue-50 text-primary/40">
+                    <i data-lucide="newspaper" class="w-12 h-12"></i>
+                  </div>`
+            }
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold ${catColor} shadow-xs">${escapeHtml(post.kategori || "Berita")}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-2">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>${formatDateId(post.tanggalPublikasi || post.createdAt)}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug line-clamp-2 mb-2">${escapeHtml(post.judul)}</h3>
+            <p class="text-sm text-slate-600 line-clamp-3 flex-1 leading-relaxed">${escapeHtml(post.ringkasan || post.konten || "")}</p>
+            <button type="button" data-open-post="${escapeHtml(post.id)}" class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover self-start">
+              <span>Baca Selengkapnya</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAchievementCard(item) {
+      const isPrestasi = item.tipe !== "Ekstrakurikuler";
+      return `
+        <article class="motion-card bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col">
+          ${
+            item.gambarUrl
+              ? `<div class="aspect-[16/10] bg-slate-100 overflow-hidden">
+                  <img src="${escapeHtml(item.gambarUrl)}" alt="${escapeHtml(item.judul)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImg(item.tipe || "Prestasi", "640x400")}';" class="w-full h-full object-cover" />
+                </div>`
+              : ""
+          }
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isPrestasi ? "bg-emerald-50 text-emeraldbrand" : "bg-primary-soft text-primary"}">
+                ${escapeHtml(item.tipe || "Prestasi")}
+              </span>
+              ${item.tahun ? `<span class="text-xs font-semibold text-slate-500">${escapeHtml(item.tahun)}</span>` : ""}
+            </div>
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug">${escapeHtml(item.judul)}</h3>
+            ${item.tingkatAtauJadwal ? `<p class="text-xs font-semibold text-primary mt-1.5">${escapeHtml(item.tingkatAtauJadwal)}</p>` : ""}
+            ${item.deskripsi ? `<p class="text-sm text-slate-600 mt-2.5 leading-relaxed flex-1">${escapeHtml(item.deskripsi)}</p>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGalleryCard(g) {
+      return `
+        <button type="button" data-open-gallery="${escapeHtml(g.id)}" class="motion-card group text-left bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden relative">
+            <img src="${escapeHtml(g.gambarUrl)}" alt="${escapeHtml(g.judul)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImg("Galeri", "640x480")}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            ${g.kategori ? `<span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">${escapeHtml(g.kategori)}</span>` : ""}
+          </div>
+          <div class="p-4">
+            <h3 class="font-bold text-slate-900 text-sm line-clamp-2">${escapeHtml(g.judul)}</h3>
+            <p class="text-xs text-slate-500 mt-1">${formatDateId(g.tanggal || g.createdAt)}</p>
+          </div>
+        </button>
+      `;
+    }
+
+    function bindHomeInteractiveEvents() {
+      document.querySelectorAll("[data-open-post]").forEach((btn) => {
+        btn.addEventListener("click", () => openPostDetailModal(btn.dataset.openPost));
+      });
+      document.querySelectorAll("[data-open-gallery]").forEach((btn) => {
+        btn.addEventListener("click", () => openGalleryLightbox(btn.dataset.openGallery));
+      });
+    }
+
+    /* ----- VIEW 2: PROFIL SEKOLAH ----- */
+    function renderProfilPage() {
+      const p = state.profile;
+      const schoolName = p?.namaSekolah?.trim() || "SDN Kesilir 02";
+      const misiList = Array.isArray(p?.misi) ? p.misi.filter((m) => m && m.trim()) : [];
+
+      return `
+        <section class="bg-white border-b border-slate-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Tentang Kami</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Profil Resmi ${escapeHtml(schoolName)}</h1>
+            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Mengenal lebih dekat identitas, visi, misi, dan sejarah penyelenggaraan pendidikan di ${escapeHtml(schoolName)}.</p>
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+          ${
+            !p
+              ? renderEmptyState(
+                  "school",
+                  "Profil Sekolah Belum Diisi",
+                  "Data identitas sekolah, Visi & Misi, serta sejarah singkat akan tampil di halaman ini setelah Admin menyimpannya pada Dashboard Admin."
+                )
+              : `
+                <!-- Identitas Sekolah -->
+                <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+                  <h2 class="text-lg font-extrabold text-slate-900 mb-5 flex items-center gap-2">
+                    <i data-lucide="building-2" class="w-5 h-5 text-primary"></i>
+                    <span>Identitas Satuan Pendidikan</span>
+                  </h2>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <span class="block text-xs font-semibold text-slate-500">Nama Sekolah</span>
+                      <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <span class="block text-xs font-semibold text-slate-500">NPSN</span>
+                      <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.npsn || "-")}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <span class="block text-xs font-semibold text-slate-500">Akreditasi</span>
+                      <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.akreditasi || "-")}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <span class="block text-xs font-semibold text-slate-500">Kepala Sekolah</span>
+                      <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.namaKepsek || "-")}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <span class="block text-xs font-semibold text-slate-500">Jam Operasional</span>
+                      <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.jamOperasional || "-")}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <span class="block text-xs font-semibold text-slate-500">Alamat Lengkap</span>
+                      <span class="block font-bold text-slate-900 mt-1">${escapeHtml(p.alamat || "-")}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Visi & Misi -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+                    <div class="w-11 h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center mb-4">
+                      <i data-lucide="compass" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="gsap-word-reveal text-xl font-extrabold text-slate-900 mb-3">Visi Sekolah</h2>
+                    <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                      ${p.visi ? formatMultiline(p.visi) : "<span class='text-slate-400 italic'>Visi belum diatur.</span>"}
+                    </p>
+                  </div>
+
+                  <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+                    <div class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center mb-4">
+                      <i data-lucide="target" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="gsap-word-reveal text-xl font-extrabold text-slate-900 mb-3">Misi Sekolah</h2>
+                    ${
+                      misiList.length > 0
+                        ? `<ol class="space-y-2.5 text-sm sm:text-base text-slate-700">
+                            ${misiList
+                              .map(
+                                (item, idx) => `
+                                <li class="flex items-start gap-3">
+                                  <span class="w-6 h-6 rounded-full bg-primary-soft text-primary text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                  <span class="leading-relaxed">${escapeHtml(item)}</span>
+                                </li>`
+                              )
+                              .join("")}
+                          </ol>`
+                        : `<p class="text-slate-400 italic text-sm">Misi belum diatur.</p>`
+                    }
+                  </div>
+                </div>
+
+                <!-- Sejarah Singkat -->
+                <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+                  <h2 class="gsap-word-reveal text-xl font-extrabold text-slate-900 mb-3">Sejarah Singkat Sekolah</h2>
+                  <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+                    ${p.sejarah ? formatMultiline(p.sejarah) : "<span class='text-slate-400 italic'>Sejarah singkat sekolah belum ditambahkan oleh Admin.</span>"}
+                  </p>
+                </div>
+              `
+          }
+        </section>
+      `;
+    }
+
+    /* ----- VIEW 3: DIREKTORI GURU & STAF ----- */
+    function renderGuruPage() {
+      const q = state.filters.teacherQuery.toLowerCase().trim();
+      const activeTeachers = state.teachers.filter((t) => t.aktif !== false);
+      const filtered = activeTeachers.filter(
+        (t) =>
+          !q ||
+          (t.nama || "").toLowerCase().includes(q) ||
+          (t.jabatan || "").toLowerCase().includes(q) ||
+          (t.bidang || "").toLowerCase().includes(q)
+      );
+
+      return `
+        <section class="bg-white border-b border-slate-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Pendidik &amp; Tenaga Kependidikan</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Direktori Guru &amp; Staf</h1>
+            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Daftar pendidik dan tenaga kependidikan aktif di SDN Kesilir 02.</p>
+
+            <div class="mt-6 max-w-md relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="input-search-guru" type="search" value="${escapeHtml(state.filters.teacherQuery)}" placeholder="Cari nama guru, jabatan, atau mata pelajaran..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          ${
+            filtered.length > 0
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                  ${filtered
+                    .map(
+                      (t) => `
+                    <article class="motion-card bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col text-center">
+                      <div class="aspect-[4/4] bg-slate-100 overflow-hidden">
+                        ${
+                          t.fotoUrl
+                            ? `<img src="${escapeHtml(t.fotoUrl)}" alt="${escapeHtml(t.nama)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImg(t.nama || "Guru", "400x400")}';" class="w-full h-full object-cover" />`
+                            : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-soft to-slate-100 text-primary/50">
+                                <i data-lucide="user-round" class="w-16 h-16"></i>
+                              </div>`
+                        }
+                      </div>
+                      <div class="p-5 flex-1 flex flex-col justify-center">
+                        <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(t.nama)}</h3>
+                        <p class="text-xs font-bold text-primary mt-1">${escapeHtml(t.jabatan || "Guru")}</p>
+                        ${t.bidang ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(t.bidang)}</p>` : ""}
+                      </div>
+                    </article>`
+                    )
+                    .join("")}
+                </div>`
+              : renderEmptyState(
+                  "users",
+                  activeTeachers.length === 0 ? "Data Guru & Staf Belum Tersedia" : "Tidak Ditemukan Hasil",
+                  activeTeachers.length === 0
+                    ? "Direktori guru dan staf akan tampil setelah ditambahkan melalui Dashboard Admin."
+                    : "Coba ubah kata kunci pencarian Anda."
+                )
+          }
+        </section>
+      `;
+    }
+
+    function bindGuruEvents() {
+      const input = document.getElementById("input-search-guru");
+      if (input) {
+        input.addEventListener("input", (e) => {
+          state.filters.teacherQuery = e.target.value;
+          renderPublicView();
+          const newInput = document.getElementById("input-search-guru");
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+          }
+        });
+      }
+    }
+
+    /* ----- VIEW 4: BERITA & PENGUMUMAN ----- */
+    function renderBeritaPage() {
+      const allPosts = getPublishedPosts();
+      const q = state.filters.postQuery.toLowerCase().trim();
+      const cat = state.filters.postCategory;
+      const categories = ["Semua", "Berita", "Pengumuman", "Agenda"];
+
+      const filtered = allPosts.filter((p) => {
+        const matchCat = cat === "Semua" || p.kategori === cat;
+        const matchQ =
+          !q ||
+          (p.judul || "").toLowerCase().includes(q) ||
+          (p.ringkasan || "").toLowerCase().includes(q) ||
+          (p.konten || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      return `
+        <section class="bg-white border-b border-slate-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Publikasi Resmi</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Berita &amp; Pengumuman</h1>
+            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Ikuti kabar kegiatan, informasi akademik, dan pengumuman resmi sekolah.</p>
+
+            <div class="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex flex-wrap gap-2">
+                ${categories
+                  .map(
+                    (c) => `
+                  <button type="button" data-post-cat="${c}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                      cat === c
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }">${c}</button>`
+                  )
+                  .join("")}
+              </div>
+              <div class="relative w-full md:w-72">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="input-search-post" type="search" value="${escapeHtml(state.filters.postQuery)}" placeholder="Cari judul atau isi berita..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          ${
+            filtered.length > 0
+              ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${filtered.map((post) => renderPostCard(post)).join("")}
+                </div>`
+              : renderEmptyState(
+                  "newspaper",
+                  allPosts.length === 0 ? "Belum Ada Berita Dipublikasikan" : "Berita Tidak Ditemukan",
+                  allPosts.length === 0
+                    ? "Belum ada artikel atau pengumuman berstatus terbit (published) di database."
+                    : "Tidak ada publikasi yang cocok dengan pencarian atau kategori yang dipilih."
+                )
+          }
+        </section>
+      `;
+    }
+
+    function bindBeritaEvents() {
+      document.querySelectorAll("[data-post-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filters.postCategory = btn.dataset.postCat;
+          renderPublicView();
+        });
+      });
+      const input = document.getElementById("input-search-post");
+      if (input) {
+        input.addEventListener("input", (e) => {
+          state.filters.postQuery = e.target.value;
+          renderPublicView();
+          const newInput = document.getElementById("input-search-post");
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+          }
+        });
+      }
+      document.querySelectorAll("[data-open-post]").forEach((btn) => {
+        btn.addEventListener("click", () => openPostDetailModal(btn.dataset.openPost));
+      });
+    }
+
+    function openPostDetailModal(postId) {
+      const post = state.posts.find((p) => p.id === postId);
+      if (!post) return;
+      const html = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary">${escapeHtml(post.kategori || "Berita")}</span>
+            <span class="text-slate-500 flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${formatDateId(post.tanggalPublikasi || post.createdAt)}</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">${escapeHtml(post.judul)}</h2>
+          ${
+            post.gambarUrl
+              ? `<img src="${escapeHtml(post.gambarUrl)}" alt="${escapeHtml(post.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Berita", "800x450")}';" class="w-full max-h-80 object-cover rounded-xl border border-slate-200" />`
+              : ""
+          }
+          <div class="text-sm sm:text-base text-slate-700 leading-relaxed pt-2">
+            ${formatMultiline(post.konten || post.ringkasan || "")}
+          </div>
+        </div>
+      `;
+      openModal(post.kategori || "Detail Publikasi", html, "max-w-3xl");
+    }
+
+    /* ----- VIEW 5: PRESTASI & EKSTRAKURIKULER ----- */
+    function renderPrestasiPage() {
+      const type = state.filters.achievementType;
+      const tabs = ["Semua", "Prestasi", "Ekstrakurikuler"];
+      const filtered = state.achievements.filter((a) => type === "Semua" || a.tipe === type);
+
+      return `
+        <section class="bg-white border-b border-slate-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="text-xs font-bold uppercase tracking-wider text-emeraldbrand">Karya &amp; Bakat Siswa</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Prestasi &amp; Ekstrakurikuler</h1>
+            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Daftar capaian prestasi siswa serta program ekstrakurikuler yang membina karakter dan kreativitas.</p>
+
+            <div class="mt-6 flex flex-wrap gap-2">
+              ${tabs
+                .map(
+                  (t) => `
+                <button type="button" data-ach-tab="${t}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                    type === t ? "bg-primary text-white shadow-xs" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }">${t}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          ${
+            filtered.length > 0
+              ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${filtered.map((item) => renderAchievementCard(item)).join("")}
+                </div>`
+              : renderEmptyState(
+                  "trophy",
+                  "Belum Ada Data Prestasi / Ekstrakurikuler",
+                  "Data prestasi dan kegiatan ekstrakurikuler akan tampil setelah ditambahkan oleh Admin."
+                )
+          }
+        </section>
+      `;
+    }
+
+    function bindPrestasiEvents() {
+      document.querySelectorAll("[data-ach-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filters.achievementType = btn.dataset.achTab;
+          renderPublicView();
+        });
+      });
+    }
+
+    /* ----- VIEW 6: GALERI KEGIATAN ----- */
+    function renderGaleriPage() {
+      const uniqueCats = Array.from(new Set(state.gallery.map((g) => g.kategori).filter(Boolean)));
+      const categories = ["Semua", ...uniqueCats];
+      const activeCat = categories.includes(state.filters.galleryCategory) ? state.filters.galleryCategory : "Semua";
+      const filtered = state.gallery.filter((g) => activeCat === "Semua" || g.kategori === activeCat);
+
+      return `
+        <section class="bg-white border-b border-slate-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="text-xs font-bold uppercase tracking-wider text-accent">Dokumentasi Visual</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Galeri Kegiatan Sekolah</h1>
+            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Dokumentasi momen belajar, upacara, lomba, dan kebersamaan warga SDN Kesilir 02.</p>
+
+            ${
+              categories.length > 1
+                ? `<div class="mt-6 flex flex-wrap gap-2">
+                    ${categories
+                      .map(
+                        (c) => `
+                      <button type="button" data-gal-cat="${escapeHtml(c)}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                          activeCat === c
+                            ? "bg-primary text-white shadow-xs"
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        }">${escapeHtml(c)}</button>`
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          ${
+            filtered.length > 0
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  ${filtered.map((g) => renderGalleryCard(g)).join("")}
+                </div>`
+              : renderEmptyState(
+                  "images",
+                  "Galeri Foto Masih Kosong",
+                  "Dokumentasi foto kegiatan sekolah akan tampil di sini setelah diunggah melalui Dashboard Admin."
+                )
+          }
+        </section>
+      `;
+    }
+
+    function bindGaleriEvents() {
+      document.querySelectorAll("[data-gal-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filters.galleryCategory = btn.dataset.galCat;
+          renderPublicView();
+        });
+      });
+      document.querySelectorAll("[data-open-gallery]").forEach((btn) => {
+        btn.addEventListener("click", () => openGalleryLightbox(btn.dataset.openGallery));
+      });
+    }
+
+    function openGalleryLightbox(galleryId) {
+      const item = state.gallery.find((g) => g.id === galleryId);
+      if (!item) return;
+      const html = `
+        <div class="space-y-4">
+          <img src="${escapeHtml(item.gambarUrl)}" alt="${escapeHtml(item.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Galeri", "900x600")}';" class="w-full max-h-[60vh] object-contain rounded-xl bg-slate-950" />
+          <div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-1">
+              ${item.kategori ? `<span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-bold">${escapeHtml(item.kategori)}</span>` : ""}
+              <span>${formatDateId(item.tanggal || item.createdAt)}</span>
+            </div>
+            <h4 class="text-lg font-bold text-slate-900">${escapeHtml(item.judul)}</h4>
+            ${item.deskripsi ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${formatMultiline(item.deskripsi)}</p>` : ""}
+          </div>
+        </div>
+      `;
+      openModal("Pratinjau Galeri", html, "max-w-3xl");
+    }
+
+    /* ----- VIEW 7: INFORMASI PPDB & KONTAK ----- */
+    function renderPpdbKontakPage() {
+      const p = state.profile;
+      const syaratList = Array.isArray(p?.ppdbSyarat) ? p.ppdbSyarat.filter((s) => s && s.trim()) : [];
+      const statusInfo = {
+        dibuka: { text: "Pendaftaran Dibuka", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+        segera: { text: "Segera Dibuka", cls: "bg-amber-50 text-amber-700 border-amber-200" },
+        ditutup: { text: "Pendaftaran Ditutup", cls: "bg-slate-100 text-slate-700 border-slate-200" },
+      }[p?.ppdbStatus] || { text: "Status Belum Diatur", cls: "bg-slate-100 text-slate-600 border-slate-200" };
+
+      return `
+        <section class="bg-white border-b border-slate-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <span class="text-xs font-bold uppercase tracking-wider text-accent">Layanan Informasi</span>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-slate-900 mt-1">Informasi PPDB &amp; Kontak Sekolah</h1>
+            <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">Panduan Penerimaan Peserta Didik Baru (PPDB) dan kanal komunikasi resmi SDN Kesilir 02.</p>
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Kolom Kiri: Info PPDB -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="clipboard-list" class="w-5 h-5 text-primary"></i>
+                    <span>Informasi PPDB</span>
+                  </h2>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold border ${statusInfo.cls}">${statusInfo.text}</span>
+                </div>
+
+                <div class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                  ${
+                    p?.ppdbInfo
+                      ? formatMultiline(p.ppdbInfo)
+                      : `<p class="text-slate-400 italic">Informasi jadwal dan alur PPDB belum diisi oleh Admin sekolah.</p>`
+                  }
+                </div>
+
+                <div class="pt-2 border-t border-slate-200">
+                  <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Persyaratan Umum</h3>
+                  ${
+                    syaratList.length > 0
+                      ? `<ul class="space-y-2.5 text-sm text-slate-700">
+                          ${syaratList
+                            .map(
+                              (s) => `
+                              <li class="flex items-start gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldbrand shrink-0 mt-0.5"></i>
+                                <span>${escapeHtml(s)}</span>
+                              </li>`
+                            )
+                            .join("")}
+                        </ul>`
+                      : `<p class="text-sm text-slate-400 italic">Daftar persyaratan belum ditambahkan.</p>`
+                  }
+                </div>
+              </div>
+
+              <!-- Kartu Kontak & Alamat -->
+              <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+                <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                  <i data-lucide="map-pin" class="w-5 h-5 text-accent"></i>
+                  <span>Alamat &amp; Layanan Informasi</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs font-semibold text-slate-500">Alamat Sekolah</span>
+                    <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.alamat || "Belum diatur oleh Admin")}</span>
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs font-semibold text-slate-500">Jam Operasional</span>
+                    <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.jamOperasional || "Belum diatur")}</span>
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs font-semibold text-slate-500">Telepon / WhatsApp</span>
+                    <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.telepon || "Belum diatur")}</span>
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="block text-xs font-semibold text-slate-500">Email Resmi</span>
+                    <span class="block font-semibold text-slate-900 mt-1">${escapeHtml(p?.email || "Belum diatur")}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Formulir Kirim Pesan ke Firestore -->
+            <div class="lg:col-span-5">
+              <div class="motion-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+                <h2 class="text-xl font-extrabold text-slate-900 mb-1">Kirim Pesan / Pertanyaan</h2>
+                <p class="text-sm text-slate-500 mb-6">Pesan Anda akan tersimpan aman dan dibaca langsung oleh Admin SDN Kesilir 02.</p>
+
+                <form id="public-contact-form" class="space-y-4" novalidate>
+                  <div>
+                    <label for="msg-nama" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Lengkap *</label>
+                    <input id="msg-nama" type="text" required minlength="2" maxlength="100" placeholder="Nama orang tua / pengirim" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+                  </div>
+                  <div>
+                    <label for="msg-kontak" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">No. HP / WhatsApp / Email *</label>
+                    <input id="msg-kontak" type="text" required minlength="5" maxlength="100" placeholder="08xx atau alamat email aktif" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+                  </div>
+                  <div>
+                    <label for="msg-subjek" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Subjek *</label>
+                    <input id="msg-subjek" type="text" required minlength="3" maxlength="150" placeholder="Contoh: Pertanyaan Jadwal PPDB" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+                  </div>
+                  <div>
+                    <label for="msg-pesan" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Isi Pesan * (min. 10 karakter)</label>
+                    <textarea id="msg-pesan" rows="4" required minlength="10" maxlength="2000" placeholder="Tulis pertanyaan atau pesan Anda secara jelas..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-y"></textarea>
+                  </div>
+
+                  <p id="contact-form-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl p-3"></p>
+
+                  <button id="btn-submit-contact" type="submit" class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Kirim Pesan</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindContactFormEvent() {
+      const form = document.getElementById("public-contact-form");
+      if (!form) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("contact-form-error");
+        const btn = document.getElementById("btn-submit-contact");
+        errBox.classList.add("hidden");
+
+        const namaPengirim = document.getElementById("msg-nama").value.trim();
+        const kontak = document.getElementById("msg-kontak").value.trim();
+        const subjek = document.getElementById("msg-subjek").value.trim();
+        const pesan = document.getElementById("msg-pesan").value.trim();
+
+        // Validasi ketat selaras dengan Firestore Security Rules
+        if (namaPengirim.length < 2 || namaPengirim.length > 100) {
+          errBox.textContent = "Nama lengkap harus antara 2 hingga 100 karakter.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (kontak.length < 5 || kontak.length > 100) {
+          errBox.textContent = "Nomor HP/WhatsApp atau Email minimal 5 karakter.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (subjek.length < 3 || subjek.length > 150) {
+          errBox.textContent = "Subjek pesan harus antara 3 hingga 150 karakter.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (pesan.length < 10 || pesan.length > 2000) {
+          errBox.textContent = "Isi pesan minimal 10 karakter dan maksimal 2000 karakter.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<span class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Mengirim...</span>`;
+
+        try {
+          await addDoc(collection(db, "messages"), {
+            namaPengirim,
+            kontak,
+            subjek,
+            pesan,
+            sudahDibaca: false,
+            createdAt: serverTimestamp(),
+          });
+          form.reset();
+          showToast("Pesan Anda berhasil dikirim ke pihak SDN Kesilir 02.", "success");
+        } catch (err) {
+          console.error("Gagal kirim pesan:", err);
+          errBox.textContent = "Gagal mengirim pesan (" + (err?.code || "error") + "). Pastikan Firestore Rules telah dipublikasikan.";
+          errBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Kirim Pesan</span>`;
+          refreshIcons();
+        }
+      });
+    }
+
+    /* =========================================================================
+       MODULE 6: ADMIN AUTHENTICATION & DASHBOARD RENDERERS
+       ========================================================================= */
+    async function verifyAdminDoc(user) {
+      try {
+        const snap = await getDoc(doc(db, "admins", user.uid));
+        if (snap.exists() && snap.data().active === true) {
+          return snap.data();
+        }
+        return null;
+      } catch (err) {
+        console.error("Verifikasi admins/{uid} gagal:", err);
+        return null;
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      state.currentUser = user;
+      if (user) {
+        const adminData = await verifyAdminDoc(user);
+        if (adminData) {
+          state.isAdmin = true;
+          state.adminProfile = adminData;
+          document.getElementById("admin-user-name").textContent = adminData.nama || "Admin Sekolah";
+          document.getElementById("admin-user-email").textContent = user.email || adminData.email || "-";
+          await Promise.all([loadPublicData(), loadAdminMessages()]);
+        } else {
+          state.isAdmin = false;
+          state.adminProfile = null;
+          await signOut(auth);
+          showToast("Akun ini tidak terdaftar sebagai Admin aktif di koleksi admins.", "error");
+        }
+      } else {
+        state.isAdmin = false;
+        state.adminProfile = null;
+        state.messages = [];
+      }
+      state.authResolved = true;
+      handleRouteChange();
+    });
+
+    /** Handler Form Login Admin */
+    document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const errBox = document.getElementById("login-error-box");
+      const errText = document.getElementById("login-error-text");
+      const btn = document.getElementById("btn-login-submit");
+
+      errBox.classList.add("hidden");
+
+      if (!email || !password) {
+        errText.textContent = "Email dan kata sandi wajib diisi.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Memverifikasi...</span>`;
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const adminData = await verifyAdminDoc(cred.user);
+        if (!adminData) {
+          await signOut(auth);
+          errText.textContent =
+            "Login berhasil di Authentication, tetapi UID Anda belum terdaftar dengan active: true pada koleksi Firestore admins.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        state.isAdmin = true;
+        state.adminProfile = adminData;
+        showToast("Selamat datang di Dashboard Admin SDN Kesilir 02.", "success");
+        window.location.hash = "#/admin";
+      } catch (err) {
+        console.error("Login gagal:", err);
+        let msg = "Email atau kata sandi tidak valid.";
+        if (err.code === "auth/too-many-requests") msg = "Terlalu banyak percobaan gagal. Coba beberapa saat lagi.";
+        else if (err.code === "auth/network-request-failed") msg = "Koneksi internet bermasalah.";
+        else if (err.code === "auth/unauthorized-domain") msg = "Domain ini belum ditambahkan ke Authorized Domains di Firebase Authentication.";
+        errText.textContent = msg;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Dashboard</span>`;
+        refreshIcons();
+      }
+    });
+
+    /** Toggle Show/Hide Password */
+    document.getElementById("btn-toggle-password").addEventListener("click", () => {
+      const inp = document.getElementById("login-password");
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      document.getElementById("btn-toggle-password").innerHTML = `<i data-lucide="${isPass ? "eye-off" : "eye"}" class="w-4 h-4"></i>`;
+      refreshIcons();
+    });
+
+    /** Logout Admin */
+    document.getElementById("btn-admin-logout").addEventListener("click", async () => {
+      const ok = await showConfirm({
+        title: "Keluar dari Dashboard?",
+        message: "Sesi admin Anda akan diakhiri dan Anda akan kembali ke halaman publik website.",
+        okLabel: "Ya, Logout",
+      });
+      if (!ok) return;
+      await signOut(auth);
+      showToast("Anda berhasil logout.", "info");
+      window.location.hash = "#/beranda";
+    });
+
+    /** Render Konten Dashboard Admin Berdasarkan Tab Aktif */
+    function renderAdminContent() {
+      const container = document.getElementById("admin-content");
+      const titleMap = {
+        dashboard: "Ringkasan Dashboard",
+        profil: "Pengaturan Profil Sekolah & PPDB",
+        posts: "Kelola Berita & Pengumuman",
+        teachers: "Kelola Direktori Guru & Staf",
+        achievements: "Kelola Prestasi & Ekstrakurikuler",
+        gallery: "Kelola Galeri Kegiatan",
+        messages: "Kotak Masuk Pesan Pengunjung",
+      };
+      document.getElementById("admin-page-title").textContent = titleMap[state.adminTab] || "Dashboard Admin";
+
+      // Highlight tombol sidebar aktif
+      document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+        const active = btn.dataset.adminTab === state.adminTab;
+        btn.classList.toggle("bg-primary", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("text-slate-300", !active);
+      });
+
+      switch (state.adminTab) {
+        case "profil":
+          container.innerHTML = renderAdminProfilTab();
+          bindAdminProfilForm();
+          break;
+        case "posts":
+          container.innerHTML = renderAdminPostsTab();
+          bindAdminPostsEvents();
+          break;
+        case "teachers":
+          container.innerHTML = renderAdminTeachersTab();
+          bindAdminTeachersEvents();
+          break;
+        case "achievements":
+          container.innerHTML = renderAdminAchievementsTab();
+          bindAdminAchievementsEvents();
+          break;
+        case "gallery":
+          container.innerHTML = renderAdminGalleryTab();
+          bindAdminGalleryEvents();
+          break;
+        case "messages":
+          container.innerHTML = renderAdminMessagesTab();
+          bindAdminMessagesEvents();
+          break;
+        case "dashboard":
+        default:
+          container.innerHTML = renderAdminOverviewTab();
+          bindAdminOverviewEvents();
+          break;
+      }
+
+      refreshIcons();
+    }
+
+    /* ----- ADMIN TAB 1: RINGKASAN ----- */
+    function renderAdminOverviewTab() {
+      const unread = state.messages.filter((m) => !m.sudahDibaca).length;
+      const publishedCount = state.posts.filter((p) => p.status === "published").length;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Selamat datang, ${escapeHtml(state.adminProfile?.nama || "Admin")}</h3>
+              <p class="text-sm text-slate-500 mt-0.5">Kelola seluruh konten resmi website SDN Kesilir 02 secara langsung ke Cloud Firestore.</p>
+            </div>
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold self-start sm:self-center">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Firestore Terhubung
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <span class="text-xs font-semibold text-slate-500">Berita &amp; Pengumuman</span>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.posts.length}</p>
+              <span class="text-[11px] text-emerald-600 font-semibold">${publishedCount} diterbitkan</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <span class="text-xs font-semibold text-slate-500">Guru &amp; Staf</span>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.teachers.length}</p>
+              <span class="text-[11px] text-slate-400">Total tercatat</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <span class="text-xs font-semibold text-slate-500">Prestasi &amp; Ekskul</span>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.achievements.length}</p>
+              <span class="text-[11px] text-slate-400">Total tercatat</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <span class="text-xs font-semibold text-slate-500">Foto Galeri</span>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.gallery.length}</p>
+              <span class="text-[11px] text-slate-400">Dokumentasi</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <span class="text-xs font-semibold text-slate-500">Pesan Masuk</span>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.messages.length}</p>
+              <span class="text-[11px] ${unread > 0 ? "text-accent font-bold" : "text-slate-400"}">${unread} belum dibaca</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+            <h4 class="font-bold text-slate-900 text-sm mb-4">Aksi Cepat</h4>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" data-quick-tab="profil" class="px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary-hover transition">Atur Profil Sekolah</button>
+              <button type="button" id="btn-quick-new-post" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">+ Tulis Berita Baru</button>
+              <button type="button" data-quick-tab="teachers" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-200 transition">Kelola Guru &amp; Staf</button>
+              <button type="button" data-quick-tab="messages" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-200 transition">Buka Pesan Masuk</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindAdminOverviewEvents() {
+      document.querySelectorAll("[data-quick-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.adminTab = btn.dataset.quickTab;
+          renderAdminContent();
+        });
+      });
+      const quickPost = document.getElementById("btn-quick-new-post");
+      if (quickPost) {
+        quickPost.addEventListener("click", () => openPostFormModal(null));
+      }
+    }
+
+    /* ----- ADMIN TAB 2: PROFIL SEKOLAH & PPDB ----- */
+    function renderAdminProfilTab() {
+      const p = state.profile || {};
+      const misiText = Array.isArray(p.misi) ? p.misi.join("\n") : "";
+      const syaratText = Array.isArray(p.ppdbSyarat) ? p.ppdbSyarat.join("\n") : "";
+
+      return `
+        <form id="admin-profil-form" class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Identitas &amp; Kontak Sekolah</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah *</label>
+                <input name="namaSekolah" type="text" required value="${escapeHtml(p.namaSekolah || "SDN Kesilir 02")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPSN</label>
+                <input name="npsn" type="text" value="${escapeHtml(p.npsn || "")}" placeholder="Contoh: 2052xxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Akreditasi</label>
+                <input name="akreditasi" type="text" value="${escapeHtml(p.akreditasi || "")}" placeholder="Contoh: A / B" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jam Operasional</label>
+                <input name="jamOperasional" type="text" value="${escapeHtml(p.jamOperasional || "")}" placeholder="Senin - Sabtu, 07.00 - 13.00 WIB" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Telepon / WhatsApp</label>
+                <input name="telepon" type="text" value="${escapeHtml(p.telepon || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email Resmi Sekolah</label>
+                <input name="email" type="email" value="${escapeHtml(p.email || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Deskripsi Singkat Beranda</label>
+                <input name="tagline" type="text" value="${escapeHtml(p.tagline || "")}" placeholder="Mewujudkan generasi cerdas, berkarakter, dan berakhlak mulia." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap</label>
+                <textarea name="alamat" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.alamat || "")}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Foto Utama Beranda (Hero — https://)</label>
+                <input name="heroImageUrl" type="url" value="${escapeHtml(p.heroImageUrl || "")}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Sambutan Kepala Sekolah, Visi, Misi &amp; Sejarah</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+                <input name="namaKepsek" type="text" value="${escapeHtml(p.namaKepsek || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Foto Kepala Sekolah (https://)</label>
+                <input name="fotoKepsekUrl" type="url" value="${escapeHtml(p.fotoKepsekUrl || "")}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sambutan Kepala Sekolah</label>
+                <textarea name="sambutanKepsek" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.sambutanKepsek || "")}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Visi Sekolah</label>
+                <textarea name="visi" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.visi || "")}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Misi Sekolah (Tulis 1 poin per baris)</label>
+                <textarea name="misi" rows="4" placeholder="Misi pertama&#10;Misi kedua" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(misiText)}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sejarah Singkat Sekolah</label>
+                <textarea name="sejarah" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.sejarah || "")}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Pengaturan Informasi PPDB</h3>
+            <div class="grid grid-cols-1 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Status PPDB</label>
+                <select name="ppdbStatus" class="w-full sm:w-64 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="dibuka" ${p.ppdbStatus === "dibuka" ? "selected" : ""}>Dibuka</option>
+                  <option value="segera" ${p.ppdbStatus === "segera" ? "selected" : ""}>Segera Dibuka</option>
+                  <option value="ditutup" ${!p.ppdbStatus || p.ppdbStatus === "ditutup" ? "selected" : ""}>Ditutup</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Jadwal PPDB</label>
+                <textarea name="ppdbInfo" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.ppdbInfo || "")}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Persyaratan PPDB (Tulis 1 syarat per baris)</label>
+                <textarea name="ppdbSyarat" rows="4" placeholder="Fotokopi Akta Kelahiran&#10;Fotokopi Kartu Keluarga" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(syaratText)}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btn-save-profil" type="submit" class="px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-sm flex items-center gap-2 transition disabled:opacity-60">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Simpan Perubahan Profil</span>
+            </button>
+          </div>
+        </form>
+      `;
+    }
+
+    function bindAdminProfilForm() {
+      const form = document.getElementById("admin-profil-form");
+      if (!form) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const heroImageUrl = fd.get("heroImageUrl").toString().trim();
+        const fotoKepsekUrl = fd.get("fotoKepsekUrl").toString().trim();
+
+        if (!isValidHttpUrl(heroImageUrl) || !isValidHttpUrl(fotoKepsekUrl)) {
+          showToast("Format URL gambar harus diawali https:// atau http://", "error");
+          return;
+        }
+
+        const btn = document.getElementById("btn-save-profil");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        const payload = {
+          namaSekolah: fd.get("namaSekolah").toString().trim() || "SDN Kesilir 02",
+          npsn: fd.get("npsn").toString().trim(),
+          akreditasi: fd.get("akreditasi").toString().trim(),
+          jamOperasional: fd.get("jamOperasional").toString().trim(),
+          telepon: fd.get("telepon").toString().trim(),
+          email: fd.get("email").toString().trim(),
+          tagline: fd.get("tagline").toString().trim(),
+          alamat: fd.get("alamat").toString().trim(),
+          heroImageUrl,
+          namaKepsek: fd.get("namaKepsek").toString().trim(),
+          fotoKepsekUrl,
+          sambutanKepsek: fd.get("sambutanKepsek").toString().trim(),
+          visi: fd.get("visi").toString().trim(),
+          misi: fd
+            .get("misi")
+            .toString()
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          sejarah: fd.get("sejarah").toString().trim(),
+          ppdbStatus: fd.get("ppdbStatus").toString(),
+          ppdbInfo: fd.get("ppdbInfo").toString().trim(),
+          ppdbSyarat: fd
+            .get("ppdbSyarat")
+            .toString()
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          updatedAt: serverTimestamp(),
+          updatedBy: state.currentUser?.uid || "",
+        };
+
+        try {
+          await setDoc(doc(db, "school_profile", "main"), payload, { merge: true });
+          await loadPublicData();
+          showToast("Profil sekolah & informasi PPDB berhasil disimpan.", "success");
+        } catch (err) {
+          console.error(err);
+          showToast("Gagal menyimpan profil: " + (err?.code || err.message), "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan Profil</span>`;
+          refreshIcons();
+        }
+      });
+    }
+
+    /* ----- ADMIN TAB 3: BERITA & PENGUMUMAN ----- */
+    function renderAdminPostsTab() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm text-slate-600">Total ${state.posts.length} berita dan pengumuman.</p>
+            <button id="btn-add-post" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Berita</span>
+            </button>
+          </div>
+
+          ${
+            state.posts.length === 0
+              ? renderEmptyState("newspaper", "Belum Ada Berita", "Klik tombol 'Tambah Berita' untuk mempublikasikan artikel atau pengumuman pertama.")
+              : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                      <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                        <tr>
+                          <th class="px-4 py-3">Judul</th>
+                          <th class="px-4 py-3">Kategori</th>
+                          <th class="px-4 py-3">Tanggal</th>
+                          <th class="px-4 py-3">Status</th>
+                          <th class="px-4 py-3 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${state.posts
+                          .map(
+                            (p) => `
+                          <tr class="hover:bg-slate-50/70">
+                            <td class="px-4 py-3 font-semibold text-slate-900 max-w-xs truncate">${escapeHtml(p.judul)}</td>
+                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(p.kategori)}</span></td>
+                            <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${formatDateId(p.tanggalPublikasi || p.createdAt)}</td>
+                            <td class="px-4 py-3">
+                              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                p.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+                              }">${p.status === "published" ? "Terbit" : "Draf"}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                              <button type="button" data-edit-post="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
+                              <button type="button" data-del-post="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                            </td>
+                          </tr>`
+                          )
+                          .join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function bindAdminPostsEvents() {
+      document.getElementById("btn-add-post")?.addEventListener("click", () => openPostFormModal(null));
+      document.querySelectorAll("[data-edit-post]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.posts.find((p) => p.id === btn.dataset.editPost);
+          openPostFormModal(item || null);
+        });
+      });
+      document.querySelectorAll("[data-del-post]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirm({
+            title: "Hapus Berita?",
+            message: "Data berita/pengumuman yang dihapus tidak dapat dikembalikan.",
+          });
+          if (!ok) return;
+          try {
+            await deleteDoc(doc(db, "posts", btn.dataset.delPost));
+            showToast("Berita berhasil dihapus.", "success");
+            await loadPublicData();
+          } catch (err) {
+            showToast("Gagal menghapus: " + (err?.code || err.message), "error");
+          }
+        });
+      });
+    }
+
+    function openPostFormModal(item) {
+      const isEdit = Boolean(item);
+      const today = new Date().toISOString().split("T")[0];
+      const html = `
+        <form id="modal-post-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Judul *</label>
+            <input name="judul" type="text" required value="${escapeHtml(item?.judul || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+              <select name="kategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Berita" ${item?.kategori === "Berita" ? "selected" : ""}>Berita</option>
+                <option value="Pengumuman" ${item?.kategori === "Pengumuman" ? "selected" : ""}>Pengumuman</option>
+                <option value="Agenda" ${item?.kategori === "Agenda" ? "selected" : ""}>Agenda</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+              <input name="tanggalPublikasi" type="date" value="${escapeHtml(item?.tanggalPublikasi || today)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+              <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbit (Publik)</option>
+                <option value="draft" ${item?.status === "draft" ? "selected" : ""}>Draf (Privat)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">URL Gambar Sampul (Opsional — https://)</label>
+            <input name="gambarUrl" type="url" value="${escapeHtml(item?.gambarUrl || "")}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Singkat *</label>
+            <textarea name="ringkasan" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(item?.ringkasan || "")}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Isi Lengkap *</label>
+            <textarea name="konten" rows="6" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(item?.konten || "")}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">${isEdit ? "Simpan Perubahan" : "Publikasikan"}</button>
+          </div>
+        </form>
+      `;
+
+      openModal(isEdit ? "Edit Berita / Pengumuman" : "Tambah Berita / Pengumuman", html);
+      document.getElementById("btn-cancel-modal-form").addEventListener("click", closeModal);
+
+      document.getElementById("modal-post-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const gambarUrl = fd.get("gambarUrl").toString().trim();
+        if (!isValidHttpUrl(gambarUrl)) {
+          showToast("URL gambar tidak valid.", "error");
+          return;
+        }
+        const btn = document.getElementById("btn-save-modal-form");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        const data = {
+          judul: fd.get("judul").toString().trim(),
+          kategori: fd.get("kategori").toString(),
+          tanggalPublikasi: fd.get("tanggalPublikasi").toString(),
+          status: fd.get("status").toString(),
+          gambarUrl,
+          ringkasan: fd.get("ringkasan").toString().trim(),
+          konten: fd.get("konten").toString().trim(),
+          updatedAt: serverTimestamp(),
+          authorUid: state.currentUser?.uid || "",
+        };
+
+        try {
+          if (isEdit) {
+            await updateDoc(doc(db, "posts", item.id), data);
+            showToast("Berita berhasil diperbarui.", "success");
+          } else {
+            data.createdAt = serverTimestamp();
+            await addDoc(collection(db, "posts"), data);
+            showToast("Berita baru berhasil disimpan.", "success");
+          }
+          closeModal();
+          await loadPublicData();
+        } catch (err) {
+          showToast("Gagal menyimpan: " + (err?.code || err.message), "error");
+          btn.disabled = false;
+          btn.textContent = isEdit ? "Simpan Perubahan" : "Publikasikan";
+        }
+      });
+    }
+
+    /* ----- ADMIN TAB 4: GURU & STAF ----- */
+    function renderAdminTeachersTab() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm text-slate-600">Total ${state.teachers.length} pendidik &amp; tenaga kependidikan.</p>
+            <button id="btn-add-teacher" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Guru / Staf</span>
+            </button>
+          </div>
+
+          ${
+            state.teachers.length === 0
+              ? renderEmptyState("users", "Belum Ada Data Guru & Staf", "Tambahkan daftar pendidik dan staf SDN Kesilir 02 melalui tombol di atas.")
+              : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                      <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                        <tr>
+                          <th class="px-4 py-3">Urutan</th>
+                          <th class="px-4 py-3">Nama</th>
+                          <th class="px-4 py-3">Jabatan</th>
+                          <th class="px-4 py-3">Bidang / Kelas</th>
+                          <th class="px-4 py-3 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${state.teachers
+                          .map(
+                            (t) => `
+                          <tr class="hover:bg-slate-50/70">
+                            <td class="px-4 py-3 text-slate-500 font-semibold">${escapeHtml(t.urutan ?? "-")}</td>
+                            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(t.nama)}</td>
+                            <td class="px-4 py-3 text-slate-700">${escapeHtml(t.jabatan)}</td>
+                            <td class="px-4 py-3 text-slate-500">${escapeHtml(t.bidang || "-")}</td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                              <button type="button" data-edit-teacher="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
+                              <button type="button" data-del-teacher="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                            </td>
+                          </tr>`
+                          )
+                          .join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function bindAdminTeachersEvents() {
+      document.getElementById("btn-add-teacher")?.addEventListener("click", () => openTeacherFormModal(null));
+      document.querySelectorAll("[data-edit-teacher]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.teachers.find((t) => t.id === btn.dataset.editTeacher);
+          openTeacherFormModal(item || null);
+        });
+      });
+      document.querySelectorAll("[data-del-teacher]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirm({
+            title: "Hapus Data Guru/Staf?",
+            message: "Data ini akan dihapus permanen dari direktori sekolah.",
+          });
+          if (!ok) return;
+          try {
+            await deleteDoc(doc(db, "teachers", btn.dataset.delTeacher));
+            showToast("Data guru/staf dihapus.", "success");
+            await loadPublicData();
+          } catch (err) {
+            showToast("Gagal menghapus: " + (err?.code || err.message), "error");
+          }
+        });
+      });
+    }
+
+    function openTeacherFormModal(item) {
+      const isEdit = Boolean(item);
+      const html = `
+        <form id="modal-teacher-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap &amp; Gelar *</label>
+            <input name="nama" type="text" required value="${escapeHtml(item?.nama || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan *</label>
+              <input name="jabatan" type="text" required value="${escapeHtml(item?.jabatan || "")}" placeholder="Contoh: Guru Kelas IV" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Bidang / Keterangan</label>
+              <input name="bidang" type="text" value="${escapeHtml(item?.bidang || "")}" placeholder="Contoh: Wali Kelas / PJOK / Operator" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Urut Tampil</label>
+              <input name="urutan" type="number" min="1" value="${escapeHtml(item?.urutan ?? state.teachers.length + 1)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Status Tampil</label>
+              <select name="aktif" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="true" ${item?.aktif !== false ? "selected" : ""}>Aktif (Tampil di Website)</option>
+                <option value="false" ${item?.aktif === false ? "selected" : ""}>Nonaktif (Sembunyikan)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">URL Foto Profil (Opsional — https://)</label>
+            <input name="fotoUrl" type="url" value="${escapeHtml(item?.fotoUrl || "")}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">Simpan</button>
+          </div>
+        </form>
+      `;
+
+      openModal(isEdit ? "Edit Data Guru / Staf" : "Tambah Guru / Staf", html);
+      document.getElementById("btn-cancel-modal-form").addEventListener("click", closeModal);
+
+      document.getElementById("modal-teacher-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const fotoUrl = fd.get("fotoUrl").toString().trim();
+        if (!isValidHttpUrl(fotoUrl)) {
+          showToast("URL foto tidak valid.", "error");
+          return;
+        }
+        const btn = document.getElementById("btn-save-modal-form");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        const data = {
+          nama: fd.get("nama").toString().trim(),
+          jabatan: fd.get("jabatan").toString().trim(),
+          bidang: fd.get("bidang").toString().trim(),
+          urutan: Number(fd.get("urutan")) || 99,
+          aktif: fd.get("aktif").toString() === "true",
+          fotoUrl,
+          updatedAt: serverTimestamp(),
+        };
+
+        try {
+          if (isEdit) {
+            await updateDoc(doc(db, "teachers", item.id), data);
+            showToast("Data guru berhasil diperbarui.", "success");
+          } else {
+            data.createdAt = serverTimestamp();
+            await addDoc(collection(db, "teachers"), data);
+            showToast("Data guru berhasil ditambahkan.", "success");
+          }
+          closeModal();
+          await loadPublicData();
+        } catch (err) {
+          showToast("Gagal menyimpan: " + (err?.code || err.message), "error");
+          btn.disabled = false;
+          btn.textContent = "Simpan";
+        }
+      });
+    }
+
+    /* ----- ADMIN TAB 5: PRESTASI & EKSTRAKURIKULER ----- */
+    function renderAdminAchievementsTab() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm text-slate-600">Total ${state.achievements.length} data prestasi &amp; ekstrakurikuler.</p>
+            <button id="btn-add-ach" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Data</span>
+            </button>
+          </div>
+
+          ${
+            state.achievements.length === 0
+              ? renderEmptyState("trophy", "Belum Ada Data Prestasi / Ekskul", "Tambahkan catatan kejuaraan siswa atau daftar kegiatan ekstrakurikuler sekolah.")
+              : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                      <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                        <tr>
+                          <th class="px-4 py-3">Tipe</th>
+                          <th class="px-4 py-3">Judul</th>
+                          <th class="px-4 py-3">Tingkat / Jadwal</th>
+                          <th class="px-4 py-3">Tahun</th>
+                          <th class="px-4 py-3 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${state.achievements
+                          .map(
+                            (a) => `
+                          <tr class="hover:bg-slate-50/70">
+                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.tipe === "Ekstrakurikuler" ? "bg-primary-soft text-primary" : "bg-emerald-50 text-emeraldbrand"}">${escapeHtml(a.tipe)}</span></td>
+                            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(a.judul)}</td>
+                            <td class="px-4 py-3 text-slate-600">${escapeHtml(a.tingkatAtauJadwal || "-")}</td>
+                            <td class="px-4 py-3 text-slate-500">${escapeHtml(a.tahun || "-")}</td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                              <button type="button" data-edit-ach="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
+                              <button type="button" data-del-ach="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                            </td>
+                          </tr>`
+                          )
+                          .join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function bindAdminAchievementsEvents() {
+      document.getElementById("btn-add-ach")?.addEventListener("click", () => openAchievementFormModal(null));
+      document.querySelectorAll("[data-edit-ach]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.achievements.find((a) => a.id === btn.dataset.editAch);
+          openAchievementFormModal(item || null);
+        });
+      });
+      document.querySelectorAll("[data-del-ach]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirm({
+            title: "Hapus Data?",
+            message: "Data prestasi atau ekstrakurikuler ini akan dihapus permanen.",
+          });
+          if (!ok) return;
+          try {
+            await deleteDoc(doc(db, "achievements", btn.dataset.delAch));
+            showToast("Data berhasil dihapus.", "success");
+            await loadPublicData();
+          } catch (err) {
+            showToast("Gagal menghapus: " + (err?.code || err.message), "error");
+          }
+        });
+      });
+    }
+
+    function openAchievementFormModal(item) {
+      const isEdit = Boolean(item);
+      const html = `
+        <form id="modal-ach-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tipe *</label>
+              <select name="tipe" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Prestasi" ${!item || item.tipe === "Prestasi" ? "selected" : ""}>Prestasi</option>
+                <option value="Ekstrakurikuler" ${item?.tipe === "Ekstrakurikuler" ? "selected" : ""}>Ekstrakurikuler</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tahun</label>
+              <input name="tahun" type="text" value="${escapeHtml(item?.tahun || new Date().getFullYear())}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Prestasi / Ekstrakurikuler *</label>
+            <input name="judul" type="text" required value="${escapeHtml(item?.judul || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tingkat Lomba / Jadwal Latihan</label>
+            <input name="tingkatAtauJadwal" type="text" value="${escapeHtml(item?.tingkatAtauJadwal || "")}" placeholder="Contoh: Tingkat Kabupaten / Setiap Jumat 14.00 WIB" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">URL Foto (Opsional — https://)</label>
+            <input name="gambarUrl" type="url" value="${escapeHtml(item?.gambarUrl || "")}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi</label>
+            <textarea name="deskripsi" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(item?.deskripsi || "")}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">Simpan</button>
+          </div>
+        </form>
+      `;
+
+      openModal(isEdit ? "Edit Prestasi / Ekskul" : "Tambah Prestasi / Ekskul", html);
+      document.getElementById("btn-cancel-modal-form").addEventListener("click", closeModal);
+
+      document.getElementById("modal-ach-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const gambarUrl = fd.get("gambarUrl").toString().trim();
+        if (!isValidHttpUrl(gambarUrl)) {
+          showToast("URL gambar tidak valid.", "error");
+          return;
+        }
+        const btn = document.getElementById("btn-save-modal-form");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        const data = {
+          tipe: fd.get("tipe").toString(),
+          judul: fd.get("judul").toString().trim(),
+          tingkatAtauJadwal: fd.get("tingkatAtauJadwal").toString().trim(),
+          tahun: fd.get("tahun").toString().trim(),
+          gambarUrl,
+          deskripsi: fd.get("deskripsi").toString().trim(),
+          updatedAt: serverTimestamp(),
+        };
+
+        try {
+          if (isEdit) {
+            await updateDoc(doc(db, "achievements", item.id), data);
+            showToast("Data berhasil diperbarui.", "success");
+          } else {
+            data.createdAt = serverTimestamp();
+            await addDoc(collection(db, "achievements"), data);
+            showToast("Data berhasil ditambahkan.", "success");
+          }
+          closeModal();
+          await loadPublicData();
+        } catch (err) {
+          showToast("Gagal menyimpan: " + (err?.code || err.message), "error");
+          btn.disabled = false;
+          btn.textContent = "Simpan";
+        }
+      });
+    }
+
+    /* ----- ADMIN TAB 6: GALERI KEGIATAN ----- */
+    function renderAdminGalleryTab() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm text-slate-600">Total ${state.gallery.length} foto dokumentasi.</p>
+            <button id="btn-add-gallery" type="button" class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Foto Galeri</span>
+            </button>
+          </div>
+
+          ${
+            state.gallery.length === 0
+              ? renderEmptyState("images", "Galeri Masih Kosong", "Tambahkan URL foto kegiatan sekolah untuk ditampilkan di halaman Galeri.")
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  ${state.gallery
+                    .map(
+                      (g) => `
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                      <img src="${escapeHtml(g.gambarUrl)}" alt="${escapeHtml(g.judul)}" onerror="this.onerror=null;this.src='${placeholderImg("Galeri", "600x400")}';" class="w-full h-44 object-cover bg-slate-100" />
+                      <div class="p-4 flex-1 flex flex-col">
+                        <span class="text-[11px] font-bold text-primary uppercase">${escapeHtml(g.kategori || "Kegiatan")}</span>
+                        <h4 class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(g.judul)}</h4>
+                        <p class="text-xs text-slate-500 mt-1 flex-1">${formatDateId(g.tanggal || g.createdAt)}</p>
+                        <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
+                          <button type="button" data-edit-gal="${escapeHtml(g.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
+                          <button type="button" data-del-gal="${escapeHtml(g.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                        </div>
+                      </div>
+                    </div>`
+                    )
+                    .join("")}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function bindAdminGalleryEvents() {
+      document.getElementById("btn-add-gallery")?.addEventListener("click", () => openGalleryFormModal(null));
+      document.querySelectorAll("[data-edit-gal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.gallery.find((g) => g.id === btn.dataset.editGal);
+          openGalleryFormModal(item || null);
+        });
+      });
+      document.querySelectorAll("[data-del-gal]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirm({
+            title: "Hapus Foto Galeri?",
+            message: "Foto dokumentasi ini akan dihapus dari website.",
+          });
+          if (!ok) return;
+          try {
+            await deleteDoc(doc(db, "gallery", btn.dataset.delGal));
+            showToast("Foto galeri dihapus.", "success");
+            await loadPublicData();
+          } catch (err) {
+            showToast("Gagal menghapus: " + (err?.code || err.message), "error");
+          }
+        });
+      });
+    }
+
+    function openGalleryFormModal(item) {
+      const isEdit = Boolean(item);
+      const today = new Date().toISOString().split("T")[0];
+      const html = `
+        <form id="modal-gal-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Judul Kegiatan *</label>
+            <input name="judul" type="text" required value="${escapeHtml(item?.judul || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+              <input name="kategori" type="text" value="${escapeHtml(item?.kategori || "Kegiatan Sekolah")}" placeholder="Contoh: Upacara / Lomba / KBM" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+              <input name="tanggal" type="date" value="${escapeHtml(item?.tanggal || today)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">URL Gambar * (https://)</label>
+            <input name="gambarUrl" type="url" required value="${escapeHtml(item?.gambarUrl || "")}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Singkat</label>
+            <textarea name="deskripsi" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(item?.deskripsi || "")}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-modal-form" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+            <button type="submit" id="btn-save-modal-form" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold">Simpan</button>
+          </div>
+        </form>
+      `;
+
+      openModal(isEdit ? "Edit Foto Galeri" : "Tambah Foto Galeri", html);
+      document.getElementById("btn-cancel-modal-form").addEventListener("click", closeModal);
+
+      document.getElementById("modal-gal-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const gambarUrl = fd.get("gambarUrl").toString().trim();
+        if (!gambarUrl || !isValidHttpUrl(gambarUrl)) {
+          showToast("URL gambar wajib diisi dan berformat https:// atau http://", "error");
+          return;
+        }
+        const btn = document.getElementById("btn-save-modal-form");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        const data = {
+          judul: fd.get("judul").toString().trim(),
+          kategori: fd.get("kategori").toString().trim() || "Kegiatan",
+          tanggal: fd.get("tanggal").toString(),
+          gambarUrl,
+          deskripsi: fd.get("deskripsi").toString().trim(),
+        };
+
+        try {
+          if (isEdit) {
+            await updateDoc(doc(db, "gallery", item.id), data);
+            showToast("Foto galeri diperbarui.", "success");
+          } else {
+            data.createdAt = serverTimestamp();
+            await addDoc(collection(db, "gallery"), data);
+            showToast("Foto galeri ditambahkan.", "success");
+          }
+          closeModal();
+          await loadPublicData();
+        } catch (err) {
+          showToast("Gagal menyimpan: " + (err?.code || err.message), "error");
+          btn.disabled = false;
+          btn.textContent = "Simpan";
+        }
+      });
+    }
+
+    /* ----- ADMIN TAB 7: KOTAK MASUK PESAN ----- */
+    function renderAdminMessagesTab() {
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-slate-600">Total ${state.messages.length} pesan dari formulir kontak website.</p>
+            <button id="btn-refresh-messages" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Muat Ulang</span>
+            </button>
+          </div>
+
+          ${
+            state.messages.length === 0
+              ? renderEmptyState("inbox", "Kotak Masuk Kosong", "Pesan yang dikirim pengunjung melalui halaman PPDB & Kontak akan muncul di sini.")
+              : `<div class="space-y-3">
+                  ${state.messages
+                    .map(
+                      (m) => `
+                    <div class="bg-white rounded-2xl border ${m.sudahDibaca ? "border-slate-200" : "border-primary/40 ring-1 ring-primary/10"} p-5">
+                      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="space-y-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            ${!m.sudahDibaca ? `<span class="px-2 py-0.5 rounded-full bg-accent text-white text-[10px] font-bold uppercase">Baru</span>` : ""}
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(m.subjek)}</h4>
+                          </div>
+                          <p class="text-xs text-slate-500">
+                            Dari <strong class="text-slate-700">${escapeHtml(m.namaPengirim)}</strong> (${escapeHtml(m.kontak)}) • ${formatDateId(m.createdAt)}
+                          </p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" data-toggle-read="${escapeHtml(m.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                            ${m.sudahDibaca ? "Tandai Belum Dibaca" : "Tandai Dibaca"}
+                          </button>
+                          <button type="button" data-del-msg="${escapeHtml(m.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Hapus</button>
+                        </div>
+                      </div>
+                      <p class="text-sm text-slate-700 mt-3 pt-3 border-t border-slate-100 leading-relaxed">${formatMultiline(m.pesan)}</p>
+                    </div>`
+                    )
+                    .join("")}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function bindAdminMessagesEvents() {
+      document.getElementById("btn-refresh-messages")?.addEventListener("click", async () => {
+        await loadAdminMessages();
+        renderAdminContent();
+        showToast("Kotak masuk diperbarui.", "info");
+      });
+      document.querySelectorAll("[data-toggle-read]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const msg = state.messages.find((m) => m.id === btn.dataset.toggleRead);
+          if (!msg) return;
+          try {
+            await updateDoc(doc(db, "messages", msg.id), { sudahDibaca: !msg.sudahDibaca });
+            await loadAdminMessages();
+            renderAdminContent();
+          } catch (err) {
+            showToast("Gagal memperbarui status: " + (err?.code || err.message), "error");
+          }
+        });
+      });
+      document.querySelectorAll("[data-del-msg]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ok = await showConfirm({
+            title: "Hapus Pesan Ini?",
+            message: "Pesan akan dihapus secara permanen dari Firestore.",
+          });
+          if (!ok) return;
+          try {
+            await deleteDoc(doc(db, "messages", btn.dataset.delMsg));
+            showToast("Pesan dihapus.", "success");
+            await loadAdminMessages();
+            renderAdminContent();
+          } catch (err) {
+            showToast("Gagal menghapus: " + (err?.code || err.message), "error");
+          }
+        });
+      });
+    }
+
+    /* =========================================================================
+       MODULE 8: ROUTER, DRAWERS, EVENT LISTENERS & BOOTSTRAP
+       ========================================================================= */
+    function parseHashRoute() {
+      const raw = (window.location.hash || "#/beranda").replace(/^#\/?/, "").split("?")[0].trim().toLowerCase();
+      const valid = ["beranda", "profil", "guru", "berita", "prestasi", "galeri", "ppdb", "admin-login", "admin"];
+      return valid.includes(raw) ? raw : "beranda";
+    }
+
+    function handleRouteChange() {
+      const route = parseHashRoute();
+      state.currentRoute = route;
+
+      const publicShell = document.getElementById("public-shell");
+      const loginShell = document.getElementById("admin-login-shell");
+      const adminShell = document.getElementById("admin-shell");
+
+      closeMobileDrawer();
+      closeAdminSidebar();
+
+      if (route === "admin") {
+        if (!state.authResolved) return;
+        if (!state.isAdmin) {
+          window.location.hash = "#/admin-login";
+          return;
+        }
+        publicShell.classList.add("hidden");
+        loginShell.classList.add("hidden");
+        adminShell.classList.remove("hidden");
+        pauseSmoothScroll();
+        renderAdminContent();
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      if (route === "admin-login") {
+        if (state.authResolved && state.isAdmin) {
+          window.location.hash = "#/admin";
+          return;
+        }
+        publicShell.classList.add("hidden");
+        adminShell.classList.add("hidden");
+        loginShell.classList.remove("hidden");
+        pauseSmoothScroll();
+        refreshIcons();
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      // Halaman Publik
+      loginShell.classList.add("hidden");
+      adminShell.classList.add("hidden");
+      publicShell.classList.remove("hidden");
+      resumeSmoothScroll();
+
+      // Update status aktif link navigasi
+      document.querySelectorAll(".pub-nav-link, .mobile-nav-link").forEach((a) => {
+        const isActive = a.dataset.nav === route;
+        a.classList.toggle("text-primary", isActive);
+        a.classList.toggle("bg-primary-soft", isActive);
+        a.classList.toggle("text-slate-600", !isActive && a.classList.contains("pub-nav-link"));
+      });
+
+      renderPublicView();
+
+      if (state.lenis) {
+        state.lenis.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    /* Mobile Drawer Publik */
+    function openMobileDrawer() {
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      const panel = document.getElementById("mobile-drawer-panel");
+      drawer.classList.remove("hidden");
+      drawer.setAttribute("aria-hidden", "false");
+      pauseSmoothScroll();
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        panel.classList.remove("translate-x-full");
+      });
+    }
+
+    function closeMobileDrawer() {
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      const panel = document.getElementById("mobile-drawer-panel");
+      if (drawer.classList.contains("hidden")) return;
+      backdrop.classList.add("opacity-0");
+      panel.classList.add("translate-x-full");
+      setTimeout(() => {
+        drawer.classList.add("hidden");
+        drawer.setAttribute("aria-hidden", "true");
+        if (state.currentRoute !== "admin" && state.currentRoute !== "admin-login") {
+          resumeSmoothScroll();
+        }
+      }, 280);
+    }
+
+    /* Sidebar Admin Mobile */
+    function openAdminSidebar() {
+      document.getElementById("admin-sidebar").classList.remove("-translate-x-full");
+      document.getElementById("admin-sidebar-backdrop").classList.remove("hidden");
+    }
+
+    function closeAdminSidebar() {
+      document.getElementById("admin-sidebar").classList.add("-translate-x-full");
+      document.getElementById("admin-sidebar-backdrop").classList.add("hidden");
+    }
+
+    /* Bind Global Listeners */
+    document.getElementById("btn-mobile-menu").addEventListener("click", openMobileDrawer);
+    document.getElementById("btn-close-mobile-menu").addEventListener("click", closeMobileDrawer);
+    document.getElementById("mobile-drawer-backdrop").addEventListener("click", closeMobileDrawer);
+
+    document.getElementById("btn-open-admin-sidebar").addEventListener("click", openAdminSidebar);
+    document.getElementById("btn-close-admin-sidebar").addEventListener("click", closeAdminSidebar);
+    document.getElementById("admin-sidebar-backdrop").addEventListener("click", closeAdminSidebar);
+
+    document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+    document.getElementById("app-modal-backdrop").addEventListener("click", closeModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("app-modal").classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+
+    document.getElementById("btn-retry-load").addEventListener("click", () => loadPublicData());
+
+    document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminTab = btn.dataset.adminTab;
+        closeAdminSidebar();
+        renderAdminContent();
+        window.scrollTo(0, 0);
+      });
+    });
+
+    window.addEventListener("hashchange", handleRouteChange);
+
+    /* Bootstrap Aplikasi */
+    async function bootstrap() {
+      refreshIcons();
+      updateGlobalBrandElements();
+      initLenisSmoothScroll();
+      await initMotionLibrary();
+      handleRouteChange();
+      await loadPublicData();
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
