@@ -532,7 +532,7 @@
        HALAMAN CETAK BUKTI PPDB & SKL KELULUSAN 1 LEMBAR F4 PENUH (215mm x 330mm)
        ========================================================================= -->
   <div id="f4-print-shell" class="hidden min-h-screen bg-slate-800 py-6 px-4">
-    <!-- Action Bar (Terssembunyi saat Print) -->
+    <!-- Action Bar (Tersembunyi saat Print) -->
     <div class="no-print max-w-[215mm] mx-auto mb-4 bg-white rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -642,7 +642,7 @@
             <span id="sidebar-ppdb-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500 text-white shrink-0">0</span>
           </button>
           <button data-admin-tab="kelulusan" class="admin-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition text-left">
-            <span class="flex items-center gap-3"><i data-lucide="award" class="w-4 h-4 text-purple-400 shrink-0"></i><span>Kelulusan Siswa</span></span>
+            <span class="flex items-center gap-3"><i data-lucide="award" class="w-4 h-4 text-purple-400 shrink-0"></i><span>Kelulusan &amp; SKL</span></span>
             <span id="sidebar-grad-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-purple-500 text-white shrink-0">0</span>
           </button>
           <button data-admin-tab="profil" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition text-left">
@@ -818,6 +818,7 @@
       messages: [],
       ppdbList: [],
       graduationList: [],
+      quickUploadTargetNisn: null,
       activeF4Record: null,
       f4ReturnRoute: "#/ppdb",
       filters: {
@@ -851,6 +852,16 @@
     function getMasterDriveUrl() {
       const customDrive = state.profile?.googleDriveFolderUrl?.trim();
       return customDrive || DEFAULT_GDRIVE_FOLDER_URL;
+    }
+
+    /** Ubah link Google Drive file view menjadi link unduhan langsung PDF */
+    function getDirectDriveDownloadUrl(url) {
+      if (!url) return "";
+      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+      }
+      return url;
     }
 
     function escapeHtml(str) {
@@ -2602,6 +2613,8 @@
             ? "from-emerald-600 via-teal-600 to-indigo-700"
             : "from-amber-600 via-orange-600 to-rose-700";
 
+          const directPdfLink = student.sklPdfUrl ? getDirectDriveDownloadUrl(student.sklPdfUrl) : "";
+
           resultBox.innerHTML = `
             <div class="bg-white rounded-3xl border border-slate-200 shadow-elevated overflow-hidden">
               <div class="bg-gradient-to-r ${bannerGrad} p-6 sm:p-8 text-white text-center space-y-2">
@@ -2653,19 +2666,23 @@
                     : ""
                 }
 
-                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-                  <button id="btn-download-skl-f4" type="button" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md inline-flex items-center justify-center gap-2 transition">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>Unduh / Cetak Surat Keterangan Lulus (SKL)</span>
-                  </button>
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
                   ${
                     student.sklPdfUrl
-                      ? `<a href="${escapeHtml(student.sklPdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-sm inline-flex items-center justify-center gap-2 transition">
-                          <i data-lucide="file-text" class="w-4 h-4"></i>
-                          <span>Unduh Scan SKL Resmi (PDF)</span>
+                      ? `<a href="${escapeHtml(directPdfLink)}" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md inline-flex items-center justify-center gap-2 transition">
+                          <i data-lucide="download" class="w-4 h-4"></i>
+                          <span>Unduh Dokumen SKL Resmi (PDF)</span>
+                        </a>
+                        <a href="${escapeHtml(student.sklPdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-sm inline-flex items-center justify-center gap-2 transition">
+                          <i data-lucide="eye" class="w-4 h-4"></i>
+                          <span>Lihat Scan SKL</span>
                         </a>`
                       : ""
                   }
+                  <button id="btn-download-skl-f4" type="button" class="px-6 py-3.5 rounded-2xl ${student.sklPdfUrl ? "bg-white hover:bg-slate-50 text-slate-800 border border-slate-300" : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md"} font-extrabold text-sm inline-flex items-center justify-center gap-2 transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak / Unduh SKL Otomatis (F4)</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -3836,7 +3853,7 @@
       const titleMap = {
         dashboard: "Ringkasan Dashboard",
         ppdb: "Data Pendaftar PPDB & Unduh Siswa",
-        kelulusan: "Kelola & Upload Pengumuman Kelulusan Siswa",
+        kelulusan: "Kelola Kelulusan & Upload SKL Siswa",
         profil: "Pengaturan Profil Sekolah, PPDB & Google Drive",
         posts: "Kelola Berita & Pengumuman",
         teachers: "Kelola Direktori Guru & Staf",
@@ -3901,13 +3918,14 @@
     function renderAdminOverviewTab() {
       const unread = state.messages.filter((m) => !m.sudahDibaca).length;
       const pendingPpdb = state.ppdbList.filter((s) => s.status === "Menunggu Verifikasi").length;
+      const uploadedSklCount = state.graduationList.filter((g) => Boolean(g.sklPdfUrl)).length;
 
       return `
         <div class="space-y-6">
           <div class="relative overflow-hidden bg-gradient-to-r from-indigo-700 via-violet-700 to-rose-600 rounded-3xl p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
             <div>
               <h3 class="font-display text-xl font-extrabold">Selamat datang, ${escapeHtml(state.adminProfile?.nama || "Admin")}</h3>
-              <p class="text-sm text-indigo-100 mt-0.5">Kelola PPDB, data kelulusan siswa, berkas Google Drive, dan seluruh konten resmi SDN Kesilir 02.</p>
+              <p class="text-sm text-indigo-100 mt-0.5">Kelola PPDB, upload SKL kelulusan siswa, berkas Google Drive, dan seluruh konten resmi SDN Kesilir 02.</p>
             </div>
             <a href="${escapeHtml(getMasterDriveUrl())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 border border-white/25 text-white text-xs font-bold self-start sm:self-center transition">
               <i data-lucide="folder-open" class="w-4 h-4 text-amber-300"></i>
@@ -3924,9 +3942,9 @@
             </div>
             <div class="bg-white rounded-2xl border border-purple-200 p-5 shadow-xs relative overflow-hidden">
               <div class="absolute top-0 inset-x-0 h-1 bg-purple-500"></div>
-              <span class="text-xs font-bold text-purple-700">Data Kelulusan</span>
+              <span class="text-xs font-bold text-purple-700">Kelulusan &amp; SKL</span>
               <p class="font-display text-3xl font-extrabold text-slate-900 mt-1">${state.graduationList.length}</p>
-              <span class="text-[11px] text-slate-400">Siswa terunggah</span>
+              <span class="text-[11px] text-purple-600 font-bold">${uploadedSklCount} PDF SKL terunggah</span>
             </div>
             <div class="bg-white rounded-2xl border border-rose-100 p-5 shadow-xs relative overflow-hidden">
               <div class="absolute top-0 inset-x-0 h-1 bg-rose-500"></div>
@@ -3951,7 +3969,7 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
             <h4 class="font-display font-bold text-slate-900 text-sm mb-4">Aksi Cepat Admin</h4>
             <div class="flex flex-wrap gap-3">
-              <button type="button" data-quick-tab="kelulusan" class="px-4 py-2.5 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-semibold hover:bg-purple-700 transition">Upload &amp; Kelola Kelulusan Siswa</button>
+              <button type="button" data-quick-tab="kelulusan" class="px-4 py-2.5 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-semibold hover:bg-purple-700 transition">Upload SKL &amp; Data Kelulusan</button>
               <button type="button" data-quick-tab="ppdb" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition">Kelola &amp; Unduh Siswa PPDB</button>
               <button type="button" data-quick-tab="profil" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition">Atur Profil Sekolah</button>
               <button type="button" id="btn-quick-new-post" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition">+ Tulis Berita Baru</button>
@@ -3971,7 +3989,7 @@
       document.getElementById("btn-quick-new-post")?.addEventListener("click", () => openPostFormModal(null));
     }
 
-    /* ----- ADMIN TAB 2: KELULUSAN SISWA (UPLOAD CSV MASSAL + SATUAN + PDF SKL) ----- */
+    /* ----- ADMIN TAB 2: KELULUSAN & UPLOAD SKL SISWA ----- */
     function renderAdminKelulusanTab() {
       const p = state.profile || {};
       const q = state.filters.gradQuery.toLowerCase().trim();
@@ -3993,12 +4011,128 @@
 
       return `
         <div class="space-y-6">
-          <!-- 1. Pengaturan Jadwal & Nomor SKL Pengumuman Kelulusan -->
+          <!-- Input File Tersembunyi untuk Upload Cepat 1 Klik dari Baris Tabel -->
+          <input id="hidden-row-skl-input" type="file" accept="application/pdf,image/*" class="hidden" />
+
+          <!-- 1. UPLOAD FILE SKL RESMI (PDF) — LANGSUNG DI HALAMAN UTAMA -->
+          <div class="relative overflow-hidden bg-white rounded-2xl border-2 border-emerald-300 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3 pt-1">
+              <div class="flex items-start gap-3">
+                <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="file-up" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <h3 class="font-display font-extrabold text-slate-900 text-base sm:text-lg">Upload Dokumen SKL Resmi (PDF) — Agar Siswa Bisa Langsung Unduh</h3>
+                  <p class="text-xs text-slate-600 mt-0.5">Unggah scan PDF Surat Keterangan Lulus (bertanda tangan &amp; stempel) ke Google Drive agar tombol <strong>"Unduh Dokumen SKL Resmi (PDF)"</strong> muncul saat siswa cek kelulusan.</p>
+                </div>
+              </div>
+              <a href="${escapeHtml(getMasterDriveUrl())}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>Folder Google Drive</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Cara A: Upload SKL Satuan (Pilih Siswa) -->
+              <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Cara A: Upload SKL Satuan (Per Siswa)</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">1 Siswa</span>
+                </div>
+
+                <div>
+                  <label for="select-single-skl-student" class="block text-xs font-bold text-slate-700 mb-1">1. Pilih Nama Siswa *</label>
+                  <select id="select-single-skl-student" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-semibold">
+                    <option value="">-- Pilih Siswa (${state.graduationList.length} terdaftar) --</option>
+                    ${state.graduationList
+                      .map(
+                        (g) =>
+                          `<option value="${escapeHtml(g.nisn)}">${escapeHtml(g.nisn)} — ${escapeHtml(g.namaLengkap)} ${g.sklPdfUrl ? "(✓ Sudah ada PDF)" : "(Belum ada PDF)"}</option>`
+                      )
+                      .join("")}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="input-single-skl-file" class="block text-xs font-bold text-slate-700 mb-1">2. Pilih File PDF / Gambar SKL *</label>
+                  <input id="input-single-skl-file" type="file" accept="application/pdf,image/*" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-1.5 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+                </div>
+
+                <button id="btn-upload-single-skl" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shadow-xs transition disabled:opacity-60">
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                  <span>Upload SKL untuk Siswa Ini</span>
+                </button>
+              </div>
+
+              <!-- Cara B: Upload Banyak PDF Sekaligus (Otomatis Cocokkan NISN) -->
+              <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">Cara B: Upload Massal Banyak File PDF Sekaligus</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">Auto NISN</span>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Pilih banyak file PDF sekaligus. Pastikan nama setiap file mencantumkan <strong>10 digit NISN</strong> siswa (contoh: <code>0134567890.pdf</code> atau <code>SKL_0134567890_Ahmad.pdf</code>). Sistem otomatis memasangkan file ke siswa yang sesuai!
+                </p>
+
+                <div>
+                  <input id="input-bulk-skl-files" type="file" accept="application/pdf,image/*" multiple class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-1.5 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
+                </div>
+
+                <div id="bulk-skl-progress" class="hidden space-y-1">
+                  <div class="flex justify-between text-[11px] font-bold text-indigo-900">
+                    <span id="bulk-skl-status-text">Mengunggah file SKL...</span>
+                    <span id="bulk-skl-percent">0%</span>
+                  </div>
+                  <div class="w-full h-2 bg-indigo-200 rounded-full overflow-hidden">
+                    <div id="bulk-skl-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <button id="btn-upload-bulk-skl" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shadow-xs transition disabled:opacity-60">
+                  <i data-lucide="folder-up" class="w-4 h-4"></i>
+                  <span>Upload &amp; Cocokkan Semua PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Upload Massal Data Siswa (File CSV / Excel) & Unduh Template -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Upload Data Daftar Siswa Lulus (File CSV / Excel)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Unggah daftar biodata &amp; status kelulusan seluruh siswa kelas VI menggunakan file <strong>.csv</strong> (atau gunakan tombol <strong>+ Tambah Siswa Manual</strong> di bawah).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-download-grad-template" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="file-down" class="w-4 h-4 text-amber-600"></i>
+                  <span>Unduh Template CSV</span>
+                </button>
+                <button id="btn-export-grad-excel" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Unduh Rekap Excel</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <input id="input-grad-csv-file" type="file" accept=".csv,text/csv" class="flex-1 text-xs text-slate-600 border border-slate-300 rounded-xl p-2 bg-slate-50 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
+              <button id="btn-import-grad-csv" type="button" class="px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0 transition">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Upload &amp; Simpan CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Pengaturan Jadwal & Kop SKL Pengumuman Kelulusan -->
           <form id="admin-grad-settings-form" class="bg-white rounded-2xl border border-purple-200/80 p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <h3 class="font-display font-bold text-slate-900 text-base">Pengaturan Pengumuman &amp; Kop SKL Kelulusan</h3>
-                <p class="text-xs text-slate-500">Atur kapan pengumuman kelulusan dibuka untuk siswa beserta nomor &amp; tanggal Surat Keterangan Lulus (SKL).</p>
+                <h3 class="font-display font-bold text-slate-900 text-base">Pengaturan Pengumuman &amp; Kop SKL Otomatis</h3>
+                <p class="text-xs text-slate-500">Atur status pembukaan pengumuman serta nomor &amp; tanggal penetapan Surat Keterangan Lulus.</p>
               </div>
               <a href="#/kelulusan" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold inline-flex items-center gap-1.5">
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -4040,38 +4174,7 @@
             </div>
           </form>
 
-          <!-- 2. Upload Massal CSV / Excel & Unduh Template -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <h3 class="font-display font-bold text-slate-900 text-base">Upload Massal Data Kelulusan (File CSV / Excel)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Unggah seluruh daftar siswa kelas VI sekaligus menggunakan file <strong>.csv</strong> (mendukung pemisah koma <code>,</code> maupun titik koma <code>;</code> dari Excel Indonesia).</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-download-grad-template" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5 transition">
-                  <i data-lucide="file-down" class="w-4 h-4 text-amber-600"></i>
-                  <span>Unduh Template CSV</span>
-                </button>
-                <button id="btn-export-grad-excel" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition">
-                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
-                  <span>Unduh Rekap Excel</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <input id="input-grad-csv-file" type="file" accept=".csv,text/csv" class="flex-1 text-xs text-slate-600 border border-slate-300 rounded-xl p-2 bg-slate-50 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
-              <button id="btn-import-grad-csv" type="button" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0 transition">
-                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                <span>Upload &amp; Simpan CSV</span>
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-500">
-              Format kolom CSV: <code>NISN, No_Ujian, Nama_Lengkap, Tempat_Lahir, Tanggal_Lahir (YYYY-MM-DD), Nama_Orang_Tua, Status_Kelulusan (LULUS/TIDAK LULUS/DITUNDA), Nilai_Rata_Rata, Catatan</code>.
-            </p>
-          </div>
-
-          <!-- 3. Toolbar Daftar Siswa Kelulusan & Input Manual -->
+          <!-- 4. Toolbar Daftar Siswa Kelulusan & Input Manual -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-add-grad-student" type="button" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs transition">
@@ -4098,7 +4201,7 @@
                   "award",
                   state.graduationList.length === 0 ? "Belum Ada Data Kelulusan Siswa" : "Data Siswa Tidak Ditemukan",
                   state.graduationList.length === 0
-                    ? "Upload file CSV dari Excel atau klik '+ Tambah Siswa Manual' untuk mulai mengisi data kelulusan kelas VI."
+                    ? "Upload file CSV dari Excel atau klik '+ Tambah Siswa Manual' untuk mengisi daftar siswa kelas VI, lalu unggah PDF SKL-nya."
                     : "Coba ubah filter status atau kata kunci pencarian.",
                   "purple"
                 )
@@ -4109,9 +4212,8 @@
                         <tr>
                           <th class="px-4 py-3">NISN</th>
                           <th class="px-4 py-3">Nama Lengkap</th>
-                          <th class="px-4 py-3">Tempat, Tgl Lahir</th>
                           <th class="px-4 py-3">Status</th>
-                          <th class="px-4 py-3">Scan PDF</th>
+                          <th class="px-4 py-3">File SKL (PDF)</th>
                           <th class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                       </thead>
@@ -4124,21 +4226,24 @@
                                 <td class="px-4 py-3 font-bold text-indigo-900 whitespace-nowrap">${escapeHtml(g.nisn)}</td>
                                 <td class="px-4 py-3">
                                   <div class="font-bold text-slate-900">${escapeHtml(g.namaLengkap)}</div>
-                                  <div class="text-xs text-slate-500">Ortu: ${escapeHtml(g.namaOrtu || "-")}${g.nilaiRataRata ? ` • Rata-rata: ${escapeHtml(g.nilaiRataRata)}` : ""}</div>
+                                  <div class="text-xs text-slate-500">${escapeHtml(g.tempatLahir || "-")}, ${formatDateId(g.tanggalLahir)} • Ortu: ${escapeHtml(g.namaOrtu || "-")}</div>
                                 </td>
-                                <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(g.tempatLahir || "-")}, ${formatDateId(g.tanggalLahir)}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                   <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isLulus ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}">${escapeHtml(g.statusKelulusan || "LULUS")}</span>
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                   ${
                                     g.sklPdfUrl
-                                      ? `<a href="${escapeHtml(g.sklPdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>PDF Drive</span></a>`
-                                      : `<span class="text-xs text-slate-400">Otomatis F4</span>`
+                                      ? `<a href="${escapeHtml(g.sklPdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Lihat PDF</span></a>`
+                                      : `<span class="text-xs text-slate-400">Belum diunggah</span>`
                                   }
                                 </td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                                  <button type="button" data-print-skl="${escapeHtml(g.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">SKL F4</button>
+                                  <button type="button" data-quick-upload-skl="${escapeHtml(g.nisn)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1">
+                                    <i data-lucide="upload" class="w-3 h-3"></i>
+                                    <span>${g.sklPdfUrl ? "Ganti PDF" : "Upload PDF"}</span>
+                                  </button>
+                                  <button type="button" data-print-skl="${escapeHtml(g.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">F4</button>
                                   <button type="button" data-edit-grad="${escapeHtml(g.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
                                   <button type="button" data-del-grad="${escapeHtml(g.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
                                 </td>
@@ -4193,6 +4298,152 @@
     }
 
     function bindAdminKelulusanEvents() {
+      // A1. Upload SKL Satuan (Dropdown Siswa + File Input)
+      document.getElementById("btn-upload-single-skl")?.addEventListener("click", async () => {
+        const nisn = document.getElementById("select-single-skl-student")?.value || "";
+        const fileInp = document.getElementById("input-single-skl-file");
+        const file = fileInp?.files?.[0];
+        const btn = document.getElementById("btn-upload-single-skl");
+
+        if (!nisn) {
+          showToast("Silakan pilih nama siswa terlebih dahulu.", "warning");
+          return;
+        }
+        if (!file) {
+          showToast("Silakan pilih file PDF atau gambar SKL terlebih dahulu.", "warning");
+          return;
+        }
+
+        const student = state.graduationList.find((g) => g.nisn === nisn);
+        if (!student) {
+          showToast("Data siswa tidak ditemukan.", "error");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<span class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Mengunggah ke Google Drive...</span>`;
+
+        try {
+          const fileUrl = await uploadGraduationPdfToDrive(file, nisn, student.namaLengkap);
+          await updateDoc(doc(db, "graduation_results", nisn), {
+            sklPdfUrl: fileUrl,
+            updatedAt: serverTimestamp(),
+          });
+          showToast(`File SKL untuk ${student.namaLengkap} berhasil diunggah!`, "success");
+          await loadAdminDataCollections();
+          renderAdminContent();
+        } catch (err) {
+          showToast("Gagal mengunggah SKL: " + (err?.message || err?.code), "error");
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="upload" class="w-4 h-4"></i><span>Upload SKL untuk Siswa Ini</span>`;
+          refreshIcons();
+        }
+      });
+
+      // A2. Upload Cepat 1 Klik dari Baris Tabel Siswa
+      const hiddenRowInput = document.getElementById("hidden-row-skl-input");
+      document.querySelectorAll("[data-quick-upload-skl]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.quickUploadTargetNisn = btn.dataset.quickUploadSkl;
+          if (hiddenRowInput) {
+            hiddenRowInput.value = "";
+            hiddenRowInput.click();
+          }
+        });
+      });
+
+      hiddenRowInput?.addEventListener("change", async () => {
+        const file = hiddenRowInput.files?.[0];
+        const nisn = state.quickUploadTargetNisn;
+        if (!file || !nisn) return;
+
+        const student = state.graduationList.find((g) => g.nisn === nisn);
+        if (!student) return;
+
+        showToast(`Mengunggah SKL untuk ${student.namaLengkap}...`, "info");
+        try {
+          const fileUrl = await uploadGraduationPdfToDrive(file, nisn, student.namaLengkap);
+          await updateDoc(doc(db, "graduation_results", nisn), {
+            sklPdfUrl: fileUrl,
+            updatedAt: serverTimestamp(),
+          });
+          showToast(`SKL PDF untuk ${student.namaLengkap} berhasil tersimpan!`, "success");
+          await loadAdminDataCollections();
+          renderAdminContent();
+        } catch (err) {
+          showToast("Gagal mengunggah PDF SKL: " + (err?.message || err?.code), "error");
+        }
+      });
+
+      // A3. Upload Massal Banyak File PDF Sekaligus (Auto-match 10 digit NISN)
+      document.getElementById("btn-upload-bulk-skl")?.addEventListener("click", async () => {
+        const filesInp = document.getElementById("input-bulk-skl-files");
+        const files = Array.from(filesInp?.files || []);
+        if (files.length === 0) {
+          showToast("Silakan pilih minimal satu file PDF SKL terlebih dahulu.", "warning");
+          return;
+        }
+
+        const btn = document.getElementById("btn-upload-bulk-skl");
+        const progressBox = document.getElementById("bulk-skl-progress");
+        const statusText = document.getElementById("bulk-skl-status-text");
+        const percentText = document.getElementById("bulk-skl-percent");
+        const barEl = document.getElementById("bulk-skl-bar");
+
+        btn.disabled = true;
+        progressBox.classList.remove("hidden");
+
+        let successCount = 0;
+        let unmatchedFiles = [];
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const pct = Math.round(((i + 0.5) / files.length) * 100);
+          statusText.textContent = `Memproses (${i + 1}/${files.length}): ${file.name}`;
+          percentText.textContent = `${pct}%`;
+          barEl.style.width = `${pct}%`;
+
+          const nisnMatch = file.name.match(/([0-9]{10})/);
+          if (!nisnMatch) {
+            unmatchedFiles.push(`${file.name} (tidak mengandung 10 digit NISN)`);
+            continue;
+          }
+
+          const nisn = nisnMatch[1];
+          const student = state.graduationList.find((g) => g.nisn === nisn);
+          if (!student) {
+            unmatchedFiles.push(`${file.name} (NISN ${nisn} belum ada di daftar siswa)`);
+            continue;
+          }
+
+          try {
+            const fileUrl = await uploadGraduationPdfToDrive(file, nisn, student.namaLengkap);
+            await updateDoc(doc(db, "graduation_results", nisn), {
+              sklPdfUrl: fileUrl,
+              updatedAt: serverTimestamp(),
+            });
+            successCount++;
+          } catch (err) {
+            unmatchedFiles.push(`${file.name} (${err?.message || "gagal upload"})`);
+          }
+        }
+
+        percentText.textContent = "100%";
+        barEl.style.width = "100%";
+
+        if (successCount > 0) {
+          showToast(`Berhasil mengunggah ${successCount} file SKL PDF siswa!`, "success");
+        }
+        if (unmatchedFiles.length > 0) {
+          showToast(`${unmatchedFiles.length} file dilewati: ${unmatchedFiles.slice(0, 2).join("; ")}`, "warning");
+        }
+
+        btn.disabled = false;
+        progressBox.classList.add("hidden");
+        await loadAdminDataCollections();
+        renderAdminContent();
+      });
+
       // 1. Simpan Pengaturan Kelulusan
       document.getElementById("admin-grad-settings-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -4242,7 +4493,7 @@
           showToast("Belum ada data kelulusan untuk diunduh.", "warning");
           return;
         }
-        const headers = ["No", "NISN", "No Ujian", "Nama Lengkap", "Tempat Lahir", "Tanggal Lahir", "Nama Orang Tua", "Status Kelulusan", "Nilai Rata-rata", "Catatan"];
+        const headers = ["No", "NISN", "No Ujian", "Nama Lengkap", "Tempat Lahir", "Tanggal Lahir", "Nama Orang Tua", "Status Kelulusan", "Nilai Rata-rata", "Link PDF SKL", "Catatan"];
         const tableHtml = `
           <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
           <head><meta charset="UTF-8" /></head>
@@ -4263,6 +4514,7 @@
                       <td>${escapeHtml(g.namaOrtu || "")}</td>
                       <td>${escapeHtml(g.statusKelulusan || "LULUS")}</td>
                       <td>${escapeHtml(g.nilaiRataRata || "")}</td>
+                      <td>${escapeHtml(g.sklPdfUrl || "")}</td>
                       <td>${escapeHtml(g.catatan || "")}</td>
                     </tr>`
                   )
@@ -4481,10 +4733,10 @@
             </div>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200/80 space-y-2">
-            <label class="block text-xs font-bold text-purple-950">Upload Scan PDF SKL Bertanda Tangan / Stempel (Opsional — ke Google Drive)</label>
-            <input id="file-grad-skl-pdf" type="file" accept="application/pdf,image/*" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
-            <p class="text-[11px] text-slate-500">Jika dikosongkan, siswa tetap dapat mengunduh &amp; mencetak SKL F4 otomatis ber-QR Code dari sistem.</p>
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
+            <label class="block text-xs font-bold text-emerald-950">Upload Scan PDF SKL Bertanda Tangan / Stempel (ke Google Drive)</label>
+            <input id="file-grad-skl-pdf" type="file" accept="application/pdf,image/*" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+            <p class="text-[11px] text-slate-500">Jika dikosongkan, siswa tetap dapat mencetak/mengunduh SKL F4 otomatis ber-QR Code dari sistem.</p>
           </div>
 
           <div>
