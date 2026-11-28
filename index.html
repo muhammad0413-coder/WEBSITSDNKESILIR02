@@ -478,7 +478,7 @@
           <span id="login-error-text" class="leading-relaxed"></span>
         </div>
 
-        <!-- Tombol Login Khusus Google Admin -->
+        <!-- Tombol Login Khusus Google Admin (belajar.id / Google resmi sekolah) -->
         <button id="btn-google-login" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-indigo-400 font-bold text-sm shadow-sm flex items-center justify-center gap-3 transition active:scale-[0.99] disabled:opacity-60">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
@@ -491,7 +491,7 @@
 
         <div class="mt-4 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900/80 flex items-start gap-2.5 leading-relaxed">
           <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-indigo-600"></i>
-          <span>Hanya akun Google yang terdaftar resmi pada daftar admin sekolah yang dapat mengakses Dashboard CMS.</span>
+          <span>Gunakan akun Google resmi Admin sekolah (<strong>belajar.id</strong> / terdaftar). Akun lain akan otomatis ditolak oleh sistem keamanan.</span>
         </div>
 
         <div class="mt-6 pt-5 border-t border-slate-200 text-center">
@@ -669,6 +669,9 @@
       appId: "1:909995590988:web:b52f72f06b59310b2ebbe9",
       measurementId: "G-2T7R0Q3Z8G"
     };
+
+    /** Email Google Admin Utama Resmi SDN Kesilir 02 */
+    const OWNER_ADMIN_EMAIL = "muhammad0413@admin.sd.belajar.id";
 
     const firebaseApp = initializeApp(firebaseConfig);
     const auth = getAuth(firebaseApp);
@@ -1084,7 +1087,7 @@
         updateUnreadBadge();
       } catch (err) {
         console.error("Gagal memuat pesan masuk:", err);
-        showToast("Gagal memuat kotak masuk pesan: " + (err?.code || err.message), "error");
+        showToast("Gagal memuat kotak masuk pesan (" + (err?.code || "error") + "). Pastikan Firestore Rules sudah dipublikasikan.", "error");
       }
     }
 
@@ -2270,9 +2273,31 @@
 
     async function verifyAdminDoc(user) {
       const normalizedEmail = (user?.email || "").toLowerCase().trim();
+
+      // 1. Admin Utama Pemilik Web (muhammad0413@admin.sd.belajar.id)
+      if (normalizedEmail && normalizedEmail === OWNER_ADMIN_EMAIL.toLowerCase()) {
+        try {
+          const ownerSnap = await getDoc(doc(db, "admins", normalizedEmail));
+          if (ownerSnap.exists()) {
+            return { ok: true, data: ownerSnap.data() };
+          }
+        } catch (err) {
+          console.warn("Info pembacaan opsional dokumen admins pemilik:", err?.code || err);
+        }
+        return {
+          ok: true,
+          data: {
+            nama: user.displayName || "Admin SDN Kesilir 02",
+            email: normalizedEmail,
+            role: "owner",
+            active: true,
+          },
+        };
+      }
+
+      // 2. Admin Tambahan yang Didaftarkan Resmi di Koleksi Firestore `admins`
       let sawPermissionDenied = false;
 
-      // 1. Cek dokumen admins/{email.toLowerCase()} (standar Google Sign-In)
       if (normalizedEmail) {
         try {
           const emailSnap = await getDoc(doc(db, "admins", normalizedEmail));
@@ -2285,7 +2310,6 @@
         }
       }
 
-      // 2. Cek dokumen admins/{uid} (cadangan jika didaftarkan dengan UID)
       try {
         const uidSnap = await getDoc(doc(db, "admins", user.uid));
         if (uidSnap.exists() && uidSnap.data().active === true) {
@@ -2300,7 +2324,9 @@
         return {
           ok: false,
           message:
-            "Izin Firestore ditolak (permission-denied). Pastikan Firestore Security Rules pada proyek Firebase sudah diperbarui dan dipublikasikan sesuai panduan.",
+            "Akses Ditolak: Akun Google (" +
+            (normalizedEmail || "-") +
+            ") tidak memiliki izin Admin SDN Kesilir 02.",
         };
       }
 
@@ -2309,7 +2335,7 @@
         message:
           "Akses Ditolak: Akun Google (" +
           (normalizedEmail || "-") +
-          ") belum didaftarkan dengan field active: true (boolean) pada koleksi Firestore admins.",
+          ") tidak terdaftar sebagai Admin resmi SDN Kesilir 02.",
       };
     }
 
