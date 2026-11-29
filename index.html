@@ -122,6 +122,18 @@
       font-family: var(--font-display);
     }
 
+    /* Pola Kotak Transparan (Checkerboard) untuk Pratinjau Logo Transparan */
+    .transparency-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
     /* Lenis smooth scroll recommended styles */
     html.lenis, html.lenis body {
       height: auto;
@@ -360,7 +372,7 @@
       <div class="h-1.5 w-full edu-rainbow-bar"></div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3">
-        <!-- Brand Logo -->
+        <!-- Brand Logo (Ukuran Menyesuaikan Otomatis & Transparan) -->
         <a href="#/beranda" class="flex items-center gap-3 group shrink-0">
           <div id="nav-logo-container" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform relative overflow-hidden">
             <span class="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-amber-400/40"></span>
@@ -463,7 +475,7 @@
       <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div class="lg:col-span-2">
-            <div class="flex items-center gap-3 mb-4">
+            <div class="flex items-center gap-3.5 mb-4">
               <div id="footer-logo-container" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg overflow-hidden">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
               </div>
@@ -616,7 +628,7 @@
   <div id="admin-shell" class="hidden min-h-screen bg-slate-50">
     <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
 
-    <!-- Admin Sidebar (Dapat di-scroll penuh ke bawah pada semua ukuran layar) -->
+    <!-- Admin Sidebar -->
     <aside id="admin-sidebar" data-lenis-prevent class="fixed inset-y-0 left-0 z-50 h-[100dvh] w-64 max-w-[82vw] bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 text-slate-200 flex flex-col overflow-hidden -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-2xl lg:shadow-none">
       <div class="h-1 w-full edu-rainbow-bar shrink-0"></div>
       <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -822,6 +834,7 @@
       ppdbList: [],
       graduationList: [],
       quickUploadTargetNisn: null,
+      processedLogoPayload: null,
       activeF4Record: null,
       f4ReturnRoute: "#/ppdb",
       filters: {
@@ -1024,7 +1037,7 @@
     }
 
     /* =========================================================================
-       MODULE 2B: FILE PREPARATION, IMAGE COMPRESSION & GOOGLE DRIVE UPLOADER
+       MODULE 2B: FILE PREPARATION, LOGO TRANSPARAN OTOMATIS & GOOGLE DRIVE UPLOADER
        ========================================================================= */
     function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
@@ -1032,6 +1045,177 @@
         reader.onload = () => resolve(String(reader.result || ""));
         reader.onerror = () => reject(new Error("Gagal membaca file dari perangkat."));
         reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Memproses logo sekolah agar WAJIB TRANSPARAN (PNG alpha) dan
+     * otomatis memangkas margin kosong di sekeliling logo agar ukurannya langsung pas.
+     */
+    async function prepareTransparentLogoPayload(file, autoRemoveBg = true) {
+      if (!file) throw new Error("File logo tidak ditemukan.");
+      const maxBytes = 6 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        throw new Error(`Ukuran file logo "${file.name}" melebihi 6 MB.`);
+      }
+
+      const rawDataUrl = await readFileAsDataUrl(file);
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 512;
+          let w = img.naturalWidth || img.width || 256;
+          let h = img.naturalHeight || img.height || 256;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+
+          // Deteksi apakah gambar sudah memiliki area transparan
+          let hasExistingAlpha = false;
+          for (let i = 3; i < data.length; i += 4) {
+            if (data[i] < 245) {
+              hasExistingAlpha = true;
+              break;
+            }
+          }
+
+          // Jika belum transparan (mis. JPG atau PNG dengan background putih/solid) & autoRemoveBg aktif,
+          // jalankan flood-fill dari tepi gambar untuk membuat latar belakang menjadi transparan
+          if (!hasExistingAlpha && autoRemoveBg) {
+            const corners = [
+              0,
+              (w - 1) * 4,
+              (h - 1) * w * 4,
+              ((h - 1) * w + (w - 1)) * 4,
+            ];
+            let bgR = 255, bgG = 255, bgB = 255;
+            // Ambil warna sudut kiri atas sebagai referensi utama latar belakang
+            bgR = data[corners[0]];
+            bgG = data[corners[0] + 1];
+            bgB = data[corners[0] + 2];
+
+            const visited = new Uint8Array(w * h);
+            const queue = new Int32Array(w * h);
+            let head = 0;
+            let tail = 0;
+
+            const colorDist = (idx4) => {
+              const dr = data[idx4] - bgR;
+              const dg = data[idx4 + 1] - bgG;
+              const db = data[idx4 + 2] - bgB;
+              return Math.sqrt(dr * dr + dg * dg + db * db);
+            };
+
+            const tolerance = 48;
+            const softEdge = 68;
+
+            const tryEnqueue = (x, y) => {
+              if (x < 0 || x >= w || y < 0 || y >= h) return;
+              const p = y * w + x;
+              if (visited[p]) return;
+              const idx4 = p * 4;
+              const dist = colorDist(idx4);
+              if (dist <= softEdge) {
+                visited[p] = 1;
+                queue[tail++] = p;
+              }
+            };
+
+            // Mulai flood-fill dari seluruh tepi luar gambar
+            for (let x = 0; x < w; x++) {
+              tryEnqueue(x, 0);
+              tryEnqueue(x, h - 1);
+            }
+            for (let y = 0; y < h; y++) {
+              tryEnqueue(0, y);
+              tryEnqueue(w - 1, y);
+            }
+
+            while (head < tail) {
+              const p = queue[head++];
+              const idx4 = p * 4;
+              const dist = colorDist(idx4);
+
+              if (dist <= tolerance) {
+                data[idx4 + 3] = 0;
+              } else {
+                // Anti-aliasing halus di pinggiran objek logo
+                const ratio = (dist - tolerance) / (softEdge - tolerance);
+                data[idx4 + 3] = Math.min(data[idx4 + 3], Math.round(ratio * 255));
+                continue;
+              }
+
+              const x = p % w;
+              const y = (p - x) / w;
+              tryEnqueue(x + 1, y);
+              tryEnqueue(x - 1, y);
+              tryEnqueue(x, y + 1);
+              tryEnqueue(x, y - 1);
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+          }
+
+          // Pangkas otomatis (auto-trim) ruang kosong transparan di sekeliling logo agar ukurannya pas
+          let minX = w, minY = h, maxX = -1, maxY = -1;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const alpha = data[(y * w + x) * 4 + 3];
+              if (alpha > 12) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          let finalCanvas = canvas;
+          if (maxX >= minX && maxY >= minY) {
+            const pad = 4;
+            const cropX = Math.max(0, minX - pad);
+            const cropY = Math.max(0, minY - pad);
+            const cropW = Math.min(w - cropX, maxX - minX + 1 + pad * 2);
+            const cropH = Math.min(h - cropY, maxY - minY + 1 + pad * 2);
+
+            finalCanvas = document.createElement("canvas");
+            finalCanvas.width = cropW;
+            finalCanvas.height = cropH;
+            const fCtx = finalCanvas.getContext("2d");
+            fCtx.clearRect(0, 0, cropW, cropH);
+            fCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+          }
+
+          const pngDataUrl = finalCanvas.toDataURL("image/png");
+          const base64Data = pngDataUrl.split(",")[1] || "";
+          const baseName = (file.name || "logo_sekolah").replace(/\.[^/.]+$/, "");
+
+          resolve({
+            base64Data,
+            mimeType: "image/png",
+            dataUrl: pngDataUrl,
+            fileName: `${baseName}_transparan.png`,
+            isTransparent: true,
+          });
+        };
+        img.onerror = () => reject(new Error("Gagal memproses gambar logo. Pastikan file adalah gambar valid."));
+        img.src = rawDataUrl;
       });
     }
 
@@ -1119,8 +1303,8 @@
       };
     }
 
-    async function uploadAdminPhotoToDrive(file, category) {
-      const prepared = await prepareFilePayload(file, 1280, 0.84);
+    async function uploadAdminPhotoToDrive(file, category, precomputedPayload = null) {
+      const prepared = precomputedPayload || (await prepareFilePayload(file, 1280, 0.84));
       const endpoint = getAppsScriptUrl();
 
       const res = await fetch(endpoint, {
@@ -1130,7 +1314,7 @@
           token: APP_UPLOAD_TOKEN,
           action: "upload_admin_media",
           category,
-          fileName: file.name,
+          fileName: prepared.fileName || file.name,
           mimeType: prepared.mimeType,
           base64Data: prepared.base64Data,
         }),
@@ -1262,7 +1446,6 @@
         window.ScrollTrigger.getAll().forEach((st) => st.kill());
       }
 
-      // 1. GSAP + ScrollTrigger — Word-by-word reveal pada judul (.gsap-word-reveal)
       if (window.gsap && window.ScrollTrigger) {
         window.gsap.registerPlugin(window.ScrollTrigger);
         const headings = document.querySelectorAll("#public-main .gsap-word-reveal");
@@ -1301,7 +1484,6 @@
         });
       }
 
-      // 2. Motion (motion.dev) — Animasi masuk card & mikro-interaksi hover
       const cards = Array.from(document.querySelectorAll("#public-main .motion-card"));
       if (cards.length > 0) {
         if (state.motionLib && typeof state.motionLib.inView === "function" && typeof state.motionLib.animate === "function") {
@@ -1490,21 +1672,22 @@
       const faviconEl = document.getElementById("dynamic-favicon");
 
       if (logoUrl) {
+        // Logo transparan tanpa kotak putih — ukuran tinggi menyesuaikan proporsi alami logo
         if (navLogoBox) {
-          navLogoBox.className = "w-11 h-11 rounded-2xl bg-white border border-slate-200/80 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0 overflow-hidden";
-          navLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+          navLogoBox.className = "h-11 sm:h-12 w-auto max-w-[68px] flex items-center justify-center group-hover:scale-105 transition-transform shrink-0";
+          navLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="h-full w-auto object-contain drop-shadow-xs" />`;
         }
         if (footerLogoBox) {
-          footerLogoBox.className = "w-11 h-11 rounded-2xl bg-white p-1 flex items-center justify-center shadow-lg shrink-0 overflow-hidden";
-          footerLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+          footerLogoBox.className = "h-12 sm:h-14 w-auto max-w-[78px] flex items-center justify-center shrink-0";
+          footerLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="h-full w-auto object-contain drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)]" />`;
         }
         if (loginLogoBox) {
-          loginLogoBox.className = "w-16 h-16 mx-auto rounded-2xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shadow-md mb-4 overflow-hidden";
-          loginLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+          loginLogoBox.className = "h-20 w-auto max-w-[120px] mx-auto flex items-center justify-center mb-4";
+          loginLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="h-full w-auto object-contain drop-shadow-sm" />`;
         }
         if (sidebarLogoBox) {
-          sidebarLogoBox.className = "w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow shrink-0 overflow-hidden";
-          sidebarLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-full h-full object-contain" />`;
+          sidebarLogoBox.className = "h-10 w-auto max-w-[54px] flex items-center justify-center shrink-0";
+          sidebarLogoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="h-full w-auto object-contain drop-shadow-[0_1px_4px_rgba(255,255,255,0.25)]" />`;
         }
         if (faviconEl) {
           faviconEl.href = logoUrl;
@@ -2100,8 +2283,8 @@
                     </h2>
                     ${
                       p.logoSekolahUrl
-                        ? `<div class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-50 border border-slate-200">
-                            <img src="${escapeHtml(p.logoSekolahUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="w-11 h-11 object-contain" />
+                        ? `<div class="flex items-center gap-3.5">
+                            <img src="${escapeHtml(p.logoSekolahUrl)}" alt="Logo ${escapeHtml(schoolName)}" class="h-14 sm:h-16 w-auto max-w-[96px] object-contain drop-shadow-xs" />
                             <div class="text-xs">
                               <span class="block font-bold text-slate-900">Logo Resmi</span>
                               <span class="text-slate-500">${escapeHtml(schoolName)}</span>
@@ -3475,13 +3658,13 @@
       window.scrollTo(0, 0);
     }
 
-    function renderKopLogoHtml(logoUrl, sizePx = 56, fontPx = 17) {
+    function renderKopLogoHtml(logoUrl, heightPx = 58, fontPx = 17) {
       if (logoUrl) {
-        return `<div style="width: ${sizePx}px; height: ${sizePx}px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-          <img src="${escapeHtml(logoUrl)}" alt="Logo Sekolah" style="width: 100%; height: 100%; object-fit: contain;" />
+        return `<div style="height: ${heightPx}px; width: auto; max-width: ${Math.round(heightPx * 1.45)}px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: transparent;">
+          <img src="${escapeHtml(logoUrl)}" alt="Logo Sekolah" style="height: 100%; width: auto; object-fit: contain; background: transparent;" />
         </div>`;
       }
-      return `<div style="width: ${sizePx}px; height: ${sizePx}px; border-radius: 12px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: ${fontPx}px; flex-shrink: 0;">
+      return `<div style="width: ${heightPx}px; height: ${heightPx}px; border-radius: 12px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: ${fontPx}px; flex-shrink: 0;">
         SDN
       </div>`;
     }
@@ -3507,7 +3690,7 @@
         <!-- KOP RESMI SEKOLAH -->
         <div style="border-bottom: 3px double #0F172A; padding-bottom: 10px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 14px;">
-            ${renderKopLogoHtml(p.logoSekolahUrl, 58, 17)}
+            ${renderKopLogoHtml(p.logoSekolahUrl, 62, 17)}
             <div>
               <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #334155;">PEMERINTAH KABUPATEN JEMBER • DINAS PENDIDIKAN</div>
               <div style="font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.15;">${escapeHtml(schoolName)}</div>
@@ -3631,7 +3814,7 @@
         <!-- KOP RESMI SEKOLAH -->
         <div style="border-bottom: 3px double #0F172A; padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 12px;">
-            ${renderKopLogoHtml(p.logoSekolahUrl, 54, 16)}
+            ${renderKopLogoHtml(p.logoSekolahUrl, 58, 16)}
             <div>
               <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #334155;">PEMERINTAH KABUPATEN JEMBER • DINAS PENDIDIKAN</div>
               <div style="font-size: 19px; font-weight: 800; color: #0F172A; line-height: 1.15;">${escapeHtml(schoolName)}</div>
@@ -4115,10 +4298,9 @@
 
       return `
         <div class="space-y-6">
-          <!-- Input File Tersembunyi untuk Upload Cepat 1 Klik dari Baris Tabel -->
           <input id="hidden-row-skl-input" type="file" accept="application/pdf,image/*" class="hidden" />
 
-          <!-- 1. UPLOAD FILE SKL RESMI (PDF) — LANGSUNG DI HALAMAN UTAMA -->
+          <!-- 1. UPLOAD FILE SKL RESMI (PDF) -->
           <div class="relative overflow-hidden bg-white rounded-2xl border-2 border-emerald-300 shadow-sm p-5 sm:p-6 space-y-5">
             <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600"></div>
 
@@ -4139,7 +4321,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <!-- Cara A: Upload SKL Satuan (Pilih Siswa) -->
               <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Cara A: Upload SKL Satuan (Per Siswa)</span>
@@ -4170,7 +4351,6 @@
                 </button>
               </div>
 
-              <!-- Cara B: Upload Banyak PDF Sekaligus (Otomatis Cocokkan NISN) -->
               <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">Cara B: Upload Massal Banyak File PDF Sekaligus</span>
@@ -4402,7 +4582,6 @@
     }
 
     function bindAdminKelulusanEvents() {
-      // A1. Upload SKL Satuan (Dropdown Siswa + File Input)
       document.getElementById("btn-upload-single-skl")?.addEventListener("click", async () => {
         const nisn = document.getElementById("select-single-skl-student")?.value || "";
         const fileInp = document.getElementById("input-single-skl-file");
@@ -4444,7 +4623,6 @@
         }
       });
 
-      // A2. Upload Cepat 1 Klik dari Baris Tabel Siswa
       const hiddenRowInput = document.getElementById("hidden-row-skl-input");
       document.querySelectorAll("[data-quick-upload-skl]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -4479,7 +4657,6 @@
         }
       });
 
-      // A3. Upload Massal Banyak File PDF Sekaligus (Auto-match 10 digit NISN)
       document.getElementById("btn-upload-bulk-skl")?.addEventListener("click", async () => {
         const filesInp = document.getElementById("input-bulk-skl-files");
         const files = Array.from(filesInp?.files || []);
@@ -4548,7 +4725,6 @@
         renderAdminContent();
       });
 
-      // 1. Simpan Pengaturan Kelulusan
       document.getElementById("admin-grad-settings-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -4579,7 +4755,6 @@
         }
       });
 
-      // 2. Unduh Template CSV
       document.getElementById("btn-download-grad-template")?.addEventListener("click", () => {
         const csvSample = [
           "NISN,No_Ujian,Nama_Lengkap,Tempat_Lahir,Tanggal_Lahir,Nama_Orang_Tua,Status_Kelulusan,Nilai_Rata_Rata,Catatan",
@@ -4591,7 +4766,6 @@
         showToast("Template CSV kelulusan berhasil diunduh.", "success");
       });
 
-      // 3. Unduh Rekap Excel Kelulusan
       document.getElementById("btn-export-grad-excel")?.addEventListener("click", () => {
         if (state.graduationList.length === 0) {
           showToast("Belum ada data kelulusan untuk diunduh.", "warning");
@@ -4633,7 +4807,6 @@
         showToast("Rekap Excel kelulusan berhasil diunduh.", "success");
       });
 
-      // 4. Import / Upload Massal CSV
       document.getElementById("btn-import-grad-csv")?.addEventListener("click", async () => {
         const fileInp = document.getElementById("input-grad-csv-file");
         const file = fileInp?.files?.[0];
@@ -4732,7 +4905,6 @@
         }
       });
 
-      // 5. Filter & Pencarian
       document.getElementById("select-admin-grad-status")?.addEventListener("change", (e) => {
         state.filters.gradStatus = e.target.value;
         renderAdminContent();
@@ -4751,7 +4923,6 @@
         });
       }
 
-      // 6. Tambah, Edit, Cetak SKL, Hapus
       document.getElementById("btn-add-grad-student")?.addEventListener("click", () => openGraduationStudentModal(null));
 
       document.querySelectorAll("[data-edit-grad]").forEach((btn) => {
@@ -5325,7 +5496,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    /* ----- ADMIN TAB 4: PROFIL SEKOLAH, KEPALA SEKOLAH (BESERTA NIP UNTUK TTD), LOGO & PPDB ----- */
+    /* ----- ADMIN TAB 4: PROFIL SEKOLAH, KEPALA SEKOLAH (BESERTA NIP UNTUK TTD), LOGO WAJIB TRANSPARAN & PPDB ----- */
     function renderAdminProfilTab() {
       const p = state.profile || {};
       const misiText = Array.isArray(p.misi) ? p.misi.join("\n") : "";
@@ -5334,7 +5505,7 @@
       return `
         <form id="admin-profil-form" class="space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Identitas, Logo Sekolah, Kontak &amp; Upload Foto Utama</h3>
+            <h3 class="font-display font-bold text-slate-900 text-base border-b border-slate-100 pb-3">Identitas, Logo Sekolah (Wajib Transparan), Kontak &amp; Foto Utama</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah *</label>
@@ -5369,10 +5540,13 @@
                 <textarea name="alamat" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(p.alamat || "")}</textarea>
               </div>
 
-              <!-- Upload Logo Sekolah -->
-              <div class="sm:col-span-2 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/90 space-y-2.5">
+              <!-- Upload Logo Sekolah (Wajib Transparan + Auto-Fit Ukuran) -->
+              <div class="sm:col-span-2 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/90 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="block text-xs font-bold text-emerald-950">Upload Logo Sekolah (PNG Transparan / JPG / WebP — Langsung dari HP / Laptop)</label>
+                  <div class="flex items-center gap-2">
+                    <label class="block text-xs font-bold text-emerald-950">Upload Logo Sekolah</label>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase">Wajib Transparan (PNG)</span>
+                  </div>
                   ${
                     p.logoSekolahUrl
                       ? `<button id="btn-clear-logo-img" type="button" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 underline">Hapus Logo</button>`
@@ -5381,12 +5555,18 @@
                 </div>
                 <input id="hidden-clear-logo-flag" type="hidden" name="clearLogo" value="false" />
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <div class="w-20 h-20 rounded-2xl border border-slate-300 bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
-                    <img id="preview-logo-img" src="${escapeHtml(p.logoSekolahUrl || placeholderImg("Logo", "200x200"))}" alt="Pratinjau Logo Sekolah" class="w-full h-full object-contain" />
+                  <div class="w-24 h-24 rounded-2xl border border-slate-300 transparency-grid p-2 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs" title="Pola kotak-kotak menandakan area transparan">
+                    <img id="preview-logo-img" src="${escapeHtml(p.logoSekolahUrl || placeholderImg("Logo", "200x200"))}" alt="Pratinjau Logo Sekolah" class="max-h-full max-w-full w-auto h-auto object-contain" />
                   </div>
-                  <div class="space-y-1.5 flex-1">
+                  <div class="space-y-2 flex-1">
                     <input id="file-logo-image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
-                    <p class="text-[11px] text-slate-600 leading-relaxed">Logo yang diunggah akan otomatis tampil di <strong>Menu Atas (Navbar), Footer, Halaman Profil, Ikon Tab Browser, dan Kop Surat Resmi F4 (PPDB &amp; SKL)</strong>.</p>
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900 cursor-pointer select-none">
+                      <input id="chk-auto-transparent-logo" type="checkbox" checked class="w-4 h-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500" />
+                      <span>Hapus latar belakang putih/polos otomatis &amp; sesuaikan ukuran logo (PNG Transparan)</span>
+                    </label>
+                    <p id="logo-process-status" class="text-[11px] text-slate-600 leading-relaxed">
+                      Ukuran logo otomatis disesuaikan secara proporsional tanpa bingkai kotak di <strong>Navbar, Footer, Profil, Login Admin, dan Kop Surat F4</strong>.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -5405,7 +5585,7 @@
             </div>
           </div>
 
-          <!-- PENGATURAN KEPALA SEKOLAH (NAMA, JABATAN, NIP UNTUK TTD SKL, PANGKAT, FOTO & SAMBUTAN) -->
+          <!-- PENGATURAN KEPALA SEKOLAH -->
           <div class="bg-white rounded-2xl border border-amber-200/90 p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <div class="flex items-center gap-2.5">
@@ -5533,21 +5713,41 @@
       const form = document.getElementById("admin-profil-form");
       if (!form) return;
 
+      state.processedLogoPayload = null;
       const logoFileInp = document.getElementById("file-logo-image");
       const logoPrev = document.getElementById("preview-logo-img");
       const clearLogoFlag = document.getElementById("hidden-clear-logo-flag");
       const btnClearLogo = document.getElementById("btn-clear-logo-img");
+      const chkAutoTransparent = document.getElementById("chk-auto-transparent-logo");
+      const logoStatusEl = document.getElementById("logo-process-status");
 
-      logoFileInp?.addEventListener("change", async () => {
-        const f = logoFileInp.files?.[0];
-        if (f) {
-          logoPrev.src = await readFileAsDataUrl(f);
+      const processSelectedLogo = async () => {
+        const f = logoFileInp?.files?.[0];
+        if (!f) return;
+        try {
+          if (logoStatusEl) {
+            logoStatusEl.innerHTML = `<span class="text-indigo-700 font-bold">Memproses logo menjadi PNG transparan &amp; menyesuaikan ukuran...</span>`;
+          }
+          const autoRemove = chkAutoTransparent ? chkAutoTransparent.checked : true;
+          const payload = await prepareTransparentLogoPayload(f, autoRemove);
+          state.processedLogoPayload = payload;
+          if (logoPrev) logoPrev.src = payload.dataUrl;
           if (clearLogoFlag) clearLogoFlag.value = "false";
+          if (logoStatusEl) {
+            logoStatusEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ Logo siap diunggah dalam format PNG transparan (${escapeHtml(payload.fileName)}). Klik "Simpan Perubahan" untuk menerapkan.</span>`;
+          }
+        } catch (err) {
+          state.processedLogoPayload = null;
+          showToast(err?.message || "Gagal memproses logo.", "error");
         }
-      });
+      };
+
+      logoFileInp?.addEventListener("change", processSelectedLogo);
+      chkAutoTransparent?.addEventListener("change", processSelectedLogo);
 
       btnClearLogo?.addEventListener("click", () => {
         if (logoFileInp) logoFileInp.value = "";
+        state.processedLogoPayload = null;
         if (logoPrev) logoPrev.src = placeholderImg("Logo", "200x200");
         if (clearLogoFlag) clearLogoFlag.value = "true";
         showToast("Logo ditandai untuk dihapus. Klik 'Simpan Perubahan' untuk menerapkan.", "info");
@@ -5594,7 +5794,9 @@
 
           const newLogoFile = logoFileInp?.files?.[0];
           if (newLogoFile) {
-            logoSekolahUrl = await uploadAdminPhotoToDrive(newLogoFile, "Logo_Sekolah");
+            const autoRemove = chkAutoTransparent ? chkAutoTransparent.checked : true;
+            const logoPayload = state.processedLogoPayload || (await prepareTransparentLogoPayload(newLogoFile, autoRemove));
+            logoSekolahUrl = await uploadAdminPhotoToDrive(newLogoFile, "Logo_Sekolah", logoPayload);
           }
 
           const newHeroFile = heroFileInp?.files?.[0];
@@ -5647,8 +5849,9 @@
           };
 
           await setDoc(doc(db, "school_profile", "main"), payload, { merge: true });
+          state.processedLogoPayload = null;
           await loadPublicData();
-          showToast("Profil sekolah, data Kepala Sekolah & pengaturan PPDB berhasil disimpan.", "success");
+          showToast("Logo transparan, profil sekolah & pengaturan berhasil disimpan.", "success");
         } catch (err) {
           console.error(err);
           showToast("Gagal menyimpan profil: " + (err?.message || err?.code), "error");
