@@ -924,22 +924,60 @@
       return map[idx] || "Senin";
     }
 
-    function getSavedStudentClass() {
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getSavedExamSettings() {
       try {
-        return localStorage.getItem("sdn_kesilir02_student_class") || "";
+        const raw = localStorage.getItem("sdn_kesilir02_exam_settings");
+        if (!raw) return { mode: "auto", title: "" };
+        const parsed = JSON.parse(raw);
+        return {
+          mode: ["auto", "exam", "lesson"].includes(parsed?.mode) ? parsed.mode : "auto",
+          title: typeof parsed?.title === "string" ? parsed.title : "",
+        };
       } catch {
-        return "";
+        return { mode: "auto", title: "" };
       }
     }
 
-    function saveStudentClassPref(cls) {
+    function saveExamSettingsLocal({ mode, title }) {
       try {
-        if (cls) {
-          localStorage.setItem("sdn_kesilir02_student_class", cls);
-        } else {
-          localStorage.removeItem("sdn_kesilir02_student_class");
-        }
+        localStorage.setItem(
+          "sdn_kesilir02_exam_settings",
+          JSON.stringify({
+            mode: ["auto", "exam", "lesson"].includes(mode) ? mode : "auto",
+            title: typeof title === "string" ? title : "",
+          })
+        );
       } catch {}
+    }
+
+    function getEffectiveExamMode() {
+      const profileMode = state.profile?.examScheduleMode;
+      if (["auto", "exam", "lesson"].includes(profileMode)) return profileMode;
+      return getSavedExamSettings().mode || "auto";
+    }
+
+    function getEffectiveExamTitle() {
+      const profileTitle = (state.profile?.examScheduleTitle || "").trim();
+      if (profileTitle) return profileTitle;
+      const localTitle = (getSavedExamSettings().title || "").trim();
+      if (localTitle) return localTitle;
+      return "JADWAL UJIAN SEKOLAH";
+    }
+
+    function isExamTimeActive() {
+      const mode = getEffectiveExamMode();
+      if (mode === "exam") return true;
+      if (mode === "lesson") return false;
+      const todayIso = getLocalTodayIso();
+      return state.assessmentSchedules.some((a) => (a.tanggal || "").trim() === todayIso);
     }
 
     const state = {
@@ -981,12 +1019,12 @@
         lessonSearch: "",
         assessmentViewMode: "tabel", // "tabel" | "kalender"
         assessmentFilterKelas: "Semua",
-        assessmentFilterJenis: "Semua",
+        assessmentFilterJenis: "",
         assessmentSearch: "",
-        // Filter Jadwal Pelajaran Siswa (Read-only per kelas masing-masing)
-        studentSelectedClass: getSavedStudentClass(),
-        studentClassLocked: Boolean(getSavedStudentClass()),
+        // Tampilan Jadwal Siswa (Langsung Kelas 1 - Kelas 6 per Hari & Mode Ujian Eksklusif)
+        studentQuickClassFilter: "Semua", // "Semua" menampilkan langsung Kelas 1 s.d. Kelas 6
         studentSelectedDay: getTodayIndonesianDay(),
+        studentSelectedExamDate: "",
       },
       currentUser: null,
       adminProfile: null,
@@ -1918,6 +1956,25 @@
           console.warn("Listener teacher_subject_relations:", err?.code || err);
         }
       );
+
+      // 5. Real-time Pengaturan Mode Ujian & Judul Jadwal Ujian (school_profile/main)
+      onSnapshot(
+        doc(db, "school_profile", "main"),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            state.profile = { ...(state.profile || {}), ...data };
+            saveExamSettingsLocal({
+              mode: data.examScheduleMode || getSavedExamSettings().mode,
+              title: typeof data.examScheduleTitle === "string" ? data.examScheduleTitle : getSavedExamSettings().title,
+            });
+            refreshScheduleViewsIfActive();
+          }
+        },
+        (err) => {
+          console.warn("Listener school_profile/main:", err?.code || err);
+        }
+      );
     }
 
     function updateConflictSidebarBadge() {
@@ -2230,51 +2287,288 @@
     }
 
     /* =========================================================================
-       KOMPONEN KHUSUS: JADWAL PELAJARAN SISWA (READ-ONLY, PER KELAS, SENIN–SABTU,
-       PENANDA HARI INI, REAL-TIME SYNC, SWIPE HP & CARD VIEW)
+       KOMPONEN KHUSUS: JADWAL SISWA (LANGSUNG KELAS 1 – KELAS 6 PER HARI,
+       PERGANTIAN OTOMATIS/EKSKLUSIF ANTARA JADWAL PELAJARAN & JADWAL UJIAN)
        ========================================================================= */
     function renderStudentScheduleSection({ isEmbeddedInAdmin = false } = {}) {
       const availableClasses = getAllAvailableClassNames();
-      const selectedClass = state.filters.studentSelectedClass;
-      const isLocked = state.filters.studentClassLocked && Boolean(selectedClass);
+      const quickFilter = state.filters.studentQuickClassFilter || "Semua";
+      const displayedClasses =
+        quickFilter === "Semua"
+          ? availableClasses
+          : availableClasses.filter((cls) => cls.trim().toLowerCase() === quickFilter.trim().toLowerCase());
+
       const todayDay = getTodayIndonesianDay();
+      const todayIso = getLocalTodayIso();
       const selectedDay = DAYS_OF_WEEK.includes(state.filters.studentSelectedDay)
         ? state.filters.studentSelectedDay
         : todayDay;
 
-      // Filter ketat hanya untuk 1 kelas milik siswa tersebut
-      const classLessons = selectedClass
-        ? state.lessonSchedules.filter(
-            (l) => (l.kelas || "").trim().toLowerCase() === selectedClass.trim().toLowerCase()
-          )
-        : [];
-
-      const dayLessons = classLessons.filter((l) => l.hari === selectedDay);
-
-      // Jadwal asesmen mendatang khusus kelas siswa tersebut
-      const classAssessments = selectedClass
-        ? state.assessmentSchedules.filter((a) => {
-            const k = (a.kelas || "").trim().toLowerCase();
-            return k === selectedClass.trim().toLowerCase() || k === "semua kelas";
-          })
-        : [];
-
-      const classMeta = state.schoolClasses.find(
-        (c) => (c.namaKelas || "").trim().toLowerCase() === (selectedClass || "").trim().toLowerCase()
-      );
+      const examActive = isExamTimeActive();
+      const examTitle = getEffectiveExamTitle();
+      const examMode = getEffectiveExamMode();
 
       const subjectColors = [
-        { border: "border-indigo-200", bar: "from-indigo-600 to-blue-500", pill: "bg-indigo-100 text-indigo-800" },
-        { border: "border-rose-200", bar: "from-rose-600 to-pink-500", pill: "bg-rose-100 text-rose-800" },
-        { border: "border-emerald-200", bar: "from-emerald-600 to-teal-500", pill: "bg-emerald-100 text-emerald-800" },
-        { border: "border-amber-200", bar: "from-amber-500 to-orange-500", pill: "bg-amber-100 text-amber-900" },
-        { border: "border-violet-200", bar: "from-violet-600 to-purple-500", pill: "bg-violet-100 text-violet-800" },
-        { border: "border-cyan-200", bar: "from-cyan-600 to-sky-500", pill: "bg-cyan-100 text-cyan-800" },
+        { border: "border-indigo-200", bar: "from-indigo-600 to-blue-500", pill: "bg-indigo-100 text-indigo-800", badge: "bg-indigo-600 text-white" },
+        { border: "border-cyan-200", bar: "from-cyan-600 to-sky-500", pill: "bg-cyan-100 text-cyan-800", badge: "bg-cyan-600 text-white" },
+        { border: "border-emerald-200", bar: "from-emerald-600 to-teal-500", pill: "bg-emerald-100 text-emerald-800", badge: "bg-emerald-600 text-white" },
+        { border: "border-amber-200", bar: "from-amber-500 to-orange-500", pill: "bg-amber-100 text-amber-900", badge: "bg-amber-600 text-white" },
+        { border: "border-violet-200", bar: "from-violet-600 to-purple-500", pill: "bg-violet-100 text-violet-800", badge: "bg-violet-600 text-white" },
+        { border: "border-rose-200", bar: "from-rose-600 to-pink-500", pill: "bg-rose-100 text-rose-800", badge: "bg-rose-600 text-white" },
       ];
 
+      // =========================================================================
+      // MODE 1: WAKTU UJIAN AKTIF -> JADWAL PELAJARAN UMUM DISEMBUNYIKAN TOTAL,
+      // HANYA MENAMPILKAN JADWAL UJIAN UNTUK KELAS 1 SAMPAI KELAS 6
+      // =========================================================================
+      if (examActive) {
+        const allExamDates = Array.from(
+          new Set(state.assessmentSchedules.map((a) => (a.tanggal || "").trim()).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b));
+
+        let activeExamDate = state.filters.studentSelectedExamDate;
+        if (activeExamDate !== "Semua") {
+          if (!activeExamDate || (allExamDates.length > 0 && !allExamDates.includes(activeExamDate))) {
+            if (allExamDates.includes(todayIso)) {
+              activeExamDate = todayIso;
+            } else if (allExamDates.length > 0) {
+              const upcoming = allExamDates.find((d) => d >= todayIso);
+              activeExamDate = upcoming || allExamDates[0];
+            } else {
+              activeExamDate = "Semua";
+            }
+          }
+        }
+
+        const dateFilteredExams =
+          activeExamDate === "Semua" || !activeExamDate
+            ? state.assessmentSchedules
+            : state.assessmentSchedules.filter((a) => (a.tanggal || "").trim() === activeExamDate);
+
+        return `
+          <div class="space-y-6">
+            <!-- Header Eksklusif Jadwal Ujian (Judul Manual dari Admin) -->
+            <div data-spotlight class="relative overflow-hidden bg-white rounded-3xl border-2 border-purple-300 shadow-card p-5 sm:p-7">
+              <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-purple-600 via-rose-500 to-amber-500"></div>
+
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 text-xs font-extrabold uppercase tracking-wider">
+                      <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-purple-700"></i>
+                      MODE WAKTU UJIAN AKTIF • KELAS 1 – 6
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                      <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                      ${examMode === "exam" ? "Diaktifkan Manual oleh Admin" : "Otomatis Sesuai Tanggal Ujian"}
+                    </span>
+                  </div>
+                  <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+                    ${escapeHtml(examTitle)}
+                  </h2>
+                  <p class="text-xs sm:text-sm text-slate-600">
+                    Selama waktu ujian berlangsung, jadwal pelajaran reguler disembunyikan dan digantikan oleh <strong>Jadwal Ujian Kelas 1 sampai Kelas 6</strong>.
+                  </p>
+                </div>
+
+                <!-- Filter Cepat Kelas (Default: Semua Kelas 1–6 Langsung Tampil) -->
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" data-student-quick-class="Semua" class="touch-pressable px-3 py-2 rounded-xl text-xs font-extrabold border transition ${
+                    quickFilter === "Semua"
+                      ? "bg-purple-700 text-white border-purple-700 shadow-xs"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-purple-50"
+                  }">
+                    Semua (Kelas 1–6)
+                  </button>
+                  ${availableClasses
+                    .map(
+                      (cls) => `
+                    <button type="button" data-student-quick-class="${escapeHtml(cls)}" class="touch-pressable px-2.5 py-2 rounded-xl text-xs font-bold border transition ${
+                      quickFilter.toLowerCase() === cls.toLowerCase()
+                        ? "bg-purple-700 text-white border-purple-700 shadow-xs"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-purple-50"
+                    }">
+                      ${escapeHtml(cls)}
+                    </button>`
+                    )
+                    .join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- Navigasi Tanggal Pelaksanaan Ujian -->
+            ${
+              allExamDates.length > 0
+                ? `<div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                      <span class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-purple-600"></i>
+                        <span>Pilih Tanggal Ujian:</span>
+                      </span>
+                      <span class="text-xs font-semibold text-purple-700">
+                        ${activeExamDate === "Semua" ? "Menampilkan Semua Tanggal Ujian" : `${escapeHtml(getIndonesianDayNameFromDate(activeExamDate))}, ${formatDateId(activeExamDate)}`}
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                      ${allExamDates
+                        .map((dt) => {
+                          const isSel = activeExamDate === dt;
+                          const isTodayDt = dt === todayIso;
+                          const dayLabel = getIndonesianDayNameFromDate(dt);
+                          return `
+                            <button type="button" data-student-exam-date="${escapeHtml(dt)}" class="touch-pressable shrink-0 px-4 py-2.5 rounded-2xl border text-left transition-all ${
+                              isSel
+                                ? "bg-gradient-to-r from-purple-700 to-rose-600 text-white border-purple-700 shadow-md"
+                                : isTodayDt
+                                ? "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100"
+                                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                            }">
+                              <div class="flex items-center gap-1.5">
+                                <span class="font-display font-extrabold text-xs sm:text-sm">${escapeHtml(dayLabel || "Hari Ujian")}</span>
+                                ${
+                                  isTodayDt
+                                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                                        isSel ? "bg-amber-400 text-slate-950" : "bg-amber-500 text-white"
+                                      }">Hari Ini</span>`
+                                    : ""
+                                }
+                              </div>
+                              <span class="block text-[11px] ${isSel ? "text-purple-100" : "text-slate-500"} font-semibold mt-0.5">
+                                ${formatDateId(dt)}
+                              </span>
+                            </button>
+                          `;
+                        })
+                        .join("")}
+                      <button type="button" data-student-exam-date="Semua" class="touch-pressable shrink-0 px-4 py-2.5 rounded-2xl border text-xs font-extrabold transition ${
+                        activeExamDate === "Semua"
+                          ? "bg-slate-900 text-white border-slate-900"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                      }">
+                        Semua Tanggal Ujian (${allExamDates.length})
+                      </button>
+                    </div>
+                  </div>`
+                : ""
+            }
+
+            <!-- Grid Langsung Kelas 1 sampai Kelas 6 untuk Jadwal Ujian -->
+            ${
+              state.assessmentSchedules.length === 0
+                ? renderEmptyState(
+                    "file-check-2",
+                    `Belum Ada Item ${examTitle}`,
+                    "Mode Waktu Ujian sedang aktif, namun Admin belum menambahkan daftar mata pelajaran ujian. Jadwal ujian Kelas 1–6 akan otomatis tampil di sini setelah ditambahkan Admin.",
+                    "purple"
+                  )
+                : `<div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                    ${displayedClasses
+                      .map((clsName, cIdx) => {
+                        const classMeta = state.schoolClasses.find(
+                          (c) => (c.namaKelas || "").trim().toLowerCase() === clsName.trim().toLowerCase()
+                        );
+                        const examsForClass = dateFilteredExams
+                          .filter((a) => {
+                            const k = (a.kelas || "").trim().toLowerCase();
+                            return k === clsName.trim().toLowerCase() || k === "semua kelas";
+                          })
+                          .sort((a, b) => {
+                            const dCmp = (a.tanggal || "").localeCompare(b.tanggal || "");
+                            if (dCmp !== 0) return dCmp;
+                            return timeToMinutes(a.waktuMulai) - timeToMinutes(b.waktuMulai);
+                          });
+
+                        return `
+                          <section data-spotlight class="bg-white rounded-3xl border-2 border-purple-200/90 shadow-card overflow-hidden flex flex-col">
+                            <div class="px-5 py-4 bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white flex items-center justify-between gap-3">
+                              <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-display font-extrabold text-base shrink-0">
+                                  ${cIdx + 1}
+                                </span>
+                                <div class="min-w-0">
+                                  <h3 class="font-display text-lg font-extrabold tracking-tight truncate">${escapeHtml(clsName)}</h3>
+                                  <p class="text-[11px] text-purple-100 truncate">
+                                    ${classMeta?.waliKelas ? `Wali Kelas: ${escapeHtml(classMeta.waliKelas)}` : escapeHtml(examTitle)}
+                                  </p>
+                                </div>
+                              </div>
+                              <span class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-extrabold shrink-0">
+                                ${examsForClass.length} Ujian
+                              </span>
+                            </div>
+
+                            <div class="p-4 sm:p-5 flex-1">
+                              ${
+                                examsForClass.length === 0
+                                  ? `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-center text-xs text-slate-500">
+                                      Tidak ada jadwal ujian untuk <strong>${escapeHtml(clsName)}</strong> pada tanggal yang dipilih.
+                                    </div>`
+                                  : `<div class="space-y-3">
+                                      ${examsForClass
+                                        .map(
+                                          (a) => `
+                                        <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200/90 space-y-2">
+                                          <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
+                                              <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
+                                              <span>${escapeHtml(a.waktuMulai || "-")} – ${escapeHtml(a.waktuSelesai || "-")}</span>
+                                            </span>
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                              ${
+                                                a.jenisAsesmen
+                                                  ? `<span class="px-2.5 py-0.5 rounded-full bg-purple-700 text-white text-[11px] font-extrabold">${escapeHtml(a.jenisAsesmen)}</span>`
+                                                  : ""
+                                              }
+                                              <span class="px-2.5 py-0.5 rounded-full bg-white border border-purple-200 text-purple-900 text-[11px] font-bold">
+                                                ${escapeHtml(a.hari || getIndonesianDayNameFromDate(a.tanggal))}, ${formatDateId(a.tanggal)}
+                                              </span>
+                                            </div>
+                                          </div>
+
+                                          <div>
+                                            <h4 class="font-display text-base sm:text-lg font-extrabold text-slate-900">
+                                              ${escapeHtml(a.mataPelajaran)}
+                                            </h4>
+                                            ${
+                                              a.namaAsesmen
+                                                ? `<p class="text-xs font-bold text-purple-800 mt-0.5">${escapeHtml(a.namaAsesmen)}</p>`
+                                                : ""
+                                            }
+                                          </div>
+
+                                          <div class="pt-2 border-t border-purple-200/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                                            <span>Pengawas: <strong class="text-slate-800">${escapeHtml(a.guruPengampu || "-")}</strong></span>
+                                            ${
+                                              a.ruangan
+                                                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold"><i data-lucide="door-open" class="w-3 h-3 text-purple-600"></i>${escapeHtml(a.ruangan)}</span>`
+                                                : ""
+                                            }
+                                          </div>
+                                          ${a.keterangan ? `<p class="text-xs text-slate-500 italic">${escapeHtml(a.keterangan)}</p>` : ""}
+                                        </div>
+                                      `
+                                        )
+                                        .join("")}
+                                    </div>`
+                              }
+                            </div>
+                          </section>
+                        `;
+                      })
+                      .join("")}
+                  </div>`
+            }
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // MODE 2: DI LUAR WAKTU UJIAN -> JADWAL UJIAN DISEMBUNYIKAN TOTAL,
+      // HANYA MENAMPILKAN JADWAL PELAJARAN REGULER KELAS 1 SAMPAI KELAS 6 PER HARI
+      // =========================================================================
       return `
         <div class="space-y-6">
-          <!-- Header & Pemilih Kelas Siswa (Terkunci pada 1 Kelas Siswa) -->
+          <!-- Header Jadwal Pelajaran Reguler (Langsung Kelas 1 – Kelas 6) -->
           <div data-spotlight class="relative overflow-hidden bg-white rounded-3xl border border-cyan-200/90 shadow-card p-5 sm:p-7">
             <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-cyan-500 via-indigo-600 to-emerald-500"></div>
 
@@ -2283,7 +2577,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200 text-xs font-extrabold uppercase tracking-wider">
                     <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-cyan-600"></i>
-                    JADWAL PELAJARAN SISWA
+                    JADWAL PELAJARAN SISWA • KELAS 1 – 6
                   </span>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -2291,259 +2585,212 @@
                   </span>
                 </div>
                 <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
-                  ${
-                    selectedClass
-                      ? `Jadwal Belajar ${escapeHtml(selectedClass)}${classMeta?.waliKelas ? ` • Wali Kelas: ${escapeHtml(classMeta.waliKelas)}` : ""}`
-                      : "Pilih Kelas Anda untuk Melihat Jadwal Pelajaran"
-                  }
+                  Jadwal Pelajaran Kelas 1 sampai Kelas 6 — Hari ${escapeHtml(selectedDay)}
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600">
-                  Menampilkan jadwal <strong>Senin sampai Sabtu</strong> khusus kelas Anda. Perubahan dari Admin langsung diperbarui otomatis.
+                  Menampilkan jadwal pelajaran <strong>Kelas 1 hingga Kelas 6</strong> secara langsung berdasarkan hari. Perubahan dari Admin langsung diperbarui otomatis.
                 </p>
               </div>
 
-              <!-- Kontrol Pilih / Kunci Kelas Siswa -->
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-                ${
-                  isLocked && !isEmbeddedInAdmin
-                    ? `<div class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs sm:text-sm font-extrabold">
-                        <i data-lucide="lock" class="w-4 h-4 text-indigo-600"></i>
-                        <span>Kelas Aktif: ${escapeHtml(selectedClass)}</span>
-                      </div>
-                      <button id="btn-unlock-student-class" type="button" class="touch-pressable px-3.5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition">
-                        Ganti Kelas
-                      </button>`
-                    : `<div class="flex items-center gap-2">
-                        <select id="select-student-class" aria-label="Pilih Kelas Siswa" class="px-4 py-3 rounded-2xl border-2 border-cyan-300 bg-cyan-50/40 text-slate-900 text-sm font-extrabold focus:border-indigo-500 outline-none">
-                          <option value="">-- Pilih Kelas Siswa --</option>
-                          ${availableClasses
-                            .map(
-                              (cls) =>
-                                `<option value="${escapeHtml(cls)}" ${selectedClass === cls ? "selected" : ""}>${escapeHtml(cls)}</option>`
-                            )
-                            .join("")}
-                        </select>
-                      </div>`
-                }
+              <!-- Filter Cepat Kelas (Default: Semua Kelas 1–6 Langsung Tampil) -->
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" data-student-quick-class="Semua" class="touch-pressable px-3 py-2 rounded-xl text-xs font-extrabold border transition ${
+                  quickFilter === "Semua"
+                    ? "bg-indigo-700 text-white border-indigo-700 shadow-xs"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-cyan-50"
+                }">
+                  Semua (Kelas 1–6)
+                </button>
+                ${availableClasses
+                  .map(
+                    (cls) => `
+                  <button type="button" data-student-quick-class="${escapeHtml(cls)}" class="touch-pressable px-2.5 py-2 rounded-xl text-xs font-bold border transition ${
+                    quickFilter.toLowerCase() === cls.toLowerCase()
+                      ? "bg-indigo-700 text-white border-indigo-700 shadow-xs"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-cyan-50"
+                  }">
+                    ${escapeHtml(cls)}
+                  </button>`
+                  )
+                  .join("")}
               </div>
             </div>
           </div>
 
-          ${
-            !selectedClass
-              ? renderEmptyState(
-                  "graduation-cap",
-                  "Silakan Pilih Kelas Anda Terlebih Dahulu",
-                  "Pilih kelas Anda pada menu di atas (misalnya Kelas 1 sampai Kelas 6) untuk menampilkan jadwal pelajaran Senin–Sabtu khusus kelas Anda.",
-                  "cyan"
-                )
-              : `
-                <!-- Tab Navigasi Hari (Senin - Sabtu) + Penanda Hari Ini + Swipe Hint di HP -->
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between px-1">
-                    <span class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-                      <i data-lucide="calendar" class="w-3.5 h-3.5 text-cyan-600"></i>
-                      <span>Hari Ini: <strong class="text-indigo-700">${escapeHtml(todayDay)}</strong></span>
-                    </span>
-                    <span class="sm:hidden text-[11px] text-slate-400 font-medium flex items-center gap-1">
-                      <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
-                      <span>Geser kartu untuk ganti hari</span>
-                    </span>
-                  </div>
+          <!-- Tab Navigasi Hari (Senin - Sabtu) + Penanda Hari Ini + Swipe Hint di HP -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-cyan-600"></i>
+                <span>Hari Ini: <strong class="text-indigo-700">${escapeHtml(todayDay)}</strong></span>
+              </span>
+              <span class="sm:hidden text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
+                <span>Geser kartu untuk ganti hari</span>
+              </span>
+            </div>
 
-                  <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Pilih Hari Pelajaran">
-                    ${DAYS_OF_WEEK.map((day) => {
-                      const isSelected = day === selectedDay;
-                      const isToday = day === todayDay;
-                      const count = classLessons.filter((l) => l.hari === day).length;
-                      return `
-                        <button type="button" role="tab" aria-selected="${isSelected}" data-student-day="${day}" class="touch-pressable shrink-0 px-4 py-3 rounded-2xl border text-left transition-all flex items-center gap-2.5 ${
-                        isSelected
-                          ? "bg-gradient-to-r from-indigo-700 to-cyan-600 text-white border-indigo-700 shadow-md"
-                          : isToday
-                          ? "bg-amber-50/90 text-amber-950 border-amber-300 hover:bg-amber-100/80"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                      }">
-                          <div>
-                            <div class="flex items-center gap-1.5">
-                              <span class="font-display font-extrabold text-sm">${day}</span>
-                              ${
-                                isToday
-                                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                                      isSelected ? "bg-amber-400 text-slate-950" : "bg-amber-500 text-white"
-                                    }">Hari Ini</span>`
-                                  : ""
-                              }
-                            </div>
-                            <span class="block text-[11px] ${isSelected ? "text-cyan-100" : "text-slate-400"} font-semibold mt-0.5">
-                              ${count} Mata Pelajaran
-                            </span>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Pilih Hari Pelajaran">
+              ${DAYS_OF_WEEK.map((day) => {
+                const isSelected = day === selectedDay;
+                const isToday = day === todayDay;
+                const count = state.lessonSchedules.filter((l) => l.hari === day).length;
+                return `
+                  <button type="button" role="tab" aria-selected="${isSelected}" data-student-day="${day}" class="touch-pressable shrink-0 px-4 py-3 rounded-2xl border text-left transition-all flex items-center gap-2.5 ${
+                  isSelected
+                    ? "bg-gradient-to-r from-indigo-700 to-cyan-600 text-white border-indigo-700 shadow-md"
+                    : isToday
+                    ? "bg-amber-50/90 text-amber-950 border-amber-300 hover:bg-amber-100/80"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }">
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-display font-extrabold text-sm">${day}</span>
+                        ${
+                          isToday
+                            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                                isSelected ? "bg-amber-400 text-slate-950" : "bg-amber-500 text-white"
+                              }">Hari Ini</span>`
+                            : ""
+                        }
+                      </div>
+                      <span class="block text-[11px] ${isSelected ? "text-cyan-100" : "text-slate-400"} font-semibold mt-0.5">
+                        ${count} Jadwal Mapel
+                      </span>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Kontainer Langsung Kelas 1 sampai Kelas 6 (Mobile-First Cards + Swipe Gesture) -->
+          <div id="student-schedule-swipe-area" class="touch-pan-y select-none">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+              ${displayedClasses
+                .map((clsName, cIdx) => {
+                  const palette = subjectColors[cIdx % subjectColors.length];
+                  const classMeta = state.schoolClasses.find(
+                    (c) => (c.namaKelas || "").trim().toLowerCase() === clsName.trim().toLowerCase()
+                  );
+                  const dayLessons = state.lessonSchedules
+                    .filter(
+                      (l) =>
+                        l.hari === selectedDay &&
+                        (l.kelas || "").trim().toLowerCase() === clsName.trim().toLowerCase()
+                    )
+                    .sort((a, b) => timeToMinutes(a.jamMulai) - timeToMinutes(b.jamMulai));
+
+                  return `
+                    <section data-spotlight class="bg-white rounded-3xl border-2 ${palette.border} shadow-card overflow-hidden flex flex-col">
+                      <div class="px-5 py-4 bg-gradient-to-r ${palette.bar} text-white flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="w-10 h-10 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center font-display font-extrabold text-base shrink-0">
+                            ${cIdx + 1}
+                          </span>
+                          <div class="min-w-0">
+                            <h3 class="font-display text-lg font-extrabold tracking-tight truncate">${escapeHtml(clsName)}</h3>
+                            <p class="text-[11px] text-white/90 truncate">
+                              ${classMeta?.waliKelas ? `Wali Kelas: ${escapeHtml(classMeta.waliKelas)}` : `Hari ${escapeHtml(selectedDay)}`}
+                            </p>
                           </div>
-                        </button>
-                      `;
-                    }).join("")}
-                  </div>
-                </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-extrabold shrink-0">
+                          ${dayLessons.length} Mapel
+                        </span>
+                      </div>
 
-                <!-- Kontainer Kartu Jadwal Pelajaran (Mobile-First Cards + Swipe Gesture) -->
-                <div id="student-schedule-swipe-area" class="touch-pan-y select-none">
-                  ${
-                    dayLessons.length === 0
-                      ? renderEmptyState(
-                          "calendar-off",
-                          `Belum Ada Jadwal Pelajaran (${selectedClass} — Hari ${selectedDay})`,
-                          classLessons.length === 0
-                            ? `Admin sekolah belum menginput jadwal pelajaran untuk ${selectedClass}. Jadwal akan otomatis muncul di sini begitu Admin menambahkannya.`
-                            : `Tidak ada jadwal mata pelajaran yang tercatat untuk ${selectedClass} pada hari ${selectedDay}. Silakan geser atau pilih hari lain.`,
-                          "cyan"
-                        )
-                      : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          ${dayLessons
-                            .map((item, idx) => {
-                              const palette = subjectColors[idx % subjectColors.length];
-                              const ongoing = isLessonOngoingNow(item.hari, item.jamMulai, item.jamSelesai);
-                              const isTodayCard = item.hari === todayDay;
+                      <div class="p-4 sm:p-5 flex-1">
+                        ${
+                          dayLessons.length === 0
+                            ? `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-center text-xs text-slate-500">
+                                Belum ada jadwal mata pelajaran untuk <strong>${escapeHtml(clsName)}</strong> pada hari <strong>${escapeHtml(selectedDay)}</strong>.
+                              </div>`
+                            : `<div class="space-y-3">
+                                ${dayLessons
+                                  .map((item) => {
+                                    const ongoing = isLessonOngoingNow(item.hari, item.jamMulai, item.jamSelesai);
+                                    const isTodayCard = item.hari === todayDay;
 
-                              return `
-                                <article data-tilt-card data-spotlight class="touch-pressable relative overflow-hidden bg-white rounded-3xl border-2 ${
-                                ongoing
-                                  ? "border-emerald-400 ring-4 ring-emerald-500/15 shadow-elevated"
-                                  : isTodayCard
-                                  ? "border-indigo-200 shadow-card"
-                                  : `${palette.border} shadow-card`
-                              } p-5 flex flex-col justify-between">
-                                  <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${ongoing ? "from-emerald-500 to-teal-400" : palette.bar}"></div>
-
-                                  <div class="space-y-3 pt-1">
-                                    <!-- Jam Mulai - Selesai & Penanda Hari Ini / Berlangsung -->
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold tracking-wide">
-                                        <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
-                                        <span>${escapeHtml(item.jamMulai)} – ${escapeHtml(item.jamSelesai)}</span>
-                                      </span>
-
-                                      ${
+                                    return `
+                                      <article class="p-4 rounded-2xl border transition ${
                                         ongoing
-                                          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
-                                              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                                              Sedang Berlangsung
-                                            </span>`
-                                          : isTodayCard
-                                          ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">Jadwal Hari Ini</span>`
-                                          : `<span class="px-2.5 py-1 rounded-full ${palette.pill} text-[11px] font-bold">${escapeHtml(item.hari)}</span>`
-                                      }
-                                    </div>
+                                          ? "bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-500/20"
+                                          : "bg-slate-50/60 border-slate-200/80 hover:bg-white"
+                                      } space-y-2">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold tracking-wide">
+                                            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
+                                            <span>${escapeHtml(item.jamMulai)} – ${escapeHtml(item.jamSelesai)}</span>
+                                          </span>
 
-                                    <!-- Nama Mata Pelajaran -->
-                                    <div>
-                                      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Mata Pelajaran</span>
-                                      <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 leading-snug mt-0.5">
-                                        ${escapeHtml(item.mataPelajaran)}
-                                      </h3>
-                                    </div>
-                                  </div>
+                                          ${
+                                            ongoing
+                                              ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                                                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                                  Sedang Berlangsung
+                                                </span>`
+                                              : isTodayCard
+                                              ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">Hari Ini</span>`
+                                              : `<span class="px-2.5 py-0.5 rounded-full ${palette.pill} text-[11px] font-bold">${escapeHtml(item.hari)}</span>`
+                                          }
+                                        </div>
 
-                                  <!-- Nama Guru & Ruang Belajar -->
-                                  <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2">
-                                    <div class="flex items-center gap-2.5">
-                                      <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
-                                        <i data-lucide="user-check" class="w-4 h-4"></i>
-                                      </span>
-                                      <div class="min-w-0">
-                                        <span class="block text-[10px] font-bold uppercase text-slate-400">Guru Pengampu</span>
-                                        <span class="block text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(item.namaGuru || "-")}</span>
-                                      </div>
-                                    </div>
+                                        <div>
+                                          <h4 class="font-display text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                                            ${escapeHtml(item.mataPelajaran)}
+                                          </h4>
+                                        </div>
 
-                                    ${
-                                      item.ruangBelajar || item.keterangan
-                                        ? `<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 pt-1">
+                                        <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                                          <div class="flex items-center gap-1.5 min-w-0">
+                                            <i data-lucide="user-check" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                                            <span class="font-bold text-slate-800 truncate">${escapeHtml(item.namaGuru || "-")}</span>
+                                          </div>
+                                          <div class="flex flex-wrap items-center gap-1.5">
                                             ${
                                               item.ruangBelajar
-                                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold"><i data-lucide="door-open" class="w-3 h-3 text-cyan-600"></i>${escapeHtml(item.ruangBelajar)}</span>`
+                                                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold"><i data-lucide="door-open" class="w-3 h-3 text-cyan-600"></i>${escapeHtml(item.ruangBelajar)}</span>`
                                                 : ""
                                             }
                                             ${item.keterangan ? `<span class="text-slate-500 italic">${escapeHtml(item.keterangan)}</span>` : ""}
-                                          </div>`
-                                        : ""
-                                    }
-                                  </div>
-                                </article>
-                              `;
-                            })
-                            .join("")}
-                        </div>`
-                  }
-                </div>
-
-                <!-- Ringkasan Jadwal Asesmen Khusus Kelas Siswa (Read-Only) -->
-                ${
-                  classAssessments.length > 0
-                    ? `<div class="bg-white rounded-3xl border border-purple-200/80 shadow-card p-5 sm:p-7 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                          <div class="flex items-center gap-2.5">
-                            <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-                              <i data-lucide="file-check-2" class="w-5 h-5"></i>
-                            </span>
-                            <div>
-                              <h3 class="font-display font-extrabold text-slate-900 text-base sm:text-lg">Agenda Jadwal Asesmen — ${escapeHtml(selectedClass)}</h3>
-                              <p class="text-xs text-slate-500">Daftar penilaian formatif, sumatif, dan ujian sekolah untuk kelas Anda.</p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          ${classAssessments
-                            .map(
-                              (a) => `
-                              <div class="touch-pressable p-4 rounded-2xl bg-purple-50/50 border border-purple-200/80 flex flex-col justify-between gap-2">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                  <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-[11px] font-extrabold">${escapeHtml(a.jenisAsesmen || "Asesmen")}</span>
-                                  <span class="text-xs font-bold text-slate-700">${escapeHtml(a.hari || getIndonesianDayNameFromDate(a.tanggal))}, ${formatDateId(a.tanggal)}</span>
-                                </div>
-                                <div>
-                                  <h4 class="font-display font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(a.namaAsesmen)} — ${escapeHtml(a.mataPelajaran)}</h4>
-                                  <p class="text-xs text-slate-600 mt-1">
-                                    Waktu: <strong>${escapeHtml(a.waktuMulai || "-")} – ${escapeHtml(a.waktuSelesai || "-")}</strong>
-                                    ${a.ruangan ? ` • Ruang: <strong>${escapeHtml(a.ruangan)}</strong>` : ""}
-                                    ${a.guruPengampu ? ` • Pengampu: <strong>${escapeHtml(a.guruPengampu)}</strong>` : ""}
-                                  </p>
-                                  ${a.keterangan ? `<p class="text-xs text-slate-500 mt-1 italic">${escapeHtml(a.keterangan)}</p>` : ""}
-                                </div>
-                              </div>
-                            `
-                            )
-                            .join("")}
-                        </div>
-                      </div>`
-                    : ""
-                }
-              `
-          }
+                                          </div>
+                                        </div>
+                                      </article>
+                                    `;
+                                  })
+                                  .join("")}
+                              </div>`
+                        }
+                      </div>
+                    </section>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
         </div>
       `;
     }
 
     function bindStudentScheduleSectionEvents(rerenderCallback) {
-      const selClass = document.getElementById("select-student-class");
-      if (selClass) {
-        selClass.addEventListener("change", (e) => {
-          const val = e.target.value;
-          state.filters.studentSelectedClass = val;
-          state.filters.studentClassLocked = Boolean(val);
-          saveStudentClassPref(val);
+      document.querySelectorAll("[data-student-quick-class]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filters.studentQuickClassFilter = btn.dataset.studentQuickClass || "Semua";
           rerenderCallback();
         });
-      }
-
-      document.getElementById("btn-unlock-student-class")?.addEventListener("click", () => {
-        state.filters.studentClassLocked = false;
-        rerenderCallback();
       });
 
       document.querySelectorAll("[data-student-day]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.filters.studentSelectedDay = btn.dataset.studentDay;
+          rerenderCallback();
+        });
+      });
+
+      document.querySelectorAll("[data-student-exam-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filters.studentSelectedExamDate = btn.dataset.studentExamDate || "";
           rerenderCallback();
         });
       });
@@ -2588,17 +2835,27 @@
 
     function renderStudentSchedulePage() {
       const schoolName = state.profile?.namaSekolah?.trim() || "SDN Kesilir 02";
+      const examActive = isExamTimeActive();
+      const examTitle = getEffectiveExamTitle();
       return `
-        <section class="relative overflow-hidden bg-gradient-to-r from-cyan-700 via-indigo-700 to-blue-800 text-white animated-gradient-banner">
+        <section class="relative overflow-hidden bg-gradient-to-r ${
+          examActive ? "from-purple-800 via-indigo-800 to-rose-700" : "from-cyan-700 via-indigo-700 to-blue-800"
+        } text-white animated-gradient-banner">
           <div data-parallax-speed="30" class="pointer-events-none absolute -top-16 right-1/4 w-64 h-64 rounded-full bg-amber-300/20 blur-3xl"></div>
           <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-amber-200 text-xs font-bold uppercase tracking-wider">
               <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-              Portal Siswa &amp; Orang Tua
+              Portal Siswa &amp; Orang Tua • Kelas 1 – 6
             </span>
-            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">Jadwal Pelajaran Siswa</h1>
+            <h1 class="gsap-word-reveal section-heading font-extrabold text-white mt-2">
+              ${examActive ? escapeHtml(examTitle) : "Jadwal Pelajaran Siswa (Kelas 1 – 6)"}
+            </h1>
             <p class="text-cyan-100 mt-2 max-w-2xl text-sm sm:text-base">
-              Informasi jadwal mata pelajaran harian (Senin–Sabtu) dan jadwal asesmen resmi ${escapeHtml(schoolName)} berdasarkan kelas masing-masing.
+              ${
+                examActive
+                  ? `Informasi resmi pelaksanaan ujian ${escapeHtml(schoolName)} untuk seluruh siswa Kelas 1 sampai Kelas 6.`
+                  : `Informasi jadwal mata pelajaran harian (Senin–Sabtu) ${escapeHtml(schoolName)} langsung untuk Kelas 1 sampai Kelas 6.`
+              }
             </p>
           </div>
         </section>
@@ -5112,6 +5369,9 @@
     function renderAdminJadwalTab() {
       const subTab = state.filters.adminScheduleSubTab;
       const conflictMap = getAllScheduleConflictsMap();
+      const examMode = getEffectiveExamMode();
+      const examTitle = getEffectiveExamTitle();
+      const examActive = isExamTimeActive();
 
       return `
         <div class="space-y-8">
@@ -5122,15 +5382,87 @@
                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
                 Akses Eksklusif Admin • Sinkronisasi Real-Time
               </div>
-              <h3 class="font-display text-lg sm:text-xl font-extrabold">Manajemen Jadwal Pelajaran &amp; Jadwal Asesmen</h3>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold">Manajemen Jadwal Pelajaran &amp; Jadwal Ujian</h3>
               <p class="text-xs sm:text-sm text-cyan-100">
-                Halaman ini hanya dapat diakses oleh Admin. Guru tidak dapat mengakses halaman manajemen jadwal, dan setiap perubahan otomatis tersinkron ke halaman <strong>Jadwal Pelajaran Siswa</strong>.
+                Halaman ini hanya dapat diakses oleh Admin. Halaman <strong>Jadwal Siswa</strong> langsung menampilkan <strong>Kelas 1 – 6</strong> dan otomatis berganti antara <strong>Jadwal Pelajaran</strong> dan <strong>Jadwal Ujian</strong>.
               </p>
             </div>
             <a href="#/jadwal" target="_blank" rel="noopener noreferrer" class="touch-pressable shrink-0 px-4 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-2 transition self-start lg:self-center">
               <i data-lucide="external-link" class="w-4 h-4 text-amber-300"></i>
               <span>Buka Halaman Siswa (#/jadwal)</span>
             </a>
+          </div>
+
+          <!-- Panel Kontrol Mode Waktu Ujian & Judul Jadwal Ujian (Input Manual Bebas) -->
+          <div class="bg-white rounded-3xl border-2 ${examActive ? "border-purple-300" : "border-slate-200"} p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-10 h-10 rounded-2xl ${examActive ? "bg-purple-100 text-purple-700" : "bg-cyan-100 text-cyan-700"} flex items-center justify-center shrink-0">
+                  <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="font-display font-extrabold text-slate-900 text-base">Pengaturan Pergantian Jadwal Pelajaran &amp; Jadwal Ujian</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                      examActive ? "bg-purple-100 text-purple-800" : "bg-emerald-100 text-emerald-800"
+                    }">
+                      ${examActive ? "Status Saat Ini: WAKTU UJIAN AKTIF" : "Status Saat Ini: JADWAL PELAJARAN REGULER"}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Saat waktu ujian aktif, jadwal pelajaran umum disembunyikan dan diganti Jadwal Ujian Kelas 1–6. Di luar waktu ujian, jadwal ujian disembunyikan.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <form id="form-exam-display-settings" class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 border-t border-slate-100 items-end">
+              <div class="lg:col-span-5">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Mode Tampilan Jadwal Siswa</label>
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                  <label class="cursor-pointer text-center">
+                    <input type="radio" name="examScheduleMode" value="auto" class="sr-only peer" ${examMode === "auto" ? "checked" : ""} />
+                    <span class="block px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white transition">
+                      Otomatis Tanggal
+                    </span>
+                  </label>
+                  <label class="cursor-pointer text-center">
+                    <input type="radio" name="examScheduleMode" value="exam" class="sr-only peer" ${examMode === "exam" ? "checked" : ""} />
+                    <span class="block px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white transition">
+                      Waktu Ujian ON
+                    </span>
+                  </label>
+                  <label class="cursor-pointer text-center">
+                    <input type="radio" name="examScheduleMode" value="lesson" class="sr-only peer" ${examMode === "lesson" ? "checked" : ""} />
+                    <span class="block px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600 peer-checked:bg-cyan-600 peer-checked:text-white transition">
+                      Pelajaran Biasa
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5">
+                <label for="input-manual-exam-title" class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Judul Jadwal Ujian (Ketik Manual — Tanpa Pilihan)
+                </label>
+                <input
+                  id="input-manual-exam-title"
+                  name="examScheduleTitle"
+                  type="text"
+                  required
+                  value="${escapeHtml(examTitle)}"
+                  placeholder="Ketik judul jadwal ujian secara manual..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 focus:border-purple-500 outline-none"
+                />
+              </div>
+
+              <div class="lg:col-span-2">
+                <button type="submit" id="btn-save-exam-settings" class="w-full touch-pressable px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>Simpan</span>
+                </button>
+              </div>
+            </form>
           </div>
 
           <!-- Peringatan Otomatis Jika Terdeteksi Jadwal Bentrok -->
@@ -5423,9 +5755,10 @@
       const q = state.filters.assessmentSearch.toLowerCase().trim();
       const viewMode = state.filters.assessmentViewMode;
 
+      const fJenisClean = (fJenis === "Semua" ? "" : fJenis || "").toLowerCase().trim();
       const filtered = state.assessmentSchedules.filter((a) => {
         const matchKelas = fKelas === "Semua" || (a.kelas || "").toLowerCase() === fKelas.toLowerCase();
-        const matchJenis = fJenis === "Semua" || (a.jenisAsesmen || "") === fJenis;
+        const matchJenis = !fJenisClean || (a.jenisAsesmen || "").toLowerCase().includes(fJenisClean);
         const matchQ =
           !q ||
           (a.namaAsesmen || "").toLowerCase().includes(q) ||
@@ -5476,11 +5809,8 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter Jenis Asesmen</label>
-                <select id="select-assessment-filter-jenis" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-semibold">
-                  <option value="Semua" ${fJenis === "Semua" ? "selected" : ""}>Semua Jenis Asesmen</option>
-                  ${ASSESSMENT_TYPES.map((j) => `<option value="${j}" ${fJenis === j ? "selected" : ""}>${j}</option>`).join("")}
-                </select>
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter Label / Judul Ujian (Manual)</label>
+                <input id="input-assessment-filter-jenis" type="search" value="${escapeHtml(fJenis === "Semua" ? "" : fJenis)}" placeholder="Ketik label/judul ujian..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-semibold" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Cari Nama Asesmen / Mapel</label>
@@ -5679,6 +6009,39 @@
     }
 
     function bindAdminJadwalEvents() {
+      // Simpan Pengaturan Mode Waktu Ujian & Judul Jadwal Ujian (Manual)
+      document.getElementById("form-exam-display-settings")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const mode = (fd.get("examScheduleMode") || "auto").toString();
+        const title = (fd.get("examScheduleTitle") || "").toString().trim() || "JADWAL UJIAN SEKOLAH";
+        const btn = document.getElementById("btn-save-exam-settings");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Menyimpan...";
+        }
+        try {
+          saveExamSettingsLocal({ mode, title });
+          state.profile = { ...(state.profile || {}), examScheduleMode: mode, examScheduleTitle: title };
+          await setDoc(
+            doc(db, "school_profile", "main"),
+            {
+              examScheduleMode: mode,
+              examScheduleTitle: title,
+              updatedAt: serverTimestamp(),
+              updatedBy: state.currentUser?.uid || "",
+            },
+            { merge: true }
+          );
+          showToast("Pengaturan mode waktu ujian & judul jadwal ujian berhasil disimpan.", "success");
+          renderAdminContent();
+        } catch (err) {
+          console.error(err);
+          showToast("Tersimpan lokal, namun gagal sinkron ke Cloud: " + (err?.code || err.message), "warning");
+          renderAdminContent();
+        }
+      });
+
       // Switch Sub-Tab
       document.querySelectorAll("[data-sched-subtab]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -5794,10 +6157,18 @@
         state.filters.assessmentFilterKelas = e.target.value;
         renderAdminContent();
       });
-      document.getElementById("select-assessment-filter-jenis")?.addEventListener("change", (e) => {
-        state.filters.assessmentFilterJenis = e.target.value;
-        renderAdminContent();
-      });
+      const assessJenisInp = document.getElementById("input-assessment-filter-jenis");
+      if (assessJenisInp) {
+        assessJenisInp.addEventListener("input", (e) => {
+          state.filters.assessmentFilterJenis = e.target.value;
+          renderAdminContent();
+          const newInp = document.getElementById("input-assessment-filter-jenis");
+          if (newInp) {
+            newInp.focus();
+            newInp.setSelectionRange(newInp.value.length, newInp.value.length);
+          }
+        });
+      }
       const assessSearchInp = document.getElementById("input-assessment-search");
       if (assessSearchInp) {
         assessSearchInp.addEventListener("input", (e) => {
@@ -6107,10 +6478,8 @@
         <form id="modal-assessment-form" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Asesmen *</label>
-              <select name="jenisAsesmen" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
-                ${ASSESSMENT_TYPES.map((j) => `<option value="${j}" ${item?.jenisAsesmen === j ? "selected" : ""}>${j}</option>`).join("")}
-              </select>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Label / Kategori Ujian (Ketik Manual — Tanpa Pilihan) *</label>
+              <input name="jenisAsesmen" type="text" required value="${escapeHtml(item?.jenisAsesmen || "")}" placeholder="Ketik label ujian secara manual..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Target Kelas *</label>
@@ -6123,8 +6492,8 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan Asesmen *</label>
-              <input name="namaAsesmen" type="text" required value="${escapeHtml(item?.namaAsesmen || "")}" placeholder="Contoh: Sumatif Akhir Semester Ganjil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">Judul / Nama Ujian (Ketik Manual) *</label>
+              <input name="namaAsesmen" type="text" required value="${escapeHtml(item?.namaAsesmen || "")}" placeholder="Ketik judul/nama ujian secara manual..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran *</label>
